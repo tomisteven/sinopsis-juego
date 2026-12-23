@@ -59,6 +59,11 @@ const FAQS = [
       'Tiene 24 crucigramas temáticos de cultura general y español rioplatense, de 6 a 9 palabras que se cruzan. Cada palabra trae letras ya reveladas y casillas para completar las que faltan. Podés escribir con el teclado físico o con el teclado en pantalla (incluye Ñ), moverte con las flechas, cambiar de dirección con Espacio y pedir pistas (cada una resta 55 puntos). El botón Pantalla completa amplía el tablero y el teclado para jugar cómodo en el iPad o la computadora.',
   },
   {
+    question: '¿Cómo juego de a 2 con dos dispositivos?',
+    answer:
+      'Entrá a la sección Duelo desde el menú. Uno toca «Crear sala» y comparte el código de 4 letras o el enlace; el otro abre la misma dirección web en su dispositivo, escribe el código (o toca el enlace) y se une. Los dos dispositivos necesitan conexión a internet para encontrarse; si están en la misma Wi-Fi, la partida viaja directo entre ellos, y también funciona a distancia. El anfitrión toca «Empezar duelo» y juegan 10 rondas simultáneas: 6 retos de los juegos de Sinapsis y 4 de cultura general. Cada acierto vale 100 puntos más hasta 50 de bonus por rapidez. Al terminar se puede pedir revancha.',
+  },
+  {
     question: '¿Dónde se guardan mis récords y mi XP?',
     answer:
       'En el almacenamiento local de este navegador (localStorage). No hay cuentas ni servidores: tus marcas, estrellas, nivel y nombre de jugador se quedan en este dispositivo. Si borras los datos del navegador o cambias de equipo, empezarás de cero.',
@@ -120,7 +125,8 @@ export function GuidePage() {
               <strong>Crucigrama Criollo</strong>. Los juegos tienen 5 niveles (los de la categoría
               Números llegan a 10), el Maratón suma 5 niveles de supervivencia y el Crucigrama aporta
               24 crucigramas: en total, 139 niveles con dificultad creciente y todos desbloqueados
-              desde el principio.
+              desde el principio. Además, la sección <strong>Duelo</strong> suma un modo en vivo para
+              jugar de a 2 desde dos dispositivos.
             </p>
           </article>
           <article className="guide-step panel">

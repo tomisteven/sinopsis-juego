@@ -1,7 +1,7 @@
 {
   "name": "Sinapsis — Arcade Mental",
   "short_name": "Sinapsis",
-  "description": "17 minijuegos, Maratón de supervivencia y Crucigrama Criollo: 139 niveles, rankings y retos diarios.",
+  "description": "17 minijuegos, Maratón, Crucigrama Criollo y Duelo 2 jugadores en vivo: 139 niveles, rankings y retos diarios.",
   "id": "./",
   "lang": "es",
   "dir": "ltr",
@@ -33,6 +33,12 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Duelo 2 jugadores",
+      "short_name": "Duelo",
+      "url": "./#/duelo",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
     {
       "name": "Maratón Sinapsis",
       "short_name": "Maratón",

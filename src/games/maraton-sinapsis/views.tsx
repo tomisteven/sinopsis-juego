@@ -86,14 +86,13 @@ function tileStyle(value: number): CSSProperties {
    Revelación previa (Cámara de Dígitos, Memoria Gemela, Simón Numérico)
    ========================================================================== */
 
-function RevealStage({
-  challenge,
+export function RevealStage({
+  reveal,
   onDone,
 }: {
-  challenge: QuizChallenge;
+  reveal: NonNullable<QuizChallenge['reveal']>;
   onDone: () => void;
 }) {
-  const reveal = challenge.reveal;
   const [activePad, setActivePad] = useState<number | null>(null);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -220,9 +219,7 @@ function RevealStage({
    Preguntas con opciones (10 juegos)
    ========================================================================== */
 
-function QuizDisplay({ challenge }: { challenge: QuizChallenge }) {
-  const { display } = challenge;
-
+export function QuizDisplay({ display }: { display: QuizChallenge['display'] }) {
   if (display.type === 'equation') {
     const long = display.text.length > 11;
     return (
@@ -468,7 +465,7 @@ export function QuizChallengeView({
   }, [choose]);
 
   if (challenge.reveal && revealing) {
-    return <RevealStage challenge={challenge} onDone={onRevealDone} />;
+    return <RevealStage reveal={challenge.reveal} onDone={onRevealDone} />;
   }
 
   const displaySelected =
@@ -476,7 +473,7 @@ export function QuizChallengeView({
 
   return (
     <div className="marathon-quiz">
-      {challenge.display.type !== 'none' && <QuizDisplay challenge={challenge} />}
+      {challenge.display.type !== 'none' && <QuizDisplay display={challenge.display} />}
       <QuizOptions
         options={challenge.options}
         selected={displaySelected}

@@ -2,7 +2,7 @@
   "name": "sinapsis-arcade-mental",
   "private": true,
   "version": "1.0.0",
-  "description": "Sinapsis: arcade mental con 17 minijuegos, Maratón, Crucigrama Criollo, 139 niveles y rankings.",
+  "description": "Sinapsis: arcade mental con 17 minijuegos, Maratón, Crucigrama, Duelo 2 jugadores, 139 niveles y rankings.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
     "lucide-react": "^1.95.0",
+    "peerjs": "^1.5.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

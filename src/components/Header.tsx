@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, Gamepad2, Home, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Gamepad2, Home, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { Logo } from './Logo';
 import { ProfileModal } from './ProfileModal';
 import { setSoundEnabled, useAppState } from '../store/store';
@@ -40,6 +40,12 @@ export function Header() {
           <button type="button" className="nav-link" onClick={goToCatalog}>
             Juegos
           </button>
+          <NavLink
+            to="/duelo"
+            className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}
+          >
+            Duelo
+          </NavLink>
           <NavLink
             to="/rankings"
             className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}
@@ -105,6 +111,13 @@ export function BottomNav() {
         <Gamepad2 size={20} aria-hidden="true" />
         <span>Juegos</span>
       </button>
+      <NavLink
+        to="/duelo"
+        className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}
+      >
+        <Swords size={20} aria-hidden="true" />
+        <span>Duelo</span>
+      </NavLink>
       <NavLink
         to="/rankings"
         className={({ isActive }) => `bottom-nav__item ${isActive ? 'is-active' : ''}`}

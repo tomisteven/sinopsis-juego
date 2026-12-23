@@ -1,11 +1,11 @@
 ﻿# Sinapsis — Arcade Mental
 
-Una arcade mental completa en español: **17 minijuegos + Maratón Sinapsis + Crucigrama Criollo, 139 niveles y rankings de mejores partidas**
+Una arcade mental completa en español: **17 minijuegos + Maratón Sinapsis + Crucigrama Criollo + Duelo 2 jugadores, 139 niveles y rankings de mejores partidas**
 repartidos entre matemáticas, números, lógica, memoria, destreza, palabras y supervivencia.
 Pensada para partidas cortas, para jugar sin conexión y para crecer añadiendo juegos y niveles sin
 fricción.
 
-![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-127_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-139_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
 
 ## Lo que incluye
 
@@ -21,6 +21,11 @@ fricción.
   fauna, paisajes, historia argentina, música, literatura universal, ciencia y tecnología). Las
   palabras se cruzan en el tablero, algunas letras ya vienen reveladas y las demás se completan con
   teclado físico o en pantalla (con Ñ), pistas, comprobación y **modo pantalla completa**.
+- **Duelo Sinapsis (2 jugadores en vivo)**: partida simultánea entre dos dispositivos (iPad, celular
+  o computadora). Uno crea una sala con un código de 4 letras y el otro se une con el código o el
+  enlace. Son 10 rondas: 6 retos de opción múltiple de los juegos y 4 preguntas de cultura general
+  argentina y del mundo. Cada acierto suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha,
+  desconexión avisada y empates resueltos por aciertos.
 - **7 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria y Destreza.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
   fama global entre todos los juegos.
@@ -61,6 +66,28 @@ fricción.
 | **Reflejo Verde** | Destreza | Mide tu tiempo de reacción: espera el verde, evita los cebos ámbar y pulsa cuanto antes. | 5 |
 | **Puzzle Deslizante** | Lógica | Resuelve el 8-puzzle y el 15-puzzle con movimientos limitados; todos los tableros tienen solución garantizada. | 5 |
 
+## Duelo Sinapsis: cómo jugar de a 2
+
+La sección **Duelo** (`/#/duelo`, también en la navegación) es un modo multijugador en tiempo real
+para dos personas, cada una con su propio dispositivo:
+
+1. **Anfitrión:** escribe su nombre y toca **Crear sala**. La app le da un código de 4 letras y un
+   enlace para compartir (`/#/duelo?codigo=XXXX`).
+2. **Rival:** abre la misma URL de la app, escribe el código o abre el enlace, pone su nombre y toca
+   **Unirse**. El anfitrión ve cuándo se conectó y toca **Empezar duelo**.
+3. **Partida:** 10 rondas simultáneas (6 retos de los juegos con opciones múltiples y 4 preguntas de
+   cultura general de un banco de 48 preguntas). Ambos ven la misma ronda, responden en su pantalla
+   y la corrección se revela cuando los dos respondieron o se agotó el tiempo.
+4. **Puntaje:** 100 puntos por acierto + hasta 50 de bonus de velocidad. Gana quien suma más puntos;
+   si empatan, quien acertó más rondas. Al final el invitado puede pedir revancha y el anfitrión
+   iniciarla con una baraja nueva.
+
+**Conexión:** la sala se encuentra mediante el broker público de PeerJS (`peerjs`, que solo se carga
+al entrar al Duelo) y el intercambio de jugadas viaja directo entre los dos dispositivos por WebRTC
+(P2P). Hace falta conexión a internet para el encuentro inicial —también si están en la misma Wi-Fi—
+y funciona igual en la misma red o a distancia. Por eso conviene usar la URL HTTPS publicada (por
+ejemplo la de Netlify) en ambos dispositivos; los juegos individuales siguen funcionando offline.
+
 ## Stack
 
 - **React 19 + TypeScript 5.9** en modo estricto.
@@ -71,6 +98,7 @@ fricción.
 - **Vitest** para la lógica pura, el store, los rankings y la validación automática del registro.
 - **Service Worker y manifiesto propios** (sin dependencias de PWA externas) y fuentes locales
   Outfit + JetBrains Mono.
+- **PeerJS bajo demanda** para el multijugador P2P del Duelo (no entra en el bundle principal).
 
 ## Empezar
 
@@ -89,7 +117,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 127 tests unitarios (23 archivos)
+npm test           # 139 tests unitarios (24 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -119,7 +147,8 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  └─ bots.ts              generación determinista de rivales CPU
 │  ├─ games/
 │  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
-│  │  └─ <slug>/              un directorio por juego: index.tsx + logic.ts + tests
+│  │  ├─ <slug>/              un directorio por juego: index.tsx + logic.ts + tests
+│  │  └─ duelo-sinapsis/      lógica, protocolo y conexión PeerJS del Duelo 2 jugadores
 │  ├─ hooks/
 │  │  └─ useSpeedQuiz.ts      motor de preguntas contrarreloj reutilizable
 │  ├─ lib/
@@ -128,13 +157,13 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  ├─ format.ts            formato de tiempo, cifras y fechas
 │  │  ├─ random.ts            RNG con semilla, barajado y distractores
 │  │  └─ scoring.ts           estrellas, XP, niveles y títulos
-│  ├─ pages/                  Home, GamePage, Rankings, Guide
+│  ├─ pages/                  Home, GamePage, Rankings, Guide, DuelPage
 │  ├─ store/
 │  │  ├─ logic.ts             reducer puro: applyRun, pruneRuns, estado inicial
 │  │  ├─ selectors.ts         rankings combinados, estadísticas, puestos
 │  │  ├─ store.ts             store externo + useSyncExternalStore + persistencia
 │  │  └─ types.ts
-│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, touch.css
+│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, duelo.css, touch.css
 │  ├─ types/game.ts           contrato GameDefinition, LevelDefinition, GameApi
 │  ├─ App.tsx
 │  └─ main.tsx
@@ -180,7 +209,10 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 - Se guardan: perfil (nombre, avatar, XP), progreso por juego/nivel, mejores partidas, preferencias
   de sonido y estadísticas agregadas.
 - `parseStoredState` sanea los datos leídos para tolerar versiones antiguas o almacenamiento corrupto.
-- No hay llamadas de red en tiempo de ejecución: la app es completamente estática y local.
+- Los juegos individuales no hacen llamadas de red en tiempo de ejecución: funcionan de forma local.
+  La única excepción es el **Duelo**, que usa internet para el encuentro inicial entre dispositivos y
+  luego intercambia las jugadas por WebRTC; no hay cuentas ni se envían datos a ningún servidor
+  propio.
 - El perfil permite **Reiniciar progreso** (borra récords, estrellas, partidas y XP; conserva nombre,
   avatar y ajustes de sonido).
 
@@ -190,6 +222,9 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
   con `index.html` cacheado como respaldo.
 - El registro del service worker solo se activa en producción (`import.meta.env.PROD`).
 - Para publicar cambios importantes, incrementa `VERSION` en `public/sw.js`.
+- Los juegos individuales, el Maratón, el Crucigrama y el menú del Duelo funcionan offline; para
+  **jugar un Duelo entre dos dispositivos hace falta conexión a internet** (el encuentro inicial usa
+  el broker de PeerJS y las jugadas viajan por WebRTC).
 
 ### Optimización para iPad y móviles
 
@@ -214,7 +249,7 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **127 tests en 23 archivos**.
+Cobertura actual: **139 tests en 24 archivos**.
 
 - `registry.test.ts`: auto-descubrimiento, ids únicos, niveles consecutivos y umbrales crecientes.
 - `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
@@ -232,11 +267,17 @@ Cobertura actual: **127 tests en 23 archivos**.
   cruza otra, encaja con la grilla y no repite), las pistas no contienen la respuesta, cada palabra
   tiene letras reveladas y huecos por completar, proporción de pistas por dificultad, navegación
   entre casillas, pistas y puntuación.
+- `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala,
+  baraja de 10 rondas (6 juegos sin repetir + 4 de trivia), opciones barajadas, puntuación con bonus
+  de velocidad, desempates y limpieza de nombres.
 
 La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
 perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
 swipe táctiles, teclados numéricos y de letras, pantalla completa nativa y de respaldo CSS, modales,
-safe areas simuladas y modo offline.
+safe areas simuladas y modo offline. El **Duelo** se prueba con dos contextos de Chromium conectados
+por PeerJS/WebRTC (partida completa de 10 rondas, revancha y desconexión); WebKit se usa para validar
+la interfaz y el aviso cuando el navegador no ofrece WebRTC (el WebKit de escritorio de Playwright no
+incluye WebRTC, mientras que Safari de iPadOS/iPhone sí lo soporta).
 
 ## Despliegue
 
@@ -295,8 +336,9 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 183 kB
-  gzip de JS y 30 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 197 kB
+  gzip de JS y 33 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
+  PeerJS (~32 kB gzip) se carga en un chunk aparte únicamente al entrar al Duelo.
 
 ---
 

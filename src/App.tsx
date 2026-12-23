@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { RankingsPage } from './pages/RankingsPage';
 import { GuidePage } from './pages/GuidePage';
 import { GamePageRoute } from './pages/GamePage';
+import { DuelPage } from './pages/DuelPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -37,6 +38,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/juego/:slug" element={<GamePageRoute />} />
+          <Route path="/duelo" element={<DuelPage />} />
           <Route path="/rankings" element={<RankingsPage />} />
           <Route path="/guia" element={<GuidePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

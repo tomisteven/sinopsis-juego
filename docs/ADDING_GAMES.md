@@ -181,7 +181,7 @@ El motor (`src/store/logic.ts`) se encarga de todo lo demás:
 ## Tests y comprobaciones
 
 ```bash
-npm test          # Vitest: lógica de los 17 juegos, Maratón y Crucigrama, store, rankings, reto diario y registro
+npm test          # Vitest: lógica de los juegos, Maratón, Crucigrama y Duelo, store, rankings, reto diario y registro
 npm run lint      # TypeScript estricto (tsc --noEmit)
 npm run build     # tsc + build de producción
 ```
@@ -210,7 +210,7 @@ Cada juego tiene su función de puntuación pura en `logic.ts` (por ejemplo `sco
   cualquier subcarpeta o CDN estático.
 - La app usa `HashRouter` (`/#/juego/...`), por lo que no necesita reglas de rewrite en el servidor.
 - Si cambias el service worker o los recursos base, actualiza la constante `VERSION` en
-  `public/sw.js` (actualmente `sinapsis-v1.5.0`; súbela, por ejemplo, a `sinapsis-v1.6.0`) para
+  `public/sw.js` (actualmente `sinapsis-v1.6.0`; súbela, por ejemplo, a `sinapsis-v1.7.0`) para
   invalidar la caché antigua.
 - Los iconos PWA viven en `public/icons/` y `public/apple-touch-icon.png`; el manifiesto está en
   `public/manifest.webmanifest`.
