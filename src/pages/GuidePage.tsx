@@ -32,6 +32,10 @@ const SHORTCUTS = [
     keys: '1 2 3 4 o A B C D · Flechas · Espacio',
   },
   {
+    game: 'Crucigrama Criollo',
+    keys: 'A–Z · Ñ · Flechas · Espacio · Tab',
+  },
+  {
     game: 'Cálculo Relámpago, Ecuación X, Patrón Perdido, Balanza Oculta, Duelo de Cifras',
     keys: '1 2 3 4 o A B C D',
   },
@@ -48,6 +52,11 @@ const FAQS = [
     question: '¿Qué es el Maratón Sinapsis?',
     answer:
       'Es la modalidad de supervivencia: encadena retos de los 17 juegos sin repetir ninguno hasta agotar la bolsa. Cada acierto suma puntos según la dificultad y la velocidad; el primer fallo, una salida falsa en Reflejo Verde o quedarte sin tiempo termina la partida. Tiene 5 niveles de dificultad, ranking propio y estrellas igual que el resto de juegos.',
+  },
+  {
+    question: '¿Cómo funciona el Crucigrama Criollo?',
+    answer:
+      'Tiene 24 crucigramas temáticos de cultura general y español rioplatense, de 6 a 9 palabras que se cruzan. Cada palabra trae letras ya reveladas y casillas para completar las que faltan. Podés escribir con el teclado físico o con el teclado en pantalla (incluye Ñ), moverte con las flechas, cambiar de dirección con Espacio y pedir pistas (cada una resta 55 puntos). El botón Pantalla completa amplía el tablero y el teclado para jugar cómodo en el iPad o la computadora.',
   },
   {
     question: '¿Dónde se guardan mis récords y mi XP?',
@@ -106,10 +115,12 @@ export function GuidePage() {
             </div>
             <h2>Elige juego y nivel</h2>
             <p>
-              Hay 17 minijuegos agrupados en matemáticas, números, lógica, memoria y destreza, más la
-              modalidad <strong>Maratón Sinapsis</strong>. Cada juego tiene 5 niveles (los de la
-              categoría Números llegan a 10) y el Maratón aporta 5 niveles de supervivencia: en
-              total, 115 niveles con dificultad creciente y todos desbloqueados desde el principio.
+              Hay 17 minijuegos clásicos agrupados en matemáticas, números, lógica, memoria y
+              destreza, más dos modos especiales: el <strong>Maratón Sinapsis</strong> y el{' '}
+              <strong>Crucigrama Criollo</strong>. Los juegos tienen 5 niveles (los de la categoría
+              Números llegan a 10), el Maratón suma 5 niveles de supervivencia y el Crucigrama aporta
+              24 crucigramas: en total, 139 niveles con dificultad creciente y todos desbloqueados
+              desde el principio.
             </p>
           </article>
           <article className="guide-step panel">

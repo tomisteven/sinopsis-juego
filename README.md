@@ -1,22 +1,27 @@
-# Sinapsis — Arcade Mental
+﻿# Sinapsis — Arcade Mental
 
-Una arcade mental completa en español: **17 minijuegos + Maratón de supervivencia, 115 niveles y rankings de mejores partidas**
-repartidos entre matemáticas, números, lógica, memoria, destreza y una categoría especial de
-supervivencia. Pensada para partidas cortas, para jugar sin conexión y para crecer añadiendo juegos
-y niveles sin fricción.
+Una arcade mental completa en español: **17 minijuegos + Maratón Sinapsis + Crucigrama Criollo, 139 niveles y rankings de mejores partidas**
+repartidos entre matemáticas, números, lógica, memoria, destreza, palabras y supervivencia.
+Pensada para partidas cortas, para jugar sin conexión y para crecer añadiendo juegos y niveles sin
+fricción.
 
-![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-113_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-127_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
 
 ## Lo que incluye
 
-- **17 minijuegos jugables + Maratón Sinapsis**: 12 juegos de 5 niveles, 5 juegos de la categoría
-  **Números** con **10 niveles cada uno** (del nivel 1 al 10) y el **Maratón Sinapsis** con 5 niveles
-  de supervivencia, para un total de **18 juegos y 115 niveles**.
+- **17 minijuegos jugables + dos modos especiales**: 12 juegos de 5 niveles, 5 juegos de la categoría
+  **Números** con **10 niveles cada uno** (del nivel 1 al 10), el **Maratón Sinapsis** con 5 niveles
+  de supervivencia y el **Crucigrama Criollo** con 24 crucigramas, para un total de **19 juegos y
+  139 niveles**.
 - **Maratón Sinapsis («hasta que te confundas»)**: encadena retos de los 17 juegos sin repetir hasta
   agotar la bolsa. Cada acierto suma puntos según dificultad y velocidad; el primer fallo termina la
   partida. Preguntas, sumas, tablas, cazas, reflejos, puzles deslizantes y revelaciones en una sola
   racha, con ranking, estrellas y XP propios.
-- **6 categorías**: Supervivencia, Matemáticas, Números, Lógica, Memoria y Destreza.
+- **Crucigrama Criollo**: 24 crucigramas temáticos de cultura general y español rioplatense (comidas,
+  fauna, paisajes, historia argentina, música, literatura universal, ciencia y tecnología). Las
+  palabras se cruzan en el tablero, algunas letras ya vienen reveladas y las demás se completan con
+  teclado físico o en pantalla (con Ñ), pistas, comprobación y **modo pantalla completa**.
+- **7 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria y Destreza.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
   fama global entre todos los juegos.
 - **Rivales CPU deterministas**: 5 marcas de referencia por nivel para que siempre haya un objetivo
@@ -32,11 +37,12 @@ y niveles sin fricción.
 - **Extensible por diseño**: nuevos juegos se detectan automáticamente y nuevos niveles son solo
   datos. Incluye un generador de juegos y documentación.
 
-## Los 18 juegos
+## Los 19 juegos
 
 | Juego | Categoría | Mecánica | Niveles |
 | --- | --- | --- | --- |
 | **Maratón Sinapsis** | Supervivencia | Los 17 juegos en una racha: acierta para sumar puntos, sube de dificultad cada 4 retos y pierde con el primer fallo. | 5 |
+| **Crucigrama Criollo** | Palabras | 24 crucigramas de cultura general y español rioplatense: palabras que se cruzan, letras reveladas, casillas para completar, pistas y pantalla completa. | 24 |
 | **Cálculo Relámpago** | Matemáticas | Operatoria (+ − × ÷ y dos pasos) contrarreloj con opción múltiple y bonus de velocidad. | 5 |
 | **Suma Exacta** | Matemáticas | Encuentra en el tablero las fichas cuya suma da exactamente el objetivo. | 5 |
 | **Ecuación X** | Matemáticas | Despeja la incógnita en ecuaciones lineales, con paréntesis y soluciones negativas. | 5 |
@@ -83,7 +89,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 113 tests unitarios (22 archivos)
+npm test           # 127 tests unitarios (23 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -109,7 +115,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 ├─ src/
 │  ├─ components/             cabecera, tarjetas, rankings, modal de perfil, QuizUI...
 │  ├─ data/
-│  │  ├─ categories.ts        metadatos y colores de las 6 categorías
+│  │  ├─ categories.ts        metadatos y colores de las 7 categorías
 │  │  └─ bots.ts              generación determinista de rivales CPU
 │  ├─ games/
 │  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
@@ -128,7 +134,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  ├─ selectors.ts         rankings combinados, estadísticas, puestos
 │  │  ├─ store.ts             store externo + useSyncExternalStore + persistencia
 │  │  └─ types.ts
-│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, touch.css
+│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, touch.css
 │  ├─ types/game.ts           contrato GameDefinition, LevelDefinition, GameApi
 │  ├─ App.tsx
 │  └─ main.tsx
@@ -208,7 +214,7 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **113 tests en 22 archivos**.
+Cobertura actual: **127 tests en 23 archivos**.
 
 - `registry.test.ts`: auto-descubrimiento, ids únicos, niveles consecutivos y umbrales crecientes.
 - `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
@@ -222,10 +228,15 @@ Cobertura actual: **113 tests en 22 archivos**.
 - `maraton-sinapsis/logic.test.ts`: los 17 juegos × 5 niveles de dificultad generan retos válidos
   (respuesta correcta entre las opciones, sumas resolubles, objetivo único en Caza Números, puzzle
   desordenado, revelaciones coherentes), recompensas, escalado de dificultad y bolsa sin repeticiones.
+- `crucigrama-criollo/logic.test.ts`: los 24 crucigramas son conexos y consistentes (cada palabra
+  cruza otra, encaja con la grilla y no repite), las pistas no contienen la respuesta, cada palabra
+  tiene letras reveladas y huecos por completar, proporción de pistas por dificultad, navegación
+  entre casillas, pistas y puntuación.
 
 La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
 perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
-swipe táctiles, teclados numéricos, modales, safe areas simuladas y modo offline.
+swipe táctiles, teclados numéricos y de letras, pantalla completa nativa y de respaldo CSS, modales,
+safe areas simuladas y modo offline.
 
 ## Despliegue
 
@@ -284,8 +295,8 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 164 kB
-  gzip de JS y 28 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 183 kB
+  gzip de JS y 30 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
 
 ---
 

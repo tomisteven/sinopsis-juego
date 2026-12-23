@@ -1,7 +1,7 @@
 {
   "name": "Sinapsis — Arcade Mental",
   "short_name": "Sinapsis",
-  "description": "17 minijuegos y la modalidad Maratón de supervivencia: 115 niveles, rankings y retos diarios.",
+  "description": "17 minijuegos, Maratón de supervivencia y Crucigrama Criollo: 139 niveles, rankings y retos diarios.",
   "id": "./",
   "lang": "es",
   "dir": "ltr",
@@ -37,6 +37,12 @@
       "name": "Maratón Sinapsis",
       "short_name": "Maratón",
       "url": "./#/juego/maraton-sinapsis",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Crucigrama Criollo",
+      "short_name": "Crucigrama",
+      "url": "./#/juego/crucigrama-criollo",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {

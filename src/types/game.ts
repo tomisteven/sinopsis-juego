@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 
 export type CategoryId =
   | 'especial'
+  | 'palabras'
   | 'matematicas'
   | 'numeros'
   | 'logica'

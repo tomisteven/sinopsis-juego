@@ -17,6 +17,13 @@ export const CATEGORIES: CategoryMeta[] = [
     color: '#ff9d4d',
   },
   {
+    id: 'palabras',
+    name: 'Palabras',
+    plural: 'Palabras',
+    description: 'Crucigramas, vocabulario rioplatense y cultura general.',
+    color: '#f7c948',
+  },
+  {
     id: 'matematicas',
     name: 'Matemáticas',
     plural: 'Matemáticas',

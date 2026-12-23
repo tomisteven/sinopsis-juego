@@ -8,6 +8,7 @@ import './styles/layout.css';
 import './styles/game.css';
 import './styles/numbers.css';
 import './styles/maraton.css';
+import './styles/crucigrama.css';
 import './styles/touch.css';
 import App from './App';
 import { sfx } from './lib/audio';

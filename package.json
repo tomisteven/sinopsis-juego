@@ -2,7 +2,7 @@
   "name": "sinapsis-arcade-mental",
   "private": true,
   "version": "1.0.0",
-  "description": "Sinapsis: arcade mental con 17 minijuegos, Maratón de supervivencia, 115 niveles y rankings.",
+  "description": "Sinapsis: arcade mental con 17 minijuegos, Maratón, Crucigrama Criollo, 139 niveles y rankings.",
   "type": "module",
   "scripts": {
     "dev": "vite",

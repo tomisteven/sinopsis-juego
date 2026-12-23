@@ -1,0 +1,801 @@
+/* ==========================================================================
+   Sinapsis — Crucigrama Criollo: tablero, teclado, pistas y pantalla completa
+   ========================================================================== */
+
+.cruci-game {
+  --cruci-line: color-mix(in srgb, var(--accent) 24%, var(--border));
+  gap: 12px;
+}
+
+/* ---------- Barra superior ---------- */
+
+.cruci-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.cruci-topbar__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cruci-topbar__title strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cruci-topbar__badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cruci-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cruci-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cruci-stat svg {
+  color: var(--muted);
+}
+
+.cruci-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cruci-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-soft);
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    color 0.14s ease,
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    transform 0.12s var(--ease),
+    opacity 0.14s ease;
+  touch-action: manipulation;
+}
+
+.cruci-tool svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.cruci-tool small {
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+
+.cruci-tool:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, rgba(255, 255, 255, 0.04));
+  color: var(--text);
+}
+
+.cruci-tool:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.cruci-tool:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.cruci-tool--fullscreen {
+  border-color: var(--cruci-line);
+  color: var(--text);
+}
+
+.cruci-tool:focus-visible,
+.cruci-dir-toggle:focus-visible,
+.cruci-clue:focus-visible,
+.cruci-key:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Estructura ---------- */
+
+.cruci-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cruci-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ---------- Pista activa ---------- */
+
+.cruci-active-clue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 9px 12px;
+  border: 1px solid var(--cruci-line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 8%, rgba(0, 0, 0, 0.25));
+}
+
+.cruci-dir-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    transform 0.12s var(--ease);
+  touch-action: manipulation;
+}
+
+.cruci-dir-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.cruci-dir-toggle:active {
+  transform: scale(0.96);
+}
+
+.cruci-active-clue__text {
+  min-width: 0;
+  color: var(--text);
+  font-size: clamp(0.9rem, 1.5vw, 1.02rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cruci-active-clue__text strong {
+  margin-right: 2px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* ---------- Tablero ---------- */
+
+.cruci-grid-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.cruci-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  gap: var(--gap);
+}
+
+.cruci-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: clamp(5px, calc(var(--cell) * 0.16), 11px);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 10px -8px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    color 0.14s ease,
+    transform 0.12s var(--ease);
+}
+
+.cruci-cell--block {
+  border-color: rgba(255, 255, 255, 0.03);
+  border-radius: clamp(5px, calc(var(--cell) * 0.14), 9px);
+  background: rgba(0, 0, 0, 0.17);
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.cruci-cell:not(.cruci-cell--block):active {
+  transform: scale(0.96);
+}
+
+.cruci-cell__letter {
+  font-size: calc(var(--cell) * 0.5);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.cruci-cell__num {
+  position: absolute;
+  top: max(2px, calc(var(--cell) * 0.07));
+  left: max(3px, calc(var(--cell) * 0.11));
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: max(8px, calc(var(--cell) * 0.22));
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cruci-cell.is-word {
+  border-color: color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, 0.1));
+  background: color-mix(in srgb, var(--accent) 13%, #131b2a);
+}
+
+/* Letras ya reveladas de inicio: color cálido y letra blanca. */
+.cruci-cell.is-given {
+  border-color: color-mix(in srgb, var(--accent) 42%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--accent) 21%, #111824);
+  color: #fff6d9;
+}
+
+.cruci-cell.is-given.is-word {
+  background: color-mix(in srgb, var(--accent) 29%, #131b2a);
+}
+
+/* Letras reveladas con una pista: verde suave. */
+.cruci-cell.is-hinted {
+  border-color: rgba(139, 226, 139, 0.42);
+  background: color-mix(in srgb, #8be28b 16%, #121926);
+  color: #dfffe0;
+}
+
+.cruci-cell.is-hinted.is-word {
+  background: color-mix(in srgb, #8be28b 22%, #131b2a);
+}
+
+.cruci-cell.is-active {
+  z-index: 2;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 34%, #141b28);
+  color: #ffffff;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent),
+    0 10px 22px -12px color-mix(in srgb, var(--accent) 75%, transparent);
+  transform: translateY(-1px);
+}
+
+.cruci-cell.is-active .cruci-cell__num {
+  color: var(--text-soft);
+}
+
+.cruci-cell.is-wrong {
+  border-color: #ff6b7a;
+  background: rgba(255, 107, 122, 0.22);
+  color: #ffd5d9;
+  animation: shakeX 0.32s ease;
+}
+
+.cruci-cell.is-wrong .cruci-cell__num {
+  color: #ffb7be;
+}
+
+.cruci-cell.is-wrong.is-active {
+  box-shadow: 0 0 0 2px rgba(255, 107, 122, 0.28);
+}
+
+.cruci-game.is-solved .cruci-cell:not(.cruci-cell--block) {
+  border-color: rgba(139, 226, 139, 0.55);
+  background: color-mix(in srgb, #8be28b 18%, #121926);
+  color: #e7ffe7;
+  box-shadow: none;
+  transform: none;
+}
+
+.cruci-game.is-solved .cruci-cell__num {
+  color: #9fee9f;
+}
+
+/* ---------- Mensajes ---------- */
+
+.cruci-message {
+  min-height: 22px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.cruci-message.is-ok {
+  color: #9fee9f;
+}
+
+.cruci-message.is-bad {
+  color: #ff9ca6;
+}
+
+.cruci-message.is-info {
+  color: var(--muted);
+}
+
+/* ---------- Teclado en pantalla ---------- */
+
+.cruci-keyboard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 540px;
+  margin-inline: auto;
+}
+
+.cruci-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.1s var(--ease),
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    opacity 0.14s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cruci-key:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.05));
+}
+
+.cruci-key:active:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.05));
+  transform: scale(0.94);
+}
+
+.cruci-key:disabled {
+  opacity: 0.4;
+}
+
+.cruci-key--delete {
+  grid-column: span 3;
+  gap: 6px;
+  color: var(--text-soft);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.cruci-key--delete svg {
+  color: var(--accent);
+}
+
+/* ---------- Pistas ---------- */
+
+.cruci-side {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cruci-clues {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.cruci-clues h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cruci-clues__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cruci-clue {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+  touch-action: manipulation;
+}
+
+.cruci-clue:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text);
+}
+
+.cruci-clue.is-active {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--text);
+}
+
+.cruci-clue__num {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cruci-clue.is-active .cruci-clue__num {
+  background: var(--accent);
+  color: #171204;
+}
+
+.cruci-clue__text {
+  min-width: 0;
+}
+
+/* ---------- Pantalla completa (superposición CSS + Fullscreen API) ---------- */
+
+body.cruci-fs-active .page {
+  animation: none;
+  transform: none;
+}
+
+.cruci-game.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(900px 520px at 88% -10%, rgba(247, 201, 72, 0.1), transparent 62%),
+    radial-gradient(700px 480px at -8% 110%, rgba(92, 214, 255, 0.08), transparent 60%),
+    #070a11;
+  animation: none;
+}
+
+.cruci-game.is-fullscreen .cruci-topbar {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 16px;
+}
+
+.cruci-game.is-fullscreen .cruci-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.cruci-game.is-fullscreen .cruci-grid-wrap {
+  padding: 0;
+}
+
+@media (min-width: 980px) and (min-height: 560px) {
+  .cruci-game.is-fullscreen .cruci-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'main keyboard'
+      'main side';
+    align-items: stretch;
+    gap: 10px 16px;
+  }
+
+  .cruci-game.is-fullscreen .cruci-main {
+    grid-area: main;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .cruci-game.is-fullscreen .cruci-main .cruci-grid-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .cruci-game.is-fullscreen .cruci-active-clue {
+    min-height: 52px;
+    padding: 8px 12px;
+  }
+
+  .cruci-game.is-fullscreen .cruci-keyboard {
+    grid-area: keyboard;
+    align-self: start;
+    max-width: none;
+    margin: 0;
+    gap: 5px;
+  }
+
+  .cruci-game.is-fullscreen .cruci-key {
+    min-height: clamp(44px, 5.2vh, 48px);
+    font-size: 1rem;
+  }
+
+  .cruci-game.is-fullscreen .cruci-side {
+    grid-area: side;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .cruci-game.is-fullscreen .cruci-clues {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px 12px;
+    overflow: hidden;
+  }
+
+  .cruci-game.is-fullscreen .cruci-clues__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-right: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---------- Móvil y táctil ---------- */
+
+@media (max-width: 640px) {
+  .cruci-topbar {
+    gap: 6px 8px;
+    padding: 8px 9px;
+    border-radius: 15px;
+  }
+
+  .cruci-topbar__title strong {
+    font-size: 0.86rem;
+  }
+
+  .cruci-tool {
+    padding: 6px 8px;
+    font-size: 0.72rem;
+  }
+
+  .cruci-tool small {
+    display: none;
+  }
+
+  .cruci-active-clue {
+    gap: 8px;
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .cruci-active-clue__text {
+    font-size: 0.88rem;
+  }
+
+  .cruci-side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .cruci-clues {
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .cruci-clue {
+    font-size: 0.8rem;
+  }
+
+  .cruci-message {
+    font-size: 0.76rem;
+  }
+
+  .cruci-game.is-fullscreen {
+    padding: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right))
+      calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 480px) {
+  .cruci-tool--fullscreen span {
+    display: none;
+  }
+
+  .cruci-topbar__title strong {
+    max-width: 112px;
+  }
+
+  .cruci-keyboard {
+    gap: 5px;
+  }
+
+  .cruci-key {
+    min-height: 46px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+
+  .cruci-key--delete {
+    gap: 4px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .cruci-tool {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
+  .cruci-dir-toggle {
+    min-height: 44px;
+    padding-inline: 11px;
+  }
+
+  .cruci-clue {
+    min-height: 44px;
+    padding: 9px 10px;
+  }
+
+  .cruci-key {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cruci-cell.is-wrong {
+    animation: none;
+  }
+}
+
+/* Sin hover pegajoso en pantallas táctiles */
+@media (hover: none) {
+  .cruci-tool:hover:not(:disabled) {
+    border-color: var(--border);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text-soft);
+  }
+
+  .cruci-tool--fullscreen:hover:not(:disabled) {
+    border-color: var(--cruci-line);
+    color: var(--text);
+  }
+
+  .cruci-dir-toggle:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+
+  .cruci-clue:hover {
+    background: transparent;
+    color: var(--text-soft);
+  }
+
+  .cruci-clue.is-active:hover {
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
+    color: var(--text);
+  }
+
+  .cruci-key:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  }
+}

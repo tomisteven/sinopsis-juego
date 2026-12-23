@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { GAMES, getAllLevelCount, getGameById } from './registry';
 
 describe('registro de minijuegos', () => {
-  it('auto-descubre al menos los 18 juegos y 115 niveles del catálogo', () => {
-    expect(GAMES.length).toBeGreaterThanOrEqual(18);
-    expect(getAllLevelCount()).toBeGreaterThanOrEqual(115);
+  it('auto-descubre al menos los 19 juegos y 139 niveles del catálogo', () => {
+    expect(GAMES.length).toBeGreaterThanOrEqual(19);
+    expect(getAllLevelCount()).toBeGreaterThanOrEqual(139);
     expect(GAMES.some((game) => game.id === 'maraton-sinapsis')).toBe(true);
+    expect(GAMES.some((game) => game.id === 'crucigrama-criollo')).toBe(true);
     const total = GAMES.reduce((sum, game) => sum + game.levels.length, 0);
     expect(getAllLevelCount()).toBe(total);
   });

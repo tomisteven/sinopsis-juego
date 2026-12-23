@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowRight,
   Brain,
+  BookOpenText,
   CalendarDays,
   Check,
   CircleCheck,
@@ -56,7 +57,7 @@ export function HomePage() {
       accumulator[category.id] = GAMES.filter((game) => game.category === category.id).length;
       return accumulator;
     },
-    { especial: 0, matematicas: 0, numeros: 0, logica: 0, memoria: 0, destreza: 0 },
+    { especial: 0, palabras: 0, matematicas: 0, numeros: 0, logica: 0, memoria: 0, destreza: 0 },
   );
 
   const visibleGames = filter === 'all' ? GAMES : GAMES.filter((game) => game.category === filter);
@@ -86,15 +87,22 @@ export function HomePage() {
               <span className="gradient-text">un nivel a la vez.</span>
             </h1>
             <p className="hero__lead">
-              Matemáticas, números, lógica, memoria y reflejos en una sola arcade, más la modalidad
-              Maratón: los 17 juegos en una racha hasta que falles. Cada partida suma XP, cada nivel
-              guarda sus estrellas y cada juego tiene su propio ranking de mejores marcas.
+              Matemáticas, números, lógica, memoria y reflejos en una sola arcade, más dos modos
+              especiales: el Maratón de supervivencia y el Crucigrama Criollo de cultura general.
+              Cada partida suma XP, cada nivel guarda sus estrellas y cada juego tiene su propio
+              ranking de mejores marcas.
             </p>
             <div className="hero__actions">
               <button type="button" className="btn btn--primary btn--lg" onClick={scrollToCatalog}>
                 Explorar los {GAMES.length} juegos
                 <ArrowDown size={18} aria-hidden="true" />
               </button>
+              <Link
+                to="/juego/crucigrama-criollo"
+                className="btn btn--secondary btn--lg hero__feature-link"
+              >
+                <BookOpenText size={18} aria-hidden="true" /> Crucigrama Criollo
+              </Link>
               <Link to="/rankings" className="btn btn--ghost btn--lg">
                 <Trophy size={18} aria-hidden="true" /> Ver rankings
               </Link>
