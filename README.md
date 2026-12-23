@@ -1,0 +1,282 @@
+# Sinapsis — Arcade Mental
+
+Una arcade mental completa en español: **17 minijuegos, 110 niveles y rankings de mejores partidas**
+repartidos entre matemáticas, números, lógica, memoria y destreza. Pensada para partidas cortas,
+para jugar sin conexión y para crecer añadiendo juegos y niveles sin fricción.
+
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-105_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+
+## Lo que incluye
+
+- **17 minijuegos jugables**: 12 juegos de 5 niveles y 5 juegos de la categoría **Números** con
+  **10 niveles cada uno** (del nivel 1 al 10), para un total de **110 niveles**.
+- **5 categorías**: Matemáticas, Números, Lógica, Memoria y Destreza.
+- **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
+  fama global entre todos los juegos.
+- **Rivales CPU deterministas**: 5 marcas de referencia por nivel para que siempre haya un objetivo
+  que cazar, además de tus propias marcas locales.
+- **Estrellas y XP**: cada nivel tiene umbrales de 1★, 2★ y 3★; la XP sube tu nivel de jugador y
+  desbloquea títulos (de *Curioso* a *Mente Maestra*).
+- **Reto del día**: un juego y un nivel deterministas que cambian cada día.
+- **Perfil editable**: nombre, avatar, barra de XP y opción de reiniciar el progreso.
+- **Persistencia local**: todo se guarda en `localStorage`; sin cuentas, sin servidor y sin anuncios.
+- **PWA offline**: instalable y funcional sin conexión tras la primera carga.
+- **Diseño responsive y accesible**: móvil, tablet y escritorio; navegación por teclado, foco
+  visible, etiquetas ARIA, `prefers-reduced-motion` y contraste cuidado.
+- **Extensible por diseño**: nuevos juegos se detectan automáticamente y nuevos niveles son solo
+  datos. Incluye un generador de juegos y documentación.
+
+## Los 17 minijuegos
+
+| Juego | Categoría | Mecánica | Niveles |
+| --- | --- | --- | --- |
+| **Cálculo Relámpago** | Matemáticas | Operatoria (+ − × ÷ y dos pasos) contrarreloj con opción múltiple y bonus de velocidad. | 5 |
+| **Suma Exacta** | Matemáticas | Encuentra en el tablero las fichas cuya suma da exactamente el objetivo. | 5 |
+| **Ecuación X** | Matemáticas | Despeja la incógnita en ecuaciones lineales, con paréntesis y soluciones negativas. | 5 |
+| **Patrón Perdido** | Lógica | Deduce el número que falta en secuencias aritméticas, geométricas, Fibonacci, cuadráticas y entrelazadas. | 5 |
+| **Código Secreto** | Lógica | Abre la caja fuerte con pistas de dígitos exactos y desubicados, sin repetir cifras. | 5 |
+| **Balanza Oculta** | Lógica | Resuelve sistemas de ecuaciones con símbolos y deduce el valor del símbolo señalado. | 5 |
+| **2048 Fusión** | Números | Desliza y fusiona fichas iguales para duplicarlas; del 3×3 con meta 16 al 5×5 con meta 4096. | 10 |
+| **Sudoku Estelar** | Números | Sudokus con solución única, del mini 4×4 al 9×9 más exigente, con pistas, conflictos y cronómetro. | 10 |
+| **Nonograma Numérico** | Números | Pistas numéricas por fila y columna para descubrir dibujos ocultos únicos, de 5×5 a 10×10. | 10 |
+| **Cámara de Dígitos** | Números | Memoriza números cada vez más largos y escríbelos en orden directo, inverso o creciente. | 10 |
+| **Duelo de Cifras** | Números | Compara enteros, decimales, negativos y cifras gigantes para encontrar el mayor o el menor a toda velocidad. | 10 |
+| **Memoria Gemela** | Memoria | Encuentra todas las parejas de cartas con límite de movimientos y tiempo. | 5 |
+| **Simón Numérico** | Memoria | Observa y repite secuencias crecientes de paneles iluminados; un fallo termina la partida. | 5 |
+| **Tabla Veloz** | Destreza | El clásico Schulte: toca los números en orden ascendente o descendente lo más rápido posible. | 5 |
+| **Caza Números** | Destreza | Caza la tarjeta que cumple el objetivo (exacto, mayor, menor, múltiplo, único par/impar) antes de que se escape. | 5 |
+| **Reflejo Verde** | Destreza | Mide tu tiempo de reacción: espera el verde, evita los cebos ámbar y pulsa cuanto antes. | 5 |
+| **Puzzle Deslizante** | Lógica | Resuelve el 8-puzzle y el 15-puzzle con movimientos limitados; todos los tableros tienen solución garantizada. | 5 |
+
+## Stack
+
+- **React 19 + TypeScript 5.9** en modo estricto.
+- **Vite 7** con rutas relativas (`base: './'`) y **HashRouter** para funcionar en cualquier hosting
+  estático o subcarpeta.
+- **CSS moderno a medida** (sin framework de UI): tokens, glassmorphism oscuro, acentos por juego,
+  animaciones respetuosas con movimiento reducido.
+- **Vitest** para la lógica pura, el store, los rankings y la validación automática del registro.
+- **Service Worker y manifiesto propios** (sin dependencias de PWA externas) y fuentes locales
+  Outfit + JetBrains Mono.
+
+## Empezar
+
+Requisitos: Node.js 20.19+ (probado con Node 22) y npm.
+
+**En Windows, la forma más rápida:** haz doble clic en `iniciar.bat`. Instala las dependencias si
+hacen falta, arranca el servidor y abre el juego en tu navegador.
+
+Manual:
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Otros comandos:
+
+```bash
+npm test           # 105 tests unitarios (21 archivos)
+npm run lint       # comprobación de tipos (tsc --noEmit)
+npm run build      # types + build de producción en dist/
+npm run preview    # sirve dist/ en http://localhost:4173
+npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
+```
+
+> El proyecto incluye un `.npmrc` con `legacy-peer-deps=true` para evitar un fallo conocido de
+> resolución de peers de npm 11 con Vitest 4. `npm ci` también funciona.
+
+## Estructura del proyecto
+
+```
+.
+├─ public/
+│  ├─ icons/                  iconos PWA (192, 512 y maskable)
+│  ├─ manifest.webmanifest    manifiesto instalable
+│  ├─ sw.js                   service worker (caché offline versionada)
+│  └─ favicon.svg
+├─ scripts/
+│  └─ scaffold-game.mjs       generador de minijuegos (npm run new:game)
+├─ docs/
+│  └─ ADDING_GAMES.md         guía completa para añadir juegos y niveles
+├─ src/
+│  ├─ components/             cabecera, tarjetas, rankings, modal de perfil, QuizUI...
+│  ├─ data/
+│  │  ├─ categories.ts        metadatos y colores de las 5 categorías
+│  │  └─ bots.ts              generación determinista de rivales CPU
+│  ├─ games/
+│  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
+│  │  └─ <slug>/              un directorio por juego: index.tsx + logic.ts + tests
+│  ├─ hooks/
+│  │  └─ useSpeedQuiz.ts      motor de preguntas contrarreloj reutilizable
+│  ├─ lib/
+│  │  ├─ audio.ts             efectos de sonido sintetizados con Web Audio
+│  │  ├─ daily.ts             reto del día determinista
+│  │  ├─ format.ts            formato de tiempo, cifras y fechas
+│  │  ├─ random.ts            RNG con semilla, barajado y distractores
+│  │  └─ scoring.ts           estrellas, XP, niveles y títulos
+│  ├─ pages/                  Home, GamePage, Rankings, Guide
+│  ├─ store/
+│  │  ├─ logic.ts             reducer puro: applyRun, pruneRuns, estado inicial
+│  │  ├─ selectors.ts         rankings combinados, estadísticas, puestos
+│  │  ├─ store.ts             store externo + useSyncExternalStore + persistencia
+│  │  └─ types.ts
+│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, touch.css
+│  ├─ types/game.ts           contrato GameDefinition, LevelDefinition, GameApi
+│  ├─ App.tsx
+│  └─ main.tsx
+├─ index.html
+├─ iniciar.bat                lanzador para Windows (doble clic)
+├─ netlify.toml               build, publish y cabeceras para Netlify
+├─ vite.config.ts
+└─ vitest.config.ts
+```
+
+## Arquitectura en breve
+
+### Motor de juego y ranking
+
+`GamePage` es el shell común de todos los minijuegos:
+
+1. Muestra el briefing del nivel (resumen, controles, consejo y umbrales de estrellas) y el ranking
+   del juego en la barra lateral.
+2. Monta el componente del juego con `level` y una prop `api` **estable**.
+3. Cuando el juego llama a `api.finish(result)`, el store puro `applyRun` calcula estrellas, XP,
+   récord personal, estadísticas y poda las partidas (top 20 por nivel).
+4. La pantalla de resultados muestra puntuación, estrellas animadas, métricas, XP, puesto en el
+   ranking, récord y acciones para reintentar, pasar al siguiente nivel o ver el ranking.
+
+Los rankings se calculan al vuelo con `getLeaderboard` / `getGlobalLeaderboard`, mezclando las
+partidas locales con las marcas CPU del nivel. Los empates se resuelven por precisión, tiempo y, por
+último, prioridad para la partida local.
+
+### Añadir juegos y niveles
+
+- **Nivel nuevo:** añade un objeto al array `levels` del juego. No hay que tocar nada más: aparece
+  en el selector, los rankings, el desglose por nivel, el reto diario y los rivales CPU.
+- **Juego nuevo:** ejecuta `npm run new:game -- <slug> "<Título>" <categoría>` o crea
+  `src/games/<slug>/index.tsx` exportando por defecto un `GameDefinition`. El registro lo descubre
+  automáticamente con `import.meta.glob`.
+
+Consulta [docs/ADDING_GAMES.md](docs/ADDING_GAMES.md) para el contrato completo, el sistema de
+puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
+
+### Persistencia y privacidad
+
+- Clave de almacenamiento: `sinapsis:v1:state`.
+- Se guardan: perfil (nombre, avatar, XP), progreso por juego/nivel, mejores partidas, preferencias
+  de sonido y estadísticas agregadas.
+- `parseStoredState` sanea los datos leídos para tolerar versiones antiguas o almacenamiento corrupto.
+- No hay llamadas de red en tiempo de ejecución: la app es completamente estática y local.
+- El perfil permite **Reiniciar progreso** (borra récords, estrellas, partidas y XP; conserva nombre,
+  avatar y ajustes de sonido).
+
+### PWA y offline
+
+- `public/sw.js` cachea el shell y los recursos de la primera carga; la navegación usa red primero
+  con `index.html` cacheado como respaldo.
+- El registro del service worker solo se activa en producción (`import.meta.env.PROD`).
+- Para publicar cambios importantes, incrementa `VERSION` en `public/sw.js`.
+
+### Optimización para iPad y móviles
+
+- **iPad 10ª generación**: en vertical (820×1180) usa navegación superior, catálogo a 2 columnas y
+  juegos a tamaño completo; en horizontal (1180×820) recupera el layout de 3 columnas, 4 métricas y
+  sidebar lateral. Sin barra inferior en tablet.
+- **Táctil real**: gestos por Pointer Events con captura en 2048 (swipe + D-pad de 46 px) y swipe
+  vertical preciso en Puzzle Deslizante sin disparar clicks fantasma; `touch-action: none` solo
+  dentro del tablero. Objetivos táctiles de 44 px+ en navegación, teclados y acciones.
+- **iOS / iPadOS**: safe areas (`env(safe-area-inset-*)`), `100dvh`, sin zoom por doble toque
+  (`touch-action: manipulation`), input de 16 px para evitar el auto-zoom, sin hover pegajoso
+  (`@media (hover: none)` con feedback `:active`), overscroll contenido y audio desbloqueado dentro
+  del primer gesto.
+- **Rendimiento móvil**: menos capas desenfocadas, orbes sin animación infinita y blur reducido en
+  pantallas pequeñas; `backdrop-filter` más ligero y fuentes locales.
+- **PWA instalable**: metadatos `apple-mobile-web-app-*`, icono `apple-touch-icon` de 180 px y
+  barra de estado translúcida con cabecera adaptada al safe-area superior.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Cobertura actual: **105 tests en 21 archivos**.
+
+- `registry.test.ts`: auto-descubrimiento, ids únicos, niveles consecutivos y umbrales crecientes.
+- `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
+  ecuación, la balanza tiene solución única, los tableros deslizantes son resolubles, exactamente
+  una tarjeta cumple la regla de Caza Números, los sudokus y nonogramas tienen solución única, las
+  fusiones de 2048 respetan el orden y las reglas, etc.) y funciones de puntuación.
+- `store/logic.test.ts`: `applyRun`, récords, XP, poda, rankings con CPU, desempates, estadísticas y
+  saneo del estado persistido.
+- `lib/scoring.test.ts`, `lib/daily.test.ts`: estrellas, niveles, títulos, formato, aleatoriedad,
+  reto del día.
+
+La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
+perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
+swipe táctiles, teclados numéricos, modales, safe areas simuladas y modo offline.
+
+## Despliegue
+
+```bash
+npm run build
+```
+
+El proyecto incluye `netlify.toml`, así que Netlify ya conoce el comando de build
+(`npm run build`), la carpeta publicada (`dist`), Node 22 y las cabeceras de caché para
+`/assets/*`, `sw.js` y el manifiesto. Al usar `base: './'` y `HashRouter` no hacen falta reglas
+de reescritura ni redirecciones.
+
+### Netlify (recomendado: repositorio Git)
+
+1. Sube el proyecto a GitHub/GitLab (sin `node_modules` ni `dist`; ya están en `.gitignore`).
+2. En Netlify: **Add new site → Import an existing project** y elige el repositorio.
+3. Netlify lee `netlify.toml`: build `npm run build`, publish `dist`, Node 22. Pulsa **Deploy**.
+4. Cada `git push` a la rama principal vuelve a desplegar automáticamente.
+
+### Netlify Drop (sin Git, la opción más rápida)
+
+1. Ejecuta `npm run build` en tu equipo (la carpeta `dist/` ya viene generada en este proyecto).
+2. Entra en [app.netlify.com/drop](https://app.netlify.com/drop) y arrastra **la carpeta `dist`**
+   (no el proyecto completo). Debe contener `index.html` en su raíz.
+3. Netlify te da una URL `https://tu-sitio.netlify.app`. Para actualizar, vuelve a compilar y
+   arrastra la nueva carpeta `dist`.
+
+> Netlify Drop no aplica las cabeceras de `netlify.toml`; la app funciona igual. Para caché
+> personalizada y despliegue continuo usa la opción con Git.
+
+### Netlify CLI (opcional)
+
+```bash
+npx netlify-cli login
+npx netlify-cli init          # vincular o crear el sitio
+npx netlify-cli deploy --build --prod
+```
+
+### Después de publicar
+
+- Netlify sirve HTTPS automáticamente; el service worker solo se registra en la build de producción,
+  así que la PWA y el modo offline funcionan nada más abrir la URL.
+- En iPad/iPhone: Safari → **Compartir → Añadir a pantalla de inicio** para abrirla como app.
+- Si cambias recursos base (iconos, manifiesto o `sw.js`), sube la constante `VERSION` de
+  `public/sw.js` para invalidar la caché antigua en los dispositivos que ya la visitaron.
+
+También puedes publicar `dist/` en cualquier otro hosting estático (Vercel, Cloudflare Pages, GitHub
+Pages, Nginx…): funciona igualmente sin configurar rewrites.
+
+## Notas de diseño
+
+- **Estética**: fondo tinta profundo, superficies de cristal, acento lima para acciones y un color
+  propio por juego y por categoría; tipografía Outfit para UI y JetBrains Mono para cifras.
+- **Sonido**: efectos sintetizados en tiempo real con Web Audio (sin archivos de audio) y botón de
+  silencio persistente en la cabecera.
+- **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
+  controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
+  juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 150 kB
+  gzip de JS y 25 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
+
+---
+
+Hecho para mentes curiosas. Elige un juego, marca un objetivo y sube al podio.

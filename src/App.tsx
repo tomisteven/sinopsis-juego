@@ -1,0 +1,49 @@
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Header, BottomNav } from './components/Header';
+import { Footer } from './components/Footer';
+import { HomePage } from './pages/HomePage';
+import { RankingsPage } from './pages/RankingsPage';
+import { GuidePage } from './pages/GuidePage';
+import { GamePageRoute } from './pages/GamePage';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // `instant` evita que `scroll-behavior: smooth` anime también los cambios de página.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <div className="app-shell">
+      <a
+        className="skip-link"
+        href="#contenido"
+        onClick={(event) => {
+          event.preventDefault();
+          const main = document.getElementById('contenido');
+          main?.focus();
+          main?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      >
+        Saltar al contenido
+      </a>
+      <ScrollToTop />
+      <Header />
+      <main id="contenido" className="app-main" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/juego/:slug" element={<GamePageRoute />} />
+          <Route path="/rankings" element={<RankingsPage />} />
+          <Route path="/guia" element={<GuidePage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <Footer />
+      <BottomNav />
+    </div>
+  );
+}
