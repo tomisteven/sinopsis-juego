@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/game.css';
 import './styles/numbers.css';
+import './styles/maraton.css';
 import './styles/touch.css';
 import App from './App';
 import { sfx } from './lib/audio';
@@ -43,21 +44,30 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         if (!worker) return;
         // Guarda en la caché del service worker todos los recursos de esta carga
         // (JS, CSS, fuentes, iconos...) para que la app funcione sin conexión.
-        const urls = new Set<string>(
-          performance
-            .getEntriesByType('resource')
-            .map((entry) => entry.name)
-            .filter((url) => url.startsWith(window.location.origin)),
-        );
-        document.querySelectorAll<HTMLScriptElement>('script[src]').forEach((script) => {
-          urls.add(new URL(script.src, window.location.href).href);
-        });
-        document.querySelectorAll<HTMLLinkElement>('link[href]').forEach((link) => {
-          if (['stylesheet', 'manifest', 'icon', 'apple-touch-icon'].includes(link.rel)) {
-            urls.add(new URL(link.href, window.location.href).href);
-          }
-        });
-        worker.postMessage({ type: 'CACHE_URLS', urls: [...urls] });
+        const cacheLoadedResources = () => {
+          const urls = new Set<string>(
+            performance
+              .getEntriesByType('resource')
+              .map((entry) => entry.name)
+              .filter((url) => url.startsWith(window.location.origin)),
+          );
+          document.querySelectorAll<HTMLScriptElement>('script[src]').forEach((script) => {
+            urls.add(new URL(script.src, window.location.href).href);
+          });
+          document.querySelectorAll<HTMLLinkElement>('link[href]').forEach((link) => {
+            if (['stylesheet', 'manifest', 'icon', 'apple-touch-icon'].includes(link.rel)) {
+              urls.add(new URL(link.href, window.location.href).href);
+            }
+          });
+          worker.postMessage({ type: 'CACHE_URLS', urls: [...urls] });
+        };
+        cacheLoadedResources();
+        // Las fuentes con `unicode-range` pueden terminar de cargar después del evento load.
+        if (document.fonts?.ready) {
+          void document.fonts.ready.then(() => {
+            if (navigator.onLine) cacheLoadedResources();
+          });
+        }
       })
       .catch(() => {
         /* Si el navegador bloquea service workers, la app sigue funcionando online. */

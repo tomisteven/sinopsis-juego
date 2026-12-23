@@ -10,6 +10,13 @@ export interface CategoryMeta {
 
 export const CATEGORIES: CategoryMeta[] = [
   {
+    id: 'especial',
+    name: 'Supervivencia',
+    plural: 'Supervivencia',
+    description: 'Los 17 juegos en una sola racha: suma puntos hasta que falles.',
+    color: '#ff9d4d',
+  },
+  {
     id: 'matematicas',
     name: 'Matemáticas',
     plural: 'Matemáticas',

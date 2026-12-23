@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -149,9 +150,15 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
       setRunId(`run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
       setPhase('playing');
       sfx.play('start');
-      if (typeof window !== 'undefined' && window.innerWidth < 960) {
+      if (typeof window !== 'undefined') {
         window.setTimeout(() => {
-          document.getElementById('game-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const stage = document.getElementById('game-stage');
+          if (!stage) return;
+          // En móvil siempre; en escritorio/tablet horizontal solo si el briefing dejó la
+          // cabecera del juego por encima de la pantalla.
+          if (window.innerWidth < 960 || stage.getBoundingClientRect().top < 0) {
+            stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         }, 40);
       }
     },
@@ -495,6 +502,15 @@ interface ResultsPanelProps {
 function ResultsPanel({ game, level, outcome, nextLevel, onRetry, onNext }: ResultsPanelProps) {
   const { summary, rank } = outcome;
   const run = summary.run;
+
+  // En móvil el panel de resultados puede quedar por debajo del pliegue: llévalo a la vista.
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.innerWidth >= 960) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('game-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, []);
   const levelInfo = playerLevelFromXp(getAppState().profile.xp);
   const metrics =
     run.details && run.details.length > 0

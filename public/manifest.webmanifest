@@ -1,7 +1,7 @@
 {
   "name": "Sinapsis — Arcade Mental",
   "short_name": "Sinapsis",
-  "description": "17 minijuegos de matemáticas, números, lógica, memoria y destreza con 110 niveles y rankings.",
+  "description": "17 minijuegos y la modalidad Maratón de supervivencia: 115 niveles, rankings y retos diarios.",
   "id": "./",
   "lang": "es",
   "dir": "ltr",
@@ -33,6 +33,12 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "Maratón Sinapsis",
+      "short_name": "Maratón",
+      "url": "./#/juego/maraton-sinapsis",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
     {
       "name": "Explorar juegos",
       "short_name": "Juegos",

@@ -1,16 +1,22 @@
 # Sinapsis — Arcade Mental
 
-Una arcade mental completa en español: **17 minijuegos, 110 niveles y rankings de mejores partidas**
-repartidos entre matemáticas, números, lógica, memoria y destreza. Pensada para partidas cortas,
-para jugar sin conexión y para crecer añadiendo juegos y niveles sin fricción.
+Una arcade mental completa en español: **17 minijuegos + Maratón de supervivencia, 115 niveles y rankings de mejores partidas**
+repartidos entre matemáticas, números, lógica, memoria, destreza y una categoría especial de
+supervivencia. Pensada para partidas cortas, para jugar sin conexión y para crecer añadiendo juegos
+y niveles sin fricción.
 
-![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-105_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-113_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
 
 ## Lo que incluye
 
-- **17 minijuegos jugables**: 12 juegos de 5 niveles y 5 juegos de la categoría **Números** con
-  **10 niveles cada uno** (del nivel 1 al 10), para un total de **110 niveles**.
-- **5 categorías**: Matemáticas, Números, Lógica, Memoria y Destreza.
+- **17 minijuegos jugables + Maratón Sinapsis**: 12 juegos de 5 niveles, 5 juegos de la categoría
+  **Números** con **10 niveles cada uno** (del nivel 1 al 10) y el **Maratón Sinapsis** con 5 niveles
+  de supervivencia, para un total de **18 juegos y 115 niveles**.
+- **Maratón Sinapsis («hasta que te confundas»)**: encadena retos de los 17 juegos sin repetir hasta
+  agotar la bolsa. Cada acierto suma puntos según dificultad y velocidad; el primer fallo termina la
+  partida. Preguntas, sumas, tablas, cazas, reflejos, puzles deslizantes y revelaciones en una sola
+  racha, con ranking, estrellas y XP propios.
+- **6 categorías**: Supervivencia, Matemáticas, Números, Lógica, Memoria y Destreza.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
   fama global entre todos los juegos.
 - **Rivales CPU deterministas**: 5 marcas de referencia por nivel para que siempre haya un objetivo
@@ -26,10 +32,11 @@ para jugar sin conexión y para crecer añadiendo juegos y niveles sin fricción
 - **Extensible por diseño**: nuevos juegos se detectan automáticamente y nuevos niveles son solo
   datos. Incluye un generador de juegos y documentación.
 
-## Los 17 minijuegos
+## Los 18 juegos
 
 | Juego | Categoría | Mecánica | Niveles |
 | --- | --- | --- | --- |
+| **Maratón Sinapsis** | Supervivencia | Los 17 juegos en una racha: acierta para sumar puntos, sube de dificultad cada 4 retos y pierde con el primer fallo. | 5 |
 | **Cálculo Relámpago** | Matemáticas | Operatoria (+ − × ÷ y dos pasos) contrarreloj con opción múltiple y bonus de velocidad. | 5 |
 | **Suma Exacta** | Matemáticas | Encuentra en el tablero las fichas cuya suma da exactamente el objetivo. | 5 |
 | **Ecuación X** | Matemáticas | Despeja la incógnita en ecuaciones lineales, con paréntesis y soluciones negativas. | 5 |
@@ -76,7 +83,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 105 tests unitarios (21 archivos)
+npm test           # 113 tests unitarios (22 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -102,7 +109,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 ├─ src/
 │  ├─ components/             cabecera, tarjetas, rankings, modal de perfil, QuizUI...
 │  ├─ data/
-│  │  ├─ categories.ts        metadatos y colores de las 5 categorías
+│  │  ├─ categories.ts        metadatos y colores de las 6 categorías
 │  │  └─ bots.ts              generación determinista de rivales CPU
 │  ├─ games/
 │  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
@@ -121,7 +128,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  ├─ selectors.ts         rankings combinados, estadísticas, puestos
 │  │  ├─ store.ts             store externo + useSyncExternalStore + persistencia
 │  │  └─ types.ts
-│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, touch.css
+│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, touch.css
 │  ├─ types/game.ts           contrato GameDefinition, LevelDefinition, GameApi
 │  ├─ App.tsx
 │  └─ main.tsx
@@ -201,7 +208,7 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **105 tests en 21 archivos**.
+Cobertura actual: **113 tests en 22 archivos**.
 
 - `registry.test.ts`: auto-descubrimiento, ids únicos, niveles consecutivos y umbrales crecientes.
 - `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
@@ -212,6 +219,9 @@ Cobertura actual: **105 tests en 21 archivos**.
   saneo del estado persistido.
 - `lib/scoring.test.ts`, `lib/daily.test.ts`: estrellas, niveles, títulos, formato, aleatoriedad,
   reto del día.
+- `maraton-sinapsis/logic.test.ts`: los 17 juegos × 5 niveles de dificultad generan retos válidos
+  (respuesta correcta entre las opciones, sumas resolubles, objetivo único en Caza Números, puzzle
+  desordenado, revelaciones coherentes), recompensas, escalado de dificultad y bolsa sin repeticiones.
 
 La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
 perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
@@ -274,8 +284,8 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 150 kB
-  gzip de JS y 25 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 164 kB
+  gzip de JS y 28 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
 
 ---
 

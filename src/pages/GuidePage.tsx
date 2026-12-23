@@ -28,6 +28,10 @@ const LEVEL_TITLES = [
 
 const SHORTCUTS = [
   {
+    game: 'Maratón Sinapsis',
+    keys: '1 2 3 4 o A B C D · Flechas · Espacio',
+  },
+  {
     game: 'Cálculo Relámpago, Ecuación X, Patrón Perdido, Balanza Oculta, Duelo de Cifras',
     keys: '1 2 3 4 o A B C D',
   },
@@ -40,6 +44,11 @@ const SHORTCUTS = [
 ];
 
 const FAQS = [
+  {
+    question: '¿Qué es el Maratón Sinapsis?',
+    answer:
+      'Es la modalidad de supervivencia: encadena retos de los 17 juegos sin repetir ninguno hasta agotar la bolsa. Cada acierto suma puntos según la dificultad y la velocidad; el primer fallo, una salida falsa en Reflejo Verde o quedarte sin tiempo termina la partida. Tiene 5 niveles de dificultad, ranking propio y estrellas igual que el resto de juegos.',
+  },
   {
     question: '¿Dónde se guardan mis récords y mi XP?',
     answer:
@@ -97,9 +106,10 @@ export function GuidePage() {
             </div>
             <h2>Elige juego y nivel</h2>
             <p>
-              Hay 17 minijuegos agrupados en matemáticas, números, lógica, memoria y destreza.
-              Cada juego tiene 5 niveles (los de la categoría Números llegan a 10): en total, 110
-              niveles con dificultad creciente y todos desbloqueados desde el principio.
+              Hay 17 minijuegos agrupados en matemáticas, números, lógica, memoria y destreza, más la
+              modalidad <strong>Maratón Sinapsis</strong>. Cada juego tiene 5 niveles (los de la
+              categoría Números llegan a 10) y el Maratón aporta 5 niveles de supervivencia: en
+              total, 115 niveles con dificultad creciente y todos desbloqueados desde el principio.
             </p>
           </article>
           <article className="guide-step panel">

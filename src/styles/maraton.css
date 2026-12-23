@@ -1,0 +1,881 @@
+/* ==========================================================================
+   Sinapsis — Maratón Sinapsis: modalidad de supervivencia
+   ========================================================================== */
+
+/* ---------- Portada: banner destacado ---------- */
+
+.marathon-banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+  margin-top: clamp(26px, 4vw, 44px);
+  padding: clamp(20px, 2.8vw, 32px);
+  overflow: hidden;
+  overflow: clip;
+  border: 1px solid rgba(255, 157, 77, 0.3);
+  border-radius: 28px;
+  background:
+    radial-gradient(520px 280px at 0% 0%, rgba(255, 157, 77, 0.16), transparent 70%),
+    linear-gradient(120deg, rgba(255, 157, 77, 0.08), rgba(12, 17, 28, 0.72) 52%, rgba(205, 245, 100, 0.075));
+  box-shadow: 0 24px 60px -40px rgba(0, 0, 0, 0.85);
+}
+
+.marathon-banner__glow {
+  position: absolute;
+  top: -150px;
+  right: -80px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(205, 245, 100, 0.15), transparent 66%);
+  pointer-events: none;
+}
+
+.marathon-banner__copy {
+  position: relative;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.marathon-banner__copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffb877;
+}
+
+.marathon-banner h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  letter-spacing: -0.035em;
+}
+
+.marathon-banner h2 span {
+  background: linear-gradient(110deg, #ffb877, #ffd166 45%, var(--lime));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.marathon-banner p {
+  max-width: 66ch;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.marathon-banner__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.marathon-banner__tags span {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.marathon-banner__actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Motor de la partida ---------- */
+
+.marathon-game {
+  gap: 14px;
+}
+
+.marathon-hud__streak {
+  border-color: rgba(255, 157, 77, 0.26);
+}
+
+.marathon-hud__streak svg {
+  color: #ff9d4d;
+}
+
+.marathon-hud__streak strong {
+  color: #ffb877;
+}
+
+.marathon-hud__reflex svg {
+  color: var(--lime);
+}
+
+.marathon-hud__rule {
+  height: 6px;
+}
+
+.marathon-card {
+  --accent: var(--game-accent, var(--lime));
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--game-accent) 24%, var(--border));
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      420px 260px at 100% 0%,
+      color-mix(in srgb, var(--game-accent) 11%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018) 55%, rgba(0, 0, 0, 0.12));
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.marathon-card.is-success {
+  border-color: rgba(139, 226, 139, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(139, 226, 139, 0.16),
+    0 24px 50px -32px rgba(139, 226, 139, 0.35);
+}
+
+.marathon-card.is-failure {
+  border-color: rgba(255, 107, 122, 0.5);
+  animation: shakeX 0.32s ease;
+}
+
+.marathon-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.marathon-card__game {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.marathon-card__dot {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--game-accent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--game-accent) 75%, transparent);
+}
+
+.marathon-card__eyebrow {
+  display: block;
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.marathon-card__sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.marathon-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.marathon-tier__label {
+  color: var(--dim);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.marathon-tier__pips {
+  display: flex;
+  gap: 4px;
+}
+
+.marathon-tier__pips i {
+  width: 14px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.marathon-tier__pips i.is-on {
+  background: var(--game-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--game-accent) 55%, transparent);
+}
+
+.marathon-prompt {
+  color: var(--text);
+  font-size: clamp(1.2rem, 2.3vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+}
+
+.marathon-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.marathon-feedback {
+  min-height: 24px;
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.marathon-feedback.is-ok {
+  color: #9fee9f;
+}
+
+.marathon-feedback.is-bad {
+  color: #ff9ca6;
+}
+
+.marathon-feedback__gain strong {
+  color: #ffd166;
+  font-family: var(--font-mono);
+  font-size: 1.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Preguntas ---------- */
+
+.marathon-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.marathon-quiz-card {
+  min-height: 140px;
+  padding: 20px 16px;
+}
+
+.marathon-quiz-card.quiz-card--sequence {
+  min-height: 160px;
+}
+
+.marathon-quiz-card.quiz-card--balance {
+  min-height: 0;
+  padding-block: 16px;
+}
+
+/* ---------- Revelación (dígitos, cartas, Simón) ---------- */
+
+.marathon-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 200px;
+  padding-block: 6px;
+  text-align: center;
+}
+
+.marathon-digits {
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.marathon-reveal-hint {
+  color: var(--dim);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.marathon-reveal-bar {
+  width: min(100%, 340px);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.marathon-reveal-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, white));
+  transform-origin: left center;
+  animation: marathonRevealBar linear forwards;
+}
+
+@keyframes marathonRevealBar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.marathon-memory-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: clamp(6px, 1.2vw, 10px);
+  width: 100%;
+  max-width: min(100%, calc(var(--cols, 4) * 88px));
+  margin-inline: auto;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.marathon-memory-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 0.92;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.1));
+  border-radius: 13px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--accent) 18%, #182031),
+    #0f1522 70%
+  );
+  font-size: clamp(1.5rem, 5vw, 2.15rem);
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.marathon-memory-card.is-target {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent),
+    0 12px 26px -16px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.marathon-memory-card i {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #080b12;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.marathon-simon {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: clamp(7px, 1.4vw, 11px);
+  width: 100%;
+  max-width: min(100%, calc(var(--cols, 2) * 112px));
+  margin-inline: auto;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.marathon-simon--pads-6 {
+  max-width: min(100%, calc(var(--cols, 3) * 82px));
+}
+
+.marathon-simon__pad {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: clamp(12px, 2vw, 18px);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 3.2vw, 1.6rem);
+  font-weight: 800;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease,
+    transform 0.12s ease;
+}
+
+.marathon-simon__pad.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #080b12;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 60%, transparent);
+  transform: scale(1.04);
+}
+
+/* ---------- Tableros de los retos ---------- */
+
+.marathon-sudoku {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.marathon-sudoku--size-4 {
+  --n: 4;
+  max-width: 230px;
+}
+
+.marathon-sudoku--size-6 {
+  --n: 6;
+  max-width: 300px;
+}
+
+.marathon-sudoku--size-9 {
+  --n: 9;
+  max-width: 380px;
+}
+
+.marathon-sudoku__cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: clamp(0.82rem, 2.6vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.marathon-sudoku__cell.is-empty {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.marathon-sudoku__cell.is-box-right {
+  box-shadow: inset -2px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+.marathon-sudoku__cell.is-box-bottom {
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.marathon-sudoku__cell.is-box-right.is-box-bottom {
+  box-shadow:
+    inset -2px 0 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.marathon-sudoku__cell.is-missing {
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 22%, #10151f);
+  color: var(--accent);
+  font-size: 1.15em;
+  animation: pulseSoft 1.6s ease-in-out infinite;
+}
+
+.marathon-nono {
+  display: grid;
+  grid-template-columns: auto repeat(var(--n, 5), minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.marathon-nono__colclue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+  min-height: 100%;
+  padding-bottom: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.56rem, 1.6vw, 0.72rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.marathon-nono__colclue i {
+  font-style: normal;
+}
+
+.marathon-nono__rowclue {
+  min-width: 26px;
+  padding-right: 5px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 1.7vw, 0.76rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.marathon-nono__cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 1.9vw, 0.86rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.marathon-nono__cell.is-filled {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--accent) 80%, #ffffff 8%),
+    color-mix(in srgb, var(--accent) 48%, #0c111d)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 4px 10px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.marathon-nono__cell.is-hidden {
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, #111725);
+}
+
+.marathon-f2048.f2048-board--size-3 {
+  max-width: 250px;
+}
+
+.marathon-f2048.f2048-board--size-4 {
+  max-width: 310px;
+}
+
+.marathon-code {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.marathon-code__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.marathon-code__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.028);
+}
+
+.marathon-code__index {
+  width: 14px;
+  flex-shrink: 0;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.marathon-code__digits {
+  display: flex;
+  gap: 4px;
+}
+
+.marathon-code__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.marathon-code__hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  color: var(--dim);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.marathon-code__hint .mark-dot {
+  margin: 0 3px 0 0;
+}
+
+.marathon-suma {
+  gap: 16px;
+}
+
+.marathon-suma .suma-target-card {
+  padding: 16px;
+}
+
+.marathon-suma .suma-target__value {
+  font-size: clamp(2.7rem, 6vw, 4rem);
+}
+
+.marathon-suma .suma-target__hint {
+  font-size: 0.78rem;
+}
+
+.marathon-tabla {
+  align-items: center;
+  gap: 12px;
+}
+
+.marathon-tabla .tabla-next-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.marathon-tabla__progress {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.marathon-caza {
+  width: 100%;
+}
+
+.marathon-caza .caza-board {
+  max-width: 500px;
+}
+
+.marathon-reflejo {
+  gap: 12px;
+}
+
+.marathon-reflejo .reflejo-pad {
+  min-height: 270px;
+  padding: 22px 16px;
+}
+
+.marathon-reflejo .reflejo-pad--falseStart .reflejo-pad__title {
+  font-size: clamp(1.5rem, 4.4vw, 2.6rem);
+}
+
+.marathon-slide {
+  align-items: center;
+  gap: 12px;
+}
+
+.marathon-slide__hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.marathon-slide__hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.marathon-slide .slide-board {
+  max-width: 330px;
+}
+
+.marathon-slide__dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 5px;
+  justify-content: center;
+}
+
+.marathon-slide__dpad button {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-soft);
+  transition:
+    transform 0.12s var(--ease),
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+  touch-action: manipulation;
+}
+
+.marathon-slide__dpad button:nth-child(1) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.marathon-slide__dpad button:nth-child(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.marathon-slide__dpad button:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.marathon-slide__dpad button:nth-child(4) {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.marathon-slide__dpad button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.marathon-slide__dpad button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.marathon-slide__dpad button:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- Ajustes móviles y táctiles ---------- */
+
+@media (max-width: 760px) {
+  .marathon-banner {
+    border-radius: 24px;
+  }
+
+  .marathon-banner__actions {
+    width: 100%;
+  }
+
+  .marathon-banner__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .marathon-card {
+    border-radius: 20px;
+  }
+
+  .marathon-prompt {
+    font-size: 1.2rem;
+  }
+
+  .marathon-card__eyebrow {
+    font-size: 0.86rem;
+  }
+
+  .marathon-card__sub {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+  }
+
+  .marathon-sudoku--size-9 {
+    max-width: 330px;
+  }
+
+  .marathon-quiz-card {
+    min-height: 118px;
+    padding: 16px 12px;
+  }
+
+  .marathon-reflejo .reflejo-pad {
+    min-height: 230px;
+  }
+
+  .marathon-feedback {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .marathon-code__legend {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .marathon-code__hint {
+    font-size: 0.62rem;
+  }
+
+  .marathon-banner__actions .btn {
+    width: 100%;
+  }
+
+  .marathon-slide__dpad {
+    grid-template-columns: repeat(3, 46px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marathon-reveal-bar i,
+  .marathon-sudoku__cell.is-missing {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

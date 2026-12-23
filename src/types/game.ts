@@ -1,7 +1,13 @@
 import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
-export type CategoryId = 'matematicas' | 'numeros' | 'logica' | 'memoria' | 'destreza';
+export type CategoryId =
+  | 'especial'
+  | 'matematicas'
+  | 'numeros'
+  | 'logica'
+  | 'memoria'
+  | 'destreza';
 
 export type Difficulty = 'Fácil' | 'Medio' | 'Difícil' | 'Experto' | 'Maestro';
 
