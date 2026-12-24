@@ -1,3 +1,4 @@
+import { LEVELS } from './levels';
 import {
   useCallback,
   useEffect,
@@ -7,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Blocks, Clock } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatClock } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -22,83 +23,6 @@ import {
   type SlideDirection,
 } from './logic';
 
-const LEVELS: LevelDefinition<DeslizanteConfig>[] = [
-  {
-    id: 1,
-    name: 'Ocho en orden',
-    difficulty: 'Fácil',
-    summary: 'Puzzle 3×3 con un desorden suave. 2 minutos y hasta 60 movimientos.',
-    config: {
-      size: 3,
-      timeLimitMs: 120_000,
-      maxMoves: 60,
-      parMoves: 14,
-      scrambleMoves: 10,
-      minManhattan: 5,
-    },
-    targets: [400, 620, 800],
-  },
-  {
-    id: 2,
-    name: 'Piezas sueltas',
-    difficulty: 'Fácil',
-    summary: 'El mismo 3×3, ahora con un desorden más profundo. 100 segundos y 50 movimientos.',
-    config: {
-      size: 3,
-      timeLimitMs: 100_000,
-      maxMoves: 50,
-      parMoves: 24,
-      scrambleMoves: 20,
-      minManhattan: 9,
-    },
-    targets: [420, 640, 820],
-  },
-  {
-    id: 3,
-    name: 'Crono de cristal',
-    difficulty: 'Medio',
-    summary: '3×3 bien revuelto y solo 75 segundos. Planifica antes de deslizar.',
-    config: {
-      size: 3,
-      timeLimitMs: 75_000,
-      maxMoves: 45,
-      parMoves: 28,
-      scrambleMoves: 24,
-      minManhattan: 11,
-    },
-    targets: [440, 660, 830],
-  },
-  {
-    id: 4,
-    name: 'El quince',
-    difficulty: 'Difícil',
-    summary: 'Salta al 4×4: coloca del 1 al 15. 4 minutos y hasta 110 movimientos.',
-    config: {
-      size: 4,
-      timeLimitMs: 240_000,
-      maxMoves: 110,
-      parMoves: 52,
-      scrambleMoves: 30,
-      minManhattan: 16,
-    },
-    targets: [400, 620, 800],
-  },
-  {
-    id: 5,
-    name: 'Quince exprés',
-    difficulty: 'Maestro',
-    summary: '4×4 contrarreloj: 3 minutos y 90 movimientos para resolver el quince.',
-    config: {
-      size: 4,
-      timeLimitMs: 180_000,
-      maxMoves: 90,
-      parMoves: 46,
-      scrambleMoves: 32,
-      minManhattan: 18,
-    },
-    targets: [420, 640, 820],
-  },
-];
 
 function PuzzleDeslizanteGame({ level, api }: GameProps<DeslizanteConfig>) {
   const config = level.config;

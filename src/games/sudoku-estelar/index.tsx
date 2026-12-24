@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Clock, Eraser, Grid2x2, Lightbulb } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatClock } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -12,88 +13,6 @@ import {
   type SudokuConfig,
 } from './logic';
 
-const LEVELS: LevelDefinition<SudokuConfig>[] = [
-  {
-    id: 1,
-    name: 'Mini sudoku',
-    difficulty: 'Fácil',
-    summary: 'Tablero 4×4 con cajas de 2×2 y 8 casillas fijas. Perfecto para aprender la mecánica.',
-    config: { size: 4, boxRows: 2, boxCols: 2, givens: 8, parTimeMs: 45_000, seed: 101 },
-    targets: [500, 680, 820],
-  },
-  {
-    id: 2,
-    name: 'Cuatro por cuatro',
-    difficulty: 'Fácil',
-    summary: 'El mismo 4×4 con solo 6 pistas. Cada número del 1 al 4 debe aparecer una vez por fila, columna y caja.',
-    config: { size: 4, boxRows: 2, boxCols: 2, givens: 6, parTimeMs: 38_000, seed: 102 },
-    targets: [500, 690, 830],
-  },
-  {
-    id: 3,
-    name: 'Seis en fila',
-    difficulty: 'Medio',
-    summary: 'Salta al 6×6 con cajas de 2×3 y 20 pistas. Números del 1 al 6.',
-    config: { size: 6, boxRows: 2, boxCols: 3, givens: 20, parTimeMs: 150_000, seed: 201 },
-    targets: [500, 680, 820],
-  },
-  {
-    id: 4,
-    name: 'Seis apretado',
-    difficulty: 'Medio',
-    summary: '6×6 con 17 pistas y algo menos de margen. El tiempo de referencia baja a 135 segundos.',
-    config: { size: 6, boxRows: 2, boxCols: 3, givens: 17, parTimeMs: 135_000, seed: 202 },
-    targets: [500, 690, 830],
-  },
-  {
-    id: 5,
-    name: 'Seis experto',
-    difficulty: 'Difícil',
-    summary: 'Solo 14 pistas para un 6×6. Toca deducir parejas y tríos con calma.',
-    config: { size: 6, boxRows: 2, boxCols: 3, givens: 14, parTimeMs: 120_000, seed: 203 },
-    targets: [500, 700, 840],
-  },
-  {
-    id: 6,
-    name: 'Nueve planetas',
-    difficulty: 'Difícil',
-    summary: 'El gran 9×9 con cajas de 3×3 y 40 pistas. Ocho minutos de referencia.',
-    config: { size: 9, boxRows: 3, boxCols: 3, givens: 40, parTimeMs: 480_000, seed: 301 },
-    targets: [500, 670, 810],
-  },
-  {
-    id: 7,
-    name: 'Nueve y treinta y seis',
-    difficulty: 'Difícil',
-    summary: '9×9 con 36 pistas. Menos números fijos y siete minutos de referencia.',
-    config: { size: 9, boxRows: 3, boxCols: 3, givens: 36, parTimeMs: 420_000, seed: 302 },
-    targets: [500, 680, 820],
-  },
-  {
-    id: 8,
-    name: 'Nueve y treinta y dos',
-    difficulty: 'Experto',
-    summary: '9×9 con 32 pistas. Las deducciones encadenadas empiezan a ser obligatorias.',
-    config: { size: 9, boxRows: 3, boxCols: 3, givens: 32, parTimeMs: 360_000, seed: 303 },
-    targets: [500, 690, 830],
-  },
-  {
-    id: 9,
-    name: 'Nueve y veintinueve',
-    difficulty: 'Experto',
-    summary: 'Solo 29 pistas en el 9×9 y cinco minutos y medio de referencia.',
-    config: { size: 9, boxRows: 3, boxCols: 3, givens: 29, parTimeMs: 330_000, seed: 304 },
-    targets: [500, 700, 840],
-  },
-  {
-    id: 10,
-    name: 'Sudoku maestro',
-    difficulty: 'Maestro',
-    summary: '9×9 con 26 pistas y 5 minutos de referencia. El desafío definitivo de deducción.',
-    config: { size: 9, boxRows: 3, boxCols: 3, givens: 26, parTimeMs: 300_000, seed: 305 },
-    targets: [500, 710, 850],
-  },
-];
 
 type NoticeTone = 'neutral' | 'bad' | 'good';
 

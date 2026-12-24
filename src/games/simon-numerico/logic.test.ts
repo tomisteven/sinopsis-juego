@@ -41,7 +41,12 @@ describe('Simón Numérico', () => {
 
   it('la puntuación máxima coincide con completar todas las rondas', () => {
     expect(maxScoreSimon(configs[0])).toBe(700);
-    expect(maxScoreSimon(configs[1])).toBe(725);
-    expect(maxScoreSimon(configs[4])).toBe(960);
+    expect(maxScoreSimon(configs[configs.length - 1])).toBeGreaterThan(1000);
+    expect(
+      maxScoreSimon({ pads: 4, startLength: 4, rounds: 5, flashMs: 400, gapMs: 200 }),
+    ).toBe(725);
+    expect(
+      maxScoreSimon({ pads: 6, startLength: 4, rounds: 6, flashMs: 330, gapMs: 140 }),
+    ).toBe(960);
   });
 });

@@ -1,53 +1,12 @@
+import { LEVELS } from './levels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock, Eraser, Target } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { clamp } from '../../lib/random';
 import { formatNumber, formatSeconds } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import { generateSumaBoard, type SumaExactaConfig } from './logic';
 
-const LEVELS: LevelDefinition<SumaExactaConfig>[] = [
-  {
-    id: 1,
-    name: 'Primer blanco',
-    difficulty: 'Fácil',
-    summary: 'Cuadrícula 3×3 y objetivos que se forman con dos fichas. Cuatro rondas.',
-    config: { rounds: 4, timeLimitMs: 60_000, gridSize: 3, maxValue: 9, solutionTiles: 2 },
-    targets: [220, 350, 450],
-  },
-  {
-    id: 2,
-    name: 'Tres en cuenta',
-    difficulty: 'Fácil',
-    summary: 'Los objetivos ahora necesitan tres fichas. Cinco rondas en 70 segundos.',
-    config: { rounds: 5, timeLimitMs: 70_000, gridSize: 3, maxValue: 15, solutionTiles: 3 },
-    targets: [260, 420, 560],
-  },
-  {
-    id: 3,
-    name: 'Cuadrado perfecto',
-    difficulty: 'Medio',
-    summary: 'Cuadrícula 4×4 con números hasta 20. Seis objetivos por delante.',
-    config: { rounds: 6, timeLimitMs: 80_000, gridSize: 4, maxValue: 20, solutionTiles: 3 },
-    targets: [300, 480, 650],
-  },
-  {
-    id: 4,
-    name: 'Suma fina',
-    difficulty: 'Difícil',
-    summary: 'Siete rondas, 4×4 y fichas hasta 30. Cada segundo cuenta.',
-    config: { rounds: 7, timeLimitMs: 85_000, gridSize: 4, maxValue: 30, solutionTiles: 3 },
-    targets: [340, 550, 730],
-  },
-  {
-    id: 5,
-    name: 'Constelación',
-    difficulty: 'Maestro',
-    summary: 'Tablero 5×5, fichas hasta 40 y objetivos de cuatro números. Ocho rondas.',
-    config: { rounds: 8, timeLimitMs: 100_000, gridSize: 5, maxValue: 40, solutionTiles: 4 },
-    targets: [380, 620, 820],
-  },
-];
 
 function SumaExactaGame({ level, api }: GameProps<SumaExactaConfig>) {
   const config = level.config;

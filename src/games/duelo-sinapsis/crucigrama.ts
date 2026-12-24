@@ -24,7 +24,7 @@ export interface CruciDuelEntry {
   sourceLevel: number;
 }
 
-/** Todas las palabras y pistas de los 24 crucigramas de Sinapsis. */
+/** Todas las palabras y pistas de los 30 crucigramas de Sinapsis. */
 export const CRUCI_DUEL_POOL: readonly CruciDuelEntry[] = CRUCI_LEVELS.flatMap((level) =>
   level.config.entries.map((entry) => ({
     answer: entry.answer,

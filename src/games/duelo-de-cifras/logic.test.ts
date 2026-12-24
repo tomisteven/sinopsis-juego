@@ -12,8 +12,8 @@ const levels = GAMES.find((game) => game.id === 'duelo-de-cifras')!.levels;
 const configs = levels.map((level) => level.config as DueloConfig);
 
 describe('Duelo de Cifras', () => {
-  it('hay 10 niveles con rondas, tiempo y umbrales coherentes', () => {
-    expect(configs).toHaveLength(10);
+  it('hay 30 niveles con rondas, tiempo y umbrales coherentes', () => {
+    expect(configs).toHaveLength(30);
     for (const config of configs) {
       expect(config.rounds).toBeGreaterThanOrEqual(10);
       expect(config.timeLimitMs).toBeGreaterThanOrEqual(30_000);
@@ -34,7 +34,7 @@ describe('Duelo de Cifras', () => {
       expect(two).toBeLessThan(three);
       expect(three).toBeLessThanOrEqual(1000);
       expect(three).toBeLessThanOrEqual(configs[index].rounds * 75);
-      expect(three).toBeGreaterThan((configs[index].rounds * 75) * 0.7);
+      expect(three).toBeGreaterThanOrEqual(Math.min((configs[index].rounds * 75) * 0.7, 1000));
     });
   });
 

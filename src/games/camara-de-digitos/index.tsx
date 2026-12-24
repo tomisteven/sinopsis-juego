@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Delete, ScanEye } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatSeconds } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -16,88 +17,6 @@ import {
   type RecallOperation,
 } from './logic';
 
-const LEVELS: LevelDefinition<CamaraConfig>[] = [
-  {
-    id: 1,
-    name: 'Primer destello',
-    difficulty: 'Fácil',
-    summary: 'Números de 4 a 8 cifras, tres segundos para memorizar y escríbelos en el mismo orden.',
-    config: { rounds: 5, startDigits: 4, step: 1, showMs: 3000, mode: 'forward' },
-    targets: [250, 390, 500],
-  },
-  {
-    id: 2,
-    name: 'Más dígitos',
-    difficulty: 'Fácil',
-    summary: 'Empiezas con 5 cifras y el número se oculta a los 2,5 segundos. Cinco rondas.',
-    config: { rounds: 5, startDigits: 5, step: 1, showMs: 2500, mode: 'forward' },
-    targets: [260, 405, 520],
-  },
-  {
-    id: 3,
-    name: 'Velocidad luz',
-    difficulty: 'Medio',
-    summary: 'Solo 1,8 segundos para fotografiar cada número. El resto, igual que siempre.',
-    config: { rounds: 5, startDigits: 5, step: 1, showMs: 1800, mode: 'forward' },
-    targets: [270, 420, 540],
-  },
-  {
-    id: 4,
-    name: 'Al revés',
-    difficulty: 'Medio',
-    summary: 'Nueva regla: después de memorizar, escribe los dígitos en orden inverso.',
-    config: { rounds: 5, startDigits: 4, step: 1, showMs: 2600, mode: 'reverse' },
-    targets: [260, 390, 500],
-  },
-  {
-    id: 5,
-    name: 'Reverso largo',
-    difficulty: 'Medio',
-    summary: 'Seis rondas en orden inverso, de 4 a 9 cifras y 2 segundos de exhibición.',
-    config: { rounds: 6, startDigits: 4, step: 1, showMs: 2000, mode: 'reverse' },
-    targets: [330, 510, 670],
-  },
-  {
-    id: 6,
-    name: 'Ordena las cifras',
-    difficulty: 'Medio',
-    summary: 'Memoriza el número y escríbelo de menor a mayor. Las repeticiones cuentan.',
-    config: { rounds: 5, startDigits: 5, step: 1, showMs: 2400, mode: 'ascending' },
-    targets: [280, 430, 545],
-  },
-  {
-    id: 7,
-    name: 'Sin margen',
-    difficulty: 'Difícil',
-    summary: 'Vuelve al orden directo con 6 cifras iniciales, 1,4 segundos y seis rondas.',
-    config: { rounds: 6, startDigits: 6, step: 1, showMs: 1400, mode: 'forward' },
-    targets: [360, 560, 735],
-  },
-  {
-    id: 8,
-    name: 'Reverso exprés',
-    difficulty: 'Difícil',
-    summary: 'Seis rondas en orden inverso con 1,5 segundos por número. Un despiste y vuelves a empezar.',
-    config: { rounds: 6, startDigits: 5, step: 1, showMs: 1500, mode: 'reverse' },
-    targets: [350, 540, 700],
-  },
-  {
-    id: 9,
-    name: 'Mezcla total',
-    difficulty: 'Experto',
-    summary: 'Cada ronda elige al azar si debes escribir directo, al revés o de menor a mayor. 1,7 segundos.',
-    config: { rounds: 6, startDigits: 5, step: 1, showMs: 1700, mode: 'mixed' },
-    targets: [345, 535, 695],
-  },
-  {
-    id: 10,
-    name: 'Cámara maestra',
-    difficulty: 'Maestro',
-    summary: 'Seis rondas desde 6 cifras, 1,3 segundos y reglas mezcladas. Solo para mentes fotográficas.',
-    config: { rounds: 6, startDigits: 6, step: 1, showMs: 1300, mode: 'mixed' },
-    targets: [380, 590, 760],
-  },
-];
 
 type CamaraPhase = 'show' | 'input' | 'correct' | 'error';
 
@@ -344,6 +263,7 @@ function CamaraGame({ level, api }: GameProps<CamaraConfig>) {
               <div
                 className="camara-number"
                 key={`number-${roundIndex}`}
+                style={{ ['--len' as string]: Math.max(1, sequence.length) } as CSSProperties}
                 aria-label={`Número a memorizar: ${sequence.join(', ')}`}
               >
                 {sequence.join('')}

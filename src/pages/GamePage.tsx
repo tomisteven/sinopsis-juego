@@ -14,6 +14,8 @@ import {
   Info,
   Keyboard,
   Lightbulb,
+  Maximize2,
+  Minimize2,
   Play,
   RotateCcw,
   Sparkles,
@@ -118,9 +120,111 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [scope, setScope] = useState<LeaderboardScope>('level');
   const [highlightRunId, setHighlightRunId] = useState<string | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
 
+  const stageRef = useRef<HTMLElement | null>(null);
+  const fullscreenRef = useRef(false);
+  fullscreenRef.current = fullscreen;
   const finishedGuardRef = useRef(true);
   const finishHandlerRef = useRef<(result: GameResultInput) => void>(() => {});
+
+  // Pantalla completa para todos los juegos: Fullscreen API cuando está disponible y,
+  // como respaldo (iOS/iPadOS o navegadores que la bloquean), una capa fija a viewport completo.
+  const exitFullscreen = useCallback(async () => {
+    setFullscreen(false);
+    const stage = stageRef.current;
+    try {
+      if (stage && document.fullscreenElement === stage && document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      /* el respaldo CSS ya se desactivó */
+    }
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    if (fullscreen) {
+      await exitFullscreen();
+      return;
+    }
+    setFullscreen(true);
+    sfx.play('click');
+    try {
+      if (typeof stage.requestFullscreen === 'function' && !document.fullscreenElement) {
+        await stage.requestFullscreen();
+      }
+    } catch {
+      /* queda la pantalla completa por CSS */
+    }
+  }, [exitFullscreen, fullscreen]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      const stage = stageRef.current;
+      if (document.fullscreenElement && stage && document.fullscreenElement === stage) {
+        setFullscreen(true);
+      } else if (!document.fullscreenElement) {
+        setFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  // Al salir de pantalla completa, si el stage quedó fuera de la vista (p. ej. en móvil
+  // tras el respaldo CSS o la restauración del navegador), lo devolvemos a la vista.
+  const ensureStageInView = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage || stage.classList.contains('is-fullscreen')) return;
+    const rect = stage.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      stage.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }, []);
+  const wasFullscreenRef = useRef(false);
+  useEffect(() => {
+    const wasFullscreen = wasFullscreenRef.current;
+    wasFullscreenRef.current = fullscreen;
+    if (!wasFullscreen || fullscreen) return;
+    const frame = window.requestAnimationFrame(ensureStageInView);
+    // Segundo intento tras la restauración asíncrona del scroll al salir de fullscreen nativo.
+    const timer = window.setTimeout(ensureStageInView, 160);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [fullscreen, ensureStageInView]);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    document.body.classList.add('no-scroll');
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && document.fullscreenElement === null) {
+        setFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.classList.remove('no-scroll');
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [fullscreen]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    return () => {
+      document.body.classList.remove('no-scroll');
+      try {
+        if (stage && document.fullscreenElement === stage && document.exitFullscreen) {
+          void document.exitFullscreen();
+        }
+      } catch {
+        /* ignorar */
+      }
+    };
+  }, []);
 
   // `api` mantiene identidad estable durante toda la partida: los juegos pueden
   // usarla en efectos sin reiniciar temporizadores cuando cambia el resto de la página.
@@ -152,6 +256,8 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
       sfx.play('start');
       if (typeof window !== 'undefined') {
         window.setTimeout(() => {
+          // En pantalla completa el stage ya ocupa todo el viewport: no hay que desplazar la página.
+          if (fullscreenRef.current) return;
           const stage = document.getElementById('game-stage');
           if (!stage) return;
           // En móvil siempre; en escritorio/tablet horizontal solo si el briefing dejó la
@@ -184,6 +290,7 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
     setPhase('idle');
     setOutcome(null);
     setHighlightRunId(null);
+    if (fullscreen) void exitFullscreen();
   };
 
   const nextLevel = game.levels.find((level) => level.id === selectedLevel.id + 1) ?? null;
@@ -257,7 +364,8 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
           style={{ '--accent': game.accent, '--cat': category.color } as CSSProperties}
         >
           <main
-            className="game-stage"
+            ref={stageRef}
+            className={`game-stage ${fullscreen ? 'is-fullscreen' : ''}`}
             id="game-stage"
             style={{ '--accent': game.accent, '--cat': category.color } as CSSProperties}
           >
@@ -269,6 +377,22 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
                     <span>{selectedLevel.name}</span>
                   </div>
                   <div className="stage-toolbar__actions">
+                    <button
+                      type="button"
+                      className="toolbar-btn"
+                      onClick={() => void toggleFullscreen()}
+                      aria-pressed={fullscreen}
+                      aria-label={fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                    >
+                      {fullscreen ? (
+                        <Minimize2 size={14} aria-hidden="true" />
+                      ) : (
+                        <Maximize2 size={14} aria-hidden="true" />
+                      )}
+                      <span className="toolbar-btn__label">
+                        {fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                      </span>
+                    </button>
                     <button type="button" className="toolbar-btn" onClick={handleRestart}>
                       <RotateCcw size={14} aria-hidden="true" /> Reiniciar
                     </button>
@@ -285,6 +409,8 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
                 level={selectedLevel}
                 outcome={outcome}
                 nextLevel={nextLevel}
+                fullscreen={fullscreen}
+                onToggleFullscreen={() => void toggleFullscreen()}
                 onRetry={() => beginRun(selectedLevel.id)}
                 onNext={() => nextLevel && beginRun(nextLevel.id)}
               />
@@ -293,6 +419,8 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
                 game={game}
                 level={selectedLevel}
                 levelBest={currentLevelProgress}
+                fullscreen={fullscreen}
+                onToggleFullscreen={() => void toggleFullscreen()}
                 onStart={() => beginRun(selectedLevel.id)}
               />
             )}
@@ -398,10 +526,19 @@ interface BriefingPanelProps {
   game: AnyGameDefinition;
   level: LevelDefinition<unknown>;
   levelBest: { bestScore: number; stars: Stars } | null;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
   onStart: () => void;
 }
 
-function BriefingPanel({ game, level, levelBest, onStart }: BriefingPanelProps) {
+function BriefingPanel({
+  game,
+  level,
+  levelBest,
+  fullscreen,
+  onToggleFullscreen,
+  onStart,
+}: BriefingPanelProps) {
   return (
     <div className="briefing">
       <div className="briefing__head">
@@ -484,6 +621,14 @@ function BriefingPanel({ game, level, levelBest, onStart }: BriefingPanelProps) 
           <Play size={19} fill="currentColor" aria-hidden="true" />
           Comenzar nivel {level.id}
         </button>
+        <button type="button" className="btn btn--ghost btn--lg" onClick={onToggleFullscreen}>
+          {fullscreen ? (
+            <Minimize2 size={18} aria-hidden="true" />
+          ) : (
+            <Maximize2 size={18} aria-hidden="true" />
+          )}
+          {fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+        </button>
         <span className="briefing__hint">Nivel {level.id} de {game.levels.length} · {game.levels.length * 3} estrellas en juego</span>
       </div>
     </div>
@@ -495,11 +640,22 @@ interface ResultsPanelProps {
   level: LevelDefinition<unknown>;
   outcome: Outcome;
   nextLevel: LevelDefinition<unknown> | null;
+  fullscreen: boolean;
+  onToggleFullscreen: () => void;
   onRetry: () => void;
   onNext: () => void;
 }
 
-function ResultsPanel({ game, level, outcome, nextLevel, onRetry, onNext }: ResultsPanelProps) {
+function ResultsPanel({
+  game,
+  level,
+  outcome,
+  nextLevel,
+  fullscreen,
+  onToggleFullscreen,
+  onRetry,
+  onNext,
+}: ResultsPanelProps) {
   const { summary, rank } = outcome;
   const run = summary.run;
 
@@ -611,6 +767,14 @@ function ResultsPanel({ game, level, outcome, nextLevel, onRetry, onNext }: Resu
         <Link to={`/rankings?juego=${game.id}`} className="btn btn--ghost">
           <Trophy size={17} aria-hidden="true" /> Ver ranking
         </Link>
+        <button type="button" className="btn btn--ghost" onClick={onToggleFullscreen}>
+          {fullscreen ? (
+            <Minimize2 size={17} aria-hidden="true" />
+          ) : (
+            <Maximize2 size={17} aria-hidden="true" />
+          )}
+          {fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+        </button>
       </div>
     </div>
   );

@@ -1,84 +1,11 @@
+import { LEVELS } from './levels';
 import { Variable } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { useSpeedQuiz } from '../../hooks/useSpeedQuiz';
 import { QuizFeedback, QuizHud, QuizOptions } from '../../components/quiz/QuizUI';
 import { formatSeconds } from '../../lib/format';
 import { generateEcuacionQuestion, type EcuacionConfig } from './logic';
 
-const LEVELS: LevelDefinition<EcuacionConfig>[] = [
-  {
-    id: 1,
-    name: 'Primeros despejes',
-    difficulty: 'Fácil',
-    summary: 'Ecuaciones del tipo 4x = 28 y 3x + 5 = 20. Diez rondas.',
-    config: {
-      rounds: 10,
-      timeLimitMs: 50_000,
-      forms: ['mul', 'add'],
-      maxCoeff: 6,
-      maxX: 10,
-    },
-    targets: [250, 380, 500],
-  },
-  {
-    id: 2,
-    name: 'Sumar y restar',
-    difficulty: 'Fácil',
-    summary: 'Coeficientes más grandes y términos que se restan. Diez rondas.',
-    config: {
-      rounds: 10,
-      timeLimitMs: 55_000,
-      forms: ['add', 'sub'],
-      maxCoeff: 9,
-      maxX: 12,
-    },
-    targets: [330, 500, 650],
-  },
-  {
-    id: 3,
-    name: 'Paréntesis',
-    difficulty: 'Medio',
-    summary: 'Aparecen paréntesis y ecuaciones con x a ambos lados. 12 rondas.',
-    config: {
-      rounds: 12,
-      timeLimitMs: 60_000,
-      forms: ['add', 'sub', 'paren', 'both'],
-      maxCoeff: 8,
-      maxX: 12,
-    },
-    targets: [420, 620, 780],
-  },
-  {
-    id: 4,
-    name: 'Bajo cero',
-    difficulty: 'Difícil',
-    summary: 'Las soluciones pueden ser negativas. 14 ecuaciones en 55 segundos.',
-    config: {
-      rounds: 14,
-      timeLimitMs: 55_000,
-      forms: ['paren', 'both', 'sub', 'add'],
-      maxCoeff: 12,
-      maxX: 15,
-      allowNegative: true,
-    },
-    targets: [480, 700, 880],
-  },
-  {
-    id: 5,
-    name: 'Álgebra total',
-    difficulty: 'Maestro',
-    summary: 'Solo paréntesis y x en ambos lados, con coeficientes hasta 15. 16 rondas.',
-    config: {
-      rounds: 16,
-      timeLimitMs: 60_000,
-      forms: ['both', 'paren'],
-      maxCoeff: 15,
-      maxX: 20,
-      allowNegative: true,
-    },
-    targets: [560, 800, 1000],
-  },
-];
 
 function EcuacionGame({ level, api }: GameProps<EcuacionConfig>) {
   const config = level.config;

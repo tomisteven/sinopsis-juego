@@ -225,7 +225,7 @@ describe('Maratón Sinapsis · lógica', () => {
     }
   });
 
-  it('genera retos válidos para los 17 juegos en los 5 niveles de dificultad', () => {
+  it('genera retos válidos para los 17 juegos en los 30 niveles de dificultad', () => {
     let total = 0;
     for (const gameId of SURVIVAL_GAME_IDS) {
       for (let tier = 0; tier <= MARATHON_MAX_TIER; tier += 1) {

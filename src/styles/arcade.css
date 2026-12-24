@@ -2640,6 +2640,76 @@ kbd {
 }
 
 /* --------------------------------------------------------------------------
+   11b. Pantalla completa para todos los juegos y lista de 30 niveles
+   -------------------------------------------------------------------------- */
+
+.game-stage.is-fullscreen,
+.game-stage:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: max(14px, env(safe-area-inset-top)) clamp(14px, 3vw, 40px)
+    max(18px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(560px 400px at 100% 0%, color-mix(in srgb, var(--accent, var(--lime)) 26%, transparent), transparent 70%),
+    radial-gradient(520px 380px at 0% 100%, rgba(255, 79, 163, 0.18), transparent 72%),
+    linear-gradient(165deg, #1c0f44 0%, #120a30 60%, #0c0624 100%);
+  box-shadow: none;
+}
+
+.game-stage.is-fullscreen > *,
+.game-stage:fullscreen > * {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.game-stage.is-fullscreen::backdrop,
+.game-stage:fullscreen::backdrop {
+  background: #0b0722;
+}
+
+.game-stage.is-fullscreen .stage-toolbar,
+.game-stage:fullscreen .stage-toolbar {
+  padding-top: 2px;
+}
+
+/* Números largos de Cámara de Dígitos: se achican para entrar siempre en pantalla. */
+.camara-number {
+  max-width: 100%;
+  font-size: clamp(1.15rem, calc(72vw / var(--len, 8) * 1.2), 3.3rem);
+  letter-spacing: clamp(0.02em, calc(0.5em / var(--len, 8)), 0.08em);
+}
+
+.stage-toolbar {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.stage-toolbar__actions {
+  flex-wrap: wrap;
+}
+
+.level-list {
+  max-height: 590px;
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* --------------------------------------------------------------------------
    12. Animaciones
    -------------------------------------------------------------------------- */
 
@@ -3267,6 +3337,14 @@ kbd {
 
   .game-hero__stats > div {
     border-radius: 13px;
+  }
+
+  .level-list {
+    max-height: 440px;
+  }
+
+  .toolbar-btn__label {
+    display: none;
   }
 }
 

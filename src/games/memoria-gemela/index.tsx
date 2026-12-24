@@ -1,52 +1,11 @@
+import { LEVELS } from './levels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock, LayoutGrid, Sparkles } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatSeconds } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import { createDeck, scoreMemoria, type MemoriaCard, type MemoriaConfig } from './logic';
 
-const LEVELS: LevelDefinition<MemoriaConfig>[] = [
-  {
-    id: 1,
-    name: 'Primer destello',
-    difficulty: 'Fácil',
-    summary: '6 parejas (12 cartas), 60 segundos y hasta 16 movimientos.',
-    config: { pairs: 6, columns: 4, timeLimitMs: 60_000, maxMoves: 16 },
-    targets: [450, 650, 800],
-  },
-  {
-    id: 2,
-    name: 'Ocho pares',
-    difficulty: 'Fácil',
-    summary: '8 parejas en tablero 4×4. 75 segundos y 22 movimientos.',
-    config: { pairs: 8, columns: 4, timeLimitMs: 75_000, maxMoves: 22 },
-    targets: [450, 660, 800],
-  },
-  {
-    id: 3,
-    name: 'Crono ajustado',
-    difficulty: 'Medio',
-    summary: 'Las mismas 8 parejas, pero solo 60 segundos y 18 movimientos.',
-    config: { pairs: 8, columns: 4, timeLimitMs: 60_000, maxMoves: 18 },
-    targets: [460, 670, 810],
-  },
-  {
-    id: 4,
-    name: 'Diez destellos',
-    difficulty: 'Difícil',
-    summary: '10 parejas en tablero de 5 columnas. 85 segundos y 28 movimientos.',
-    config: { pairs: 10, columns: 5, timeLimitMs: 85_000, maxMoves: 28 },
-    targets: [470, 680, 820],
-  },
-  {
-    id: 5,
-    name: 'Mente fotográfica',
-    difficulty: 'Maestro',
-    summary: '12 parejas (24 cartas), 95 segundos y 34 movimientos. Casi nada.',
-    config: { pairs: 12, columns: 6, timeLimitMs: 95_000, maxMoves: 34 },
-    targets: [480, 690, 830],
-  },
-];
 
 function MemoriaGame({ level, api }: GameProps<MemoriaConfig>) {
   const config = level.config;

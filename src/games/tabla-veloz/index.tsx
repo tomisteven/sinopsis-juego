@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUp, Check, Clock, Grid3x3 } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatSeconds } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -10,48 +11,6 @@ import {
   type TablaConfig,
 } from './logic';
 
-const LEVELS: LevelDefinition<TablaConfig>[] = [
-  {
-    id: 1,
-    name: 'Tres por tres',
-    difficulty: 'Fácil',
-    summary: 'Del 1 al 9 en orden ascendente. 40 segundos para calentar motores.',
-    config: { size: 3, order: 'asc', timeLimitMs: 40_000 },
-    targets: [380, 600, 780],
-  },
-  {
-    id: 2,
-    name: 'Cuatro por cuatro',
-    difficulty: 'Fácil',
-    summary: 'Del 1 al 16 con un minuto completo por delante.',
-    config: { size: 4, order: 'asc', timeLimitMs: 60_000 },
-    targets: [400, 620, 800],
-  },
-  {
-    id: 3,
-    name: 'Tabla exprés',
-    difficulty: 'Medio',
-    summary: 'La misma tabla de 16 números, pero solo 42 segundos.',
-    config: { size: 4, order: 'asc', timeLimitMs: 42_000 },
-    targets: [400, 630, 810],
-  },
-  {
-    id: 4,
-    name: 'Veinticinco',
-    difficulty: 'Difícil',
-    summary: 'Tabla 5×5: del 1 al 25 en orden ascendente. 100 segundos.',
-    config: { size: 5, order: 'asc', timeLimitMs: 100_000 },
-    targets: [420, 650, 830],
-  },
-  {
-    id: 5,
-    name: 'Cuenta atrás',
-    difficulty: 'Maestro',
-    summary: 'Tabla 5×5 en orden inverso: del 25 al 1 en 80 segundos.',
-    config: { size: 5, order: 'desc', timeLimitMs: 80_000 },
-    targets: [420, 650, 830],
-  },
-];
 
 function TablaGame({ level, api }: GameProps<TablaConfig>) {
   const config = level.config;

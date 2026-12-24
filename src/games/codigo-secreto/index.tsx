@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock, CornerDownLeft, Delete, LockKeyhole } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatClock, formatSeconds } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -12,48 +13,6 @@ import {
   type GuessMark,
 } from './logic';
 
-const LEVELS: LevelDefinition<CodigoConfig>[] = [
-  {
-    id: 1,
-    name: 'Candado pequeño',
-    difficulty: 'Fácil',
-    summary: 'Código de 3 dígitos del 1 al 6, con 8 intentos y 2 minutos.',
-    config: { length: 3, maxDigit: 6, attempts: 8, timeLimitMs: 120_000 },
-    targets: [400, 600, 800],
-  },
-  {
-    id: 2,
-    name: 'Más dígitos',
-    difficulty: 'Fácil',
-    summary: 'Código de 3 dígitos del 1 al 9. Un intento menos y las mismas pistas.',
-    config: { length: 3, maxDigit: 9, attempts: 7, timeLimitMs: 120_000 },
-    targets: [400, 600, 820],
-  },
-  {
-    id: 3,
-    name: 'Cuatro posiciones',
-    difficulty: 'Medio',
-    summary: 'El código crece a 4 dígitos (del 1 al 6). Tienes 9 intentos y 3 minutos.',
-    config: { length: 4, maxDigit: 6, attempts: 9, timeLimitMs: 180_000 },
-    targets: [400, 700, 870],
-  },
-  {
-    id: 4,
-    name: 'Caja fuerte',
-    difficulty: 'Difícil',
-    summary: '4 dígitos del 1 al 9 y solo 8 intentos. Piensa cada jugada.',
-    config: { length: 4, maxDigit: 9, attempts: 8, timeLimitMs: 180_000 },
-    targets: [400, 660, 830],
-  },
-  {
-    id: 5,
-    name: 'Bóveda maestra',
-    difficulty: 'Maestro',
-    summary: '4 dígitos del 1 al 9, 7 intentos y 2 minutos y medio. Solo para estrategas.',
-    config: { length: 4, maxDigit: 9, attempts: 7, timeLimitMs: 150_000 },
-    targets: [400, 650, 860],
-  },
-];
 
 interface GuessEntry extends GuessEvaluation {
   guess: number[];

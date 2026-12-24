@@ -2,7 +2,7 @@
   "name": "sinapsis-arcade-mental",
   "private": true,
   "version": "1.0.0",
-  "description": "Sinapsis: arcade mental con 17 minijuegos, Maratón, Crucigrama, Duelo 2 jugadores (5 juegos y 4 dificultades), 139 niveles y rankings.",
+  "description": "Sinapsis: arcade mental con 29 minijuegos, Maratón, Crucigrama, Duelo 2 jugadores (5 juegos y 4 dificultades), 870 niveles y rankings.",
   "type": "module",
   "scripts": {
     "dev": "vite",

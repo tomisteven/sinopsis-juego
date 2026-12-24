@@ -1,83 +1,11 @@
+import { LEVELS } from './levels';
 import { Calculator } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { useSpeedQuiz } from '../../hooks/useSpeedQuiz';
 import { QuizFeedback, QuizHud, QuizOptions } from '../../components/quiz/QuizUI';
 import { formatSeconds } from '../../lib/format';
 import { generateCalculoQuestion, type CalculoConfig } from './logic';
 
-const LEVELS: LevelDefinition<CalculoConfig>[] = [
-  {
-    id: 1,
-    name: 'Calentamiento',
-    difficulty: 'Fácil',
-    summary: 'Sumas y restas hasta 20. Diez preguntas para entrar en calor.',
-    config: {
-      rounds: 10,
-      timeLimitMs: 50_000,
-      operations: ['sum', 'sub'],
-      maxOperand: 20,
-      maxFactor: 10,
-    },
-    targets: [250, 380, 500],
-  },
-  {
-    id: 2,
-    name: 'Tablas de multiplicar',
-    difficulty: 'Fácil',
-    summary: 'Suma, resta y multiplicación hasta la tabla del 10.',
-    config: {
-      rounds: 10,
-      timeLimitMs: 55_000,
-      operations: ['sum', 'sub', 'mul'],
-      maxOperand: 30,
-      maxFactor: 10,
-    },
-    targets: [330, 500, 650],
-  },
-  {
-    id: 3,
-    name: 'Mente ágil',
-    difficulty: 'Medio',
-    summary: 'Las cuatro operaciones, incluidas divisiones exactas. 12 preguntas.',
-    config: {
-      rounds: 12,
-      timeLimitMs: 60_000,
-      operations: ['sum', 'sub', 'mul', 'div'],
-      maxOperand: 50,
-      maxFactor: 12,
-    },
-    targets: [420, 620, 780],
-  },
-  {
-    id: 4,
-    name: 'Velocidad punta',
-    difficulty: 'Difícil',
-    summary: 'Números más grandes y tablas hasta el 15. 14 preguntas en 55 segundos.',
-    config: {
-      rounds: 14,
-      timeLimitMs: 55_000,
-      operations: ['sum', 'sub', 'mul', 'div'],
-      maxOperand: 80,
-      maxFactor: 15,
-    },
-    targets: [480, 700, 880],
-  },
-  {
-    id: 5,
-    name: 'Modo maestro',
-    difficulty: 'Maestro',
-    summary: 'Dos operaciones por pregunta y resultados negativos. 16 preguntas en 60 segundos.',
-    config: {
-      rounds: 16,
-      timeLimitMs: 60_000,
-      operations: ['sum', 'sub', 'mul', 'div', 'twoStepAdd', 'twoStepSub'],
-      maxOperand: 40,
-      maxFactor: 12,
-      allowNegative: true,
-    },
-    targets: [560, 800, 1000],
-  },
-];
 
 function CalculoGame({ level, api }: GameProps<CalculoConfig>) {
   const config = level.config;

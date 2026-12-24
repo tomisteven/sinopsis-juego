@@ -2,11 +2,11 @@ import type { LevelDefinition } from '../../types/game';
 import type { CruciConfig } from './logic';
 
 /**
- * 24 crucigramas de cultura general y español rioplatense.
+ * 24 crucigramas base + 6 nuevos (30 en total) de cultura general y español rioplatense.
  * Cada nivel combina palabras horizontales y verticales con casillas ya reveladas
  * (más pistas en los niveles fáciles y menos en los maestros).
  */
-export const CRUCI_LEVELS: LevelDefinition<CruciConfig>[] = [
+const BASE_LEVELS: LevelDefinition<CruciConfig>[] = [
   {
     id: 1,
     name: 'Mesa criolla',
@@ -804,3 +804,213 @@ export const CRUCI_LEVELS: LevelDefinition<CruciConfig>[] = [
     targets: [500, 660, 830],
   },
 ];
+
+/** Seis crucigramas adicionales para completar 30 niveles (6 por dificultad). */
+const NEW_LEVELS: LevelDefinition<CruciConfig>[] = [
+  {
+    id: 25,
+    name: "Palabras nuevas",
+    difficulty: "Fácil",
+    summary: "Un crucigrama amable con palabras variadas de la vida diaria, la naturaleza y la cultura.",
+    config: {
+      parTimeMs: 200000,
+      rows: [
+        "#M########",
+        "#U#####C##",
+        "#S#L###U##",
+        "BIBLIOTECA",
+        "#C#U###N##",
+        "#A#V#T#T##",
+        "###I#E#O##",
+        "JIRAFA####",
+        "##E##T####",
+        "##L##R####",
+        "##O##O####",
+        "##J#######",
+      ],
+      givens: [21, 31, 32, 35, 36, 38, 43, 47, 51, 53, 63, 65, 70, 73, 95, 112],
+      entries: [
+        { number: 1, row: 0, col: 1, dir: "down", answer: "MUSICA", clue: "Arte de combinar sonidos y silencios con ritmo y melodía" },
+        { number: 2, row: 1, col: 7, dir: "down", answer: "CUENTO", clue: "Relato breve de ficción con personajes y final rápido" },
+        { number: 3, row: 2, col: 3, dir: "down", answer: "LLUVIA", clue: "Agua que cae de las nubes en gotas" },
+        { number: 4, row: 3, col: 0, dir: "across", answer: "BIBLIOTECA", clue: "Lugar lleno de estantes donde se prestan libros" },
+        { number: 5, row: 5, col: 5, dir: "down", answer: "TEATRO", clue: "Arte de representar historias ante un público sobre un escenario" },
+        { number: 6, row: 7, col: 0, dir: "across", answer: "JIRAFA", clue: "Animal africano de cuello larguísimo y manchas marrones" },
+        { number: 7, row: 7, col: 2, dir: "down", answer: "RELOJ", clue: "Aparato que mide el tiempo y tiene agujas o números" },
+      ],
+    },
+    targets: [560, 700, 840],
+  },
+  {
+    id: 26,
+    name: "Mente curiosa",
+    difficulty: "Medio",
+    summary: "Ciencia, naturaleza y cultura general se cruzan en un tablero más apretado.",
+    config: {
+      parTimeMs: 200000,
+      rows: [
+        "##########C#",
+        "###M###ISLA#",
+        "#FLECHA###N#",
+        "###D##B###G#",
+        "###U#METEORO",
+        "###S##J###E#",
+        "RELAMPAGO#J#",
+        "##########O#",
+      ],
+      givens: [19, 21, 22, 30, 39, 58, 70, 76, 78, 79, 80, 82],
+      entries: [
+        { number: 1, row: 0, col: 10, dir: "down", answer: "CANGREJO", clue: "Crustáceo de caparazón duro que camina de costado" },
+        { number: 2, row: 1, col: 3, dir: "down", answer: "MEDUSA", clue: "Animal gelatinoso que flota en el mar y puede picar con sus tentáculos" },
+        { number: 3, row: 1, col: 7, dir: "across", answer: "ISLA", clue: "Porción de tierra rodeada de agua por todas partes" },
+        { number: 4, row: 2, col: 1, dir: "across", answer: "FLECHA", clue: "Proyectil puntiagudo que se dispara con un arco" },
+        { number: 5, row: 2, col: 6, dir: "down", answer: "ABEJA", clue: "Insecto que liba flores y produce miel en colmenas" },
+        { number: 6, row: 4, col: 5, dir: "across", answer: "METEORO", clue: "Roca espacial que al cruzar la atmósfera deja una estrella fugaz" },
+        { number: 7, row: 6, col: 0, dir: "across", answer: "RELAMPAGO", clue: "Resplandor instantáneo del cielo en medio de una tormenta" },
+      ],
+    },
+    targets: [550, 660, 830],
+  },
+  {
+    id: 27,
+    name: "Cruce de ingenio",
+    difficulty: "Difícil",
+    summary: "Palabras variadas con menos letras reveladas para pensar cada casilla.",
+    config: {
+      parTimeMs: 200000,
+      rows: [
+        "###P######",
+        "CORAL##L##",
+        "###N###E##",
+        "#ESTADIO##",
+        "###E###N##",
+        "###R#T####",
+        "##LAGUNA##",
+        "#####N####",
+        "####DELFIN",
+        "#####L####",
+      ],
+      givens: [10, 17, 23, 35, 55, 63, 75, 89],
+      entries: [
+        { number: 1, row: 0, col: 3, dir: "down", answer: "PANTERA", clue: "Felino negro y sigiloso que habita en selvas tropicales" },
+        { number: 2, row: 1, col: 0, dir: "across", answer: "CORAL", clue: "Animal marino que forma arrecifes de colores vivos" },
+        { number: 3, row: 1, col: 7, dir: "down", answer: "LEON", clue: "Felino africano de melena tupida, llamado rey de la selva" },
+        { number: 4, row: 3, col: 1, dir: "across", answer: "ESTADIO", clue: "Recinto con gradas gigantes donde juegan los equipos" },
+        { number: 5, row: 5, col: 5, dir: "down", answer: "TUNEL", clue: "Paso subterráneo abierto para atravesar una montaña" },
+        { number: 6, row: 6, col: 2, dir: "across", answer: "LAGUNA", clue: "Extensión de agua dulce o salada, más pequeña que un lago" },
+        { number: 7, row: 8, col: 4, dir: "across", answer: "DELFIN", clue: "Mamífero marino muy inteligente que salta y emite silbidos" },
+      ],
+    },
+    targets: [560, 680, 840],
+  },
+  {
+    id: 28,
+    name: "Desafío experto",
+    difficulty: "Experto",
+    summary: "Un crucigrama grande y apretado con muy pocas letras de ayuda.",
+    config: {
+      parTimeMs: 200000,
+      rows: [
+        "########T###",
+        "########R###",
+        "#####C##U##B",
+        "#####I##E##A",
+        "#NATACION##L",
+        "##J##L##O##L",
+        "##E##I#####E",
+        "##D##S#####N",
+        "##R##MONTAÑA",
+        "VIENTO######",
+        "##Z#########",
+      ],
+      givens: [32, 35, 54, 86, 101, 109, 111],
+      entries: [
+        { number: 1, row: 0, col: 8, dir: "down", answer: "TRUENO", clue: "Estruendo que sigue al rayo durante una tormenta eléctrica" },
+        { number: 2, row: 2, col: 5, dir: "down", answer: "CICLISMO", clue: "Deporte que se practica sobre ruedas, pedales y una bicicleta" },
+        { number: 3, row: 2, col: 11, dir: "down", answer: "BALLENA", clue: "Mamífero marino gigante que se deja ver en la costa de Chubut" },
+        { number: 4, row: 4, col: 1, dir: "across", answer: "NATACION", clue: "Deporte acuático que se practica en pileta o en aguas abiertas" },
+        { number: 5, row: 4, col: 2, dir: "down", answer: "AJEDREZ", clue: "Juego de estrategia con rey, reina, torres, alfiles y peones" },
+        { number: 6, row: 8, col: 5, dir: "across", answer: "MONTAÑA", clue: "Gran elevación natural del terreno, como las de la cordillera" },
+        { number: 7, row: 9, col: 0, dir: "across", answer: "VIENTO", clue: "Aire en movimiento que mueve las hojas y las velas" },
+      ],
+    },
+    targets: [570, 690, 850],
+  },
+  {
+    id: 29,
+    name: "Cruce maestro I",
+    difficulty: "Maestro",
+    summary: "Palabras largas y muchas casillas por completar con apenas unas letras reveladas.",
+    config: {
+      parTimeMs: 200000,
+      rows: [
+        "#####D######",
+        "#####I######",
+        "##T##C#S####",
+        "##I##C#E####",
+        "##B#VIOLIN#E",
+        "##U##O#V###L",
+        "FARAON#A###E",
+        "##O##A#####F",
+        "##N#ORQUESTA",
+        "#####I#####N",
+        "#####O#####T",
+        "###########E",
+      ],
+      givens: [17, 56, 74, 79, 103, 119],
+      entries: [
+        { number: 1, row: 0, col: 5, dir: "down", answer: "DICCIONARIO", clue: "Obra que explica el significado de las palabras por orden alfabético" },
+        { number: 2, row: 2, col: 2, dir: "down", answer: "TIBURON", clue: "Pez marino de gran tamaño con dientes filosos y aleta dorsal" },
+        { number: 3, row: 2, col: 7, dir: "down", answer: "SELVA", clue: "Bosque tropical muy denso y húmedo" },
+        { number: 4, row: 4, col: 4, dir: "across", answer: "VIOLIN", clue: "Instrumento de cuerda frotada con arco que suena agudo" },
+        { number: 5, row: 4, col: 11, dir: "down", answer: "ELEFANTE", clue: "Mamífero terrestre gigante con trompa larga y orejas enormes" },
+        { number: 6, row: 6, col: 0, dir: "across", answer: "FARAON", clue: "Rey del antiguo Egipto que mandaba construir pirámides" },
+        { number: 7, row: 8, col: 4, dir: "across", answer: "ORQUESTA", clue: "Conjunto de músicos que tocan juntos bajo una batuta" },
+      ],
+    },
+    targets: [580, 700, 860],
+  },
+  {
+    id: 30,
+    name: "Cruce maestro II",
+    difficulty: "Maestro",
+    summary: "El broche final: un tablero de 9×12 con pocas pistas y palabras bien cruzadas.",
+    config: {
+      parTimeMs: 200000,
+      rows: [
+        "####TAMBOR#L",
+        "#######I###E",
+        "PINGUINO#M#Y",
+        "U######LLAVE",
+        "E######O#R#N",
+        "N######G#A#D",
+        "T######I#T#A",
+        "E######A#O##",
+        "#########N##",
+      ],
+      givens: [7, 30, 35, 36, 43, 69],
+      entries: [
+        { number: 1, row: 0, col: 4, dir: "across", answer: "TAMBOR", clue: "Instrumento de percusión que se golpea con baquetas o con las manos" },
+        { number: 2, row: 0, col: 7, dir: "down", answer: "BIOLOGIA", clue: "Ciencia que estudia los seres vivos y su relación con el ambiente" },
+        { number: 3, row: 0, col: 11, dir: "down", answer: "LEYENDA", clue: "Relato popular antiguo que mezcla historia y fantasía" },
+        { number: 4, row: 2, col: 0, dir: "across", answer: "PINGUINO", clue: "Ave marina que no vuela y camina erguida por la Patagonia" },
+        { number: 4, row: 2, col: 0, dir: "down", answer: "PUENTE", clue: "Construcción que permite cruzar un río o una quebrada" },
+        { number: 5, row: 2, col: 9, dir: "down", answer: "MARATON", clue: "Prueba atlética de unos cuarenta y dos kilómetros" },
+        { number: 6, row: 3, col: 7, dir: "across", answer: "LLAVE", clue: "Herramienta de metal que abre cerraduras" },
+      ],
+    },
+    targets: [590, 700, 880],
+  },
+];
+
+const DIFFICULTY_ORDER = ['Fácil', 'Medio', 'Difícil', 'Experto', 'Maestro'];
+
+/** 30 crucigramas ordenados por dificultad y renumerados de 1 a 30. */
+export const CRUCI_LEVELS: LevelDefinition<CruciConfig>[] = [...BASE_LEVELS, ...NEW_LEVELS]
+  .map((level, index) => ({ level, index }))
+  .sort((a, b) => {
+    const diff =
+      DIFFICULTY_ORDER.indexOf(a.level.difficulty) - DIFFICULTY_ORDER.indexOf(b.level.difficulty);
+    return diff !== 0 ? diff : a.index - b.index;
+  })
+  .map(({ level }, index) => ({ ...level, id: index + 1 }));

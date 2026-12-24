@@ -1077,7 +1077,7 @@ const crucigramaCriollo: GameDefinition<CruciConfig> = {
   title: 'Crucigrama Criollo',
   tagline: 'Palabras de acá, cultura general y letras para completar.',
   description:
-    '24 crucigramas ambientados en el español rioplatense y la cultura general: comidas, paisajes, historia argentina, música, literatura universal, ciencia y tecnología. Cada nivel trae palabras horizontales y verticales que se cruzan, con algunas letras ya reveladas y casillas para completar las que faltan. Incluye teclado en pantalla, pistas, comprobación de errores y modo pantalla completa.',
+    '30 crucigramas ambientados en el español rioplatense y la cultura general: comidas, paisajes, historia argentina, música, literatura universal, ciencia y tecnología. Cada nivel trae palabras horizontales y verticales que se cruzan, con algunas letras ya reveladas y casillas para completar las que faltan. Incluye teclado en pantalla, pistas, comprobación de errores y modo pantalla completa.',
   category: 'palabras',
   icon: BookOpenText,
   accent: '#f7c948',

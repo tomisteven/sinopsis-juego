@@ -9,7 +9,8 @@ minijuegos que encuentre en `src/games/`.
 ```
 src/games/
   calculo-relampago/
-    index.tsx      ← definición del juego + niveles + componente React
+    index.tsx      ← definición del juego + componente React
+    levels.ts      ← los 30 niveles (datos generados con levelHelpers)
     logic.ts       ← lógica pura (generadores, puntuación, validaciones)
     logic.test.ts  ← tests unitarios de la lógica
   suma-exacta/
@@ -18,9 +19,13 @@ src/games/
 
 - `src/games/registry.ts` usa `import.meta.glob('./*/index.tsx')`: **cualquier carpeta nueva con un
   `export default` que sea un `GameDefinition` aparece automáticamente**.
-- Los niveles son **datos**: un array `levels` dentro de la definición del juego.
+- Los niveles son **datos**: un array `LEVELS` en `levels.ts`, exportado dentro de la definición del
+  juego. Todos los juegos del catálogo tienen **30 niveles** (6 por cada dificultad: Fácil, Medio,
+  Difícil, Experto y Maestro) y `src/games/levelHelpers.ts` ofrece los ayudantes para generarlos con
+  dificultad progresiva (`makeLevel`, `progressForLevel`, `lerpInt`, `tieredTargets`, `targetsForMax`).
 - Los rankings, estrellas, XP, rivales CPU, historial y reto diario se calculan solos a partir de
-  `levels` y de los resultados que notifica el juego.
+  `levels` y de los resultados que notifica el juego. La **pantalla completa** también es automática:
+  `GamePage` la añade a cualquier juego sin código extra.
 
 ## Crear un juego nuevo en un comando
 
@@ -32,22 +37,56 @@ npm run new:game -- mi-juego "Mi Juegazo" logica
 El script crea `src/games/mi-juego/` con:
 
 - `logic.ts`: generador de preguntas de ejemplo (`El doble de N`) y tipos.
-- `index.tsx`: definición completa con 5 niveles, componente jugable usando el motor compartido
+- `levels.ts`: 30 niveles con dificultad y umbrales crecientes usando `levelHelpers`.
+- `index.tsx`: definición completa, componente jugable usando el motor compartido
   `useSpeedQuiz`, textos de ayuda y consejo.
-- `logic.test.ts`: test unitario del generador.
+- `logic.test.ts`: test unitario del generador y de los niveles.
 
-El juego recién creado compila y se puede jugar inmediatamente. Después solo tienes que sustituir la
-mecánica de ejemplo por la tuya, ajustar los niveles y escribir tests para tu lógica.
+El juego recién creado compila, tiene 30 niveles y se puede jugar inmediatamente. Después solo
+tienes que sustituir la mecánica de ejemplo por la tuya, ajustar los niveles y escribir tests para
+tu lógica.
 
 ## Añadir o modificar niveles
 
-Los niveles viven en el array `LEVELS` de `src/games/<slug>/index.tsx`:
+Los niveles viven en `src/games/<slug>/levels.ts`. La forma recomendada es generar los 30 niveles
+con los ayudantes de `src/games/levelHelpers.ts`:
+
+```ts
+import type { LevelDefinition } from '../../types/game';
+import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import type { MiConfig } from './logic';
+
+const NAMES = ['Primer paso', 'Calentando', 'Buen ritmo', 'Números grandes', 'Contrarreloj', 'Mente maestra'];
+
+function buildLevels(): LevelDefinition<MiConfig>[] {
+  return Array.from({ length: 30 }, (_, index) => {
+    const id = index + 1;
+    const t = progressForLevel(id);                 // 0 en el nivel 1 → 1 en el nivel 30
+    const config: MiConfig = {
+      rounds: lerpInt(5, 16, t),                    // sube de a poco
+      timeLimitMs: lerpInt(30, 80, t) * 1000,       // más tiempo para partidas más largas
+      maxValue: lerpInt(10, 80, t),
+    };
+    const summary = `${config.rounds} preguntas con números hasta ${config.maxValue}.`;
+    return makeLevel(id, NAMES, config, summary, tieredTargets(id, [360, 520, 700]));
+  });
+}
+
+export const LEVELS = buildLevels();
+```
+
+`makeLevel` asigna `difficulty` por tramos (1–6 Fácil, 7–12 Medio, 13–18 Difícil, 19–24 Experto y
+25–30 Maestro) y un nombre único combinando uno de los 6 nombres base con el número romano de la
+dificultad (`Primer paso I`, …, `Mente maestra V`). `tieredTargets(id, [1★, 2★, 3★])` sube los
+umbrales con la dificultad y `targetsForMax(maxScore)` los calcula a partir de la puntuación máxima
+teórica de la mecánica. Si prefieres datos escritos a mano, `LEVELS` puede ser un array literal con
+30 objetos `LevelDefinition`:
 
 ```ts
 const LEVELS: LevelDefinition<MiConfig>[] = [
   {
-    id: 1,                       // consecutivo: 1, 2, 3...
-    name: 'Primer paso',
+    id: 1,                       // consecutivo: 1, 2, 3... hasta 30
+    name: 'Primer paso I',
     difficulty: 'Fácil',         // Fácil | Medio | Difícil | Experto | Maestro
     summary: 'Una frase que explique el reto del nivel.',
     config: { rounds: 5, timeLimitMs: 30_000, maxValue: 10 },
@@ -57,7 +96,7 @@ const LEVELS: LevelDefinition<MiConfig>[] = [
 ];
 ```
 
-Al añadir un nivel (por ejemplo `id: 6`):
+Al añadir un nivel:
 
 - Aparece en el selector de niveles, en la pantalla de inicio del nivel, en el historial del
   ranking y en el desglose «Récord por nivel».
@@ -68,23 +107,24 @@ Al añadir un nivel (por ejemplo `id: 6`):
 Reglas que conviene respetar:
 
 1. `id` empieza en 1 y no tiene huecos.
-2. `targets` tiene exactamente 3 valores crecientes y positivos. El tercero es la referencia para
+2. `LEVELS` tiene exactamente 30 niveles (el test de registro lo comprueba).
+3. `targets` tiene exactamente 3 valores crecientes y positivos. El tercero es la referencia para
    generar los rivales CPU; se recomienda que ronde los 1000 puntos (los juegos existentes usan
    entre 450 y 1000 según el nivel).
-3. `difficulty` usa uno de los valores admitidos para que reciba su color.
-4. `summary` es obligatorio y se muestra antes de jugar.
-5. Añade tests en `logic.test.ts` que cubran la lógica del nivel si cambia de configuración.
+4. `difficulty` usa uno de los valores admitidos para que reciba su color.
+5. `summary` es obligatorio y se muestra antes de jugar.
+6. Añade tests en `logic.test.ts` que cubran la lógica del nivel si cambia de configuración.
 
 > El test `src/games/registry.test.ts` valida automáticamente que los ids sean consecutivos, que
-> cada juego tenga al menos 5 niveles y que los umbrales sean crecientes. No hay que actualizar
-> ningún contador al añadir juegos o niveles: los 5 juegos de la categoría Números (2048 Fusión,
-> Sudoku Estelar, Nonograma Numérico, Cámara de Dígitos y Duelo de Cifras) son la prueba de que se
-> puede pasar de 5 a 10 niveles sin tocar el resto de la aplicación.
+> cada juego tenga exactamente 30 niveles y que los umbrales sean crecientes. No hay que actualizar
+> ningún contador al añadir juegos o niveles: el catálogo, los rankings y el reto diario se calculan
+> a partir de `GAMES`.
 
 ## El contrato de un juego
 
 ```ts
 import type { GameDefinition, GameProps } from '../../types/game';
+import { LEVELS } from './levels';
 
 export interface MiConfig {
   rounds: number;
@@ -192,7 +232,7 @@ Al añadir un juego:
    rangos, sistemas resolubles, tableros resolubles, puntuaciones máximas, etc.).
 2. Ejecuta `npm test` y `npm run build`.
 3. Prueba a mano: empezar, terminar (ganando y perdiendo si aplica), reintentar, siguiente nivel,
-   cambio de nivel, ranking por nivel y ranking «Todos», y versión móvil.
+   cambio de nivel, ranking por nivel y ranking «Todos», pantalla completa y versión móvil.
 
 ## Cambiar la puntuación de un juego existente
 
@@ -210,7 +250,7 @@ Cada juego tiene su función de puntuación pura en `logic.ts` (por ejemplo `sco
   cualquier subcarpeta o CDN estático.
 - La app usa `HashRouter` (`/#/juego/...`), por lo que no necesita reglas de rewrite en el servidor.
 - Si cambias el service worker o los recursos base, actualiza la constante `VERSION` en
-  `public/sw.js` (actualmente `sinapsis-v1.8.0`; súbela, por ejemplo, a `sinapsis-v1.9.0`) para
+  `public/sw.js` (actualmente `sinapsis-v1.9.0`; súbela, por ejemplo, a `sinapsis-v1.10.0`) para
   invalidar la caché antigua.
 - Los iconos PWA viven en `public/icons/` y `public/apple-touch-icon.png`; el manifiesto está en
   `public/manifest.webmanifest`.

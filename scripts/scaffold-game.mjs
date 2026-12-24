@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Crea un minijuego nuevo funcional y con tests.
+ * Crea un minijuego nuevo funcional, con 30 niveles y tests.
  *
  * Uso:
  *   npm run new:game -- mi-juego "Mi Juegazo" logica
  *
  * Al crear `src/games/mi-juego/index.tsx`, el registro lo descubre solo:
  * aparece en el catálogo, rankings, reto diario y estadísticas sin tocar
- * ningún otro archivo.
+ * ningún otro archivo. La pantalla completa la aporta GamePage.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -78,59 +78,48 @@ export function generateStarterQuestion(
 }
 `;
 
+const levels = `import type { LevelDefinition } from '../../types/game';
+import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import type { StarterConfig } from './logic';
+
+const NAMES = [
+  'Primer paso',
+  'Calentando',
+  'Buen ritmo',
+  'Números grandes',
+  'Contrarreloj',
+  'Mente maestra',
+];
+
+/**
+ * Todos los juegos del catálogo tienen 30 niveles (6 por cada dificultad).
+ * Ajusta la progresión dentro de \`buildLevels\` y la lógica en \`logic.ts\`.
+ */
+function buildLevels(): LevelDefinition<StarterConfig>[] {
+  return Array.from({ length: 30 }, (_, index) => {
+    const id = index + 1;
+    const t = progressForLevel(id);
+    const rounds = lerpInt(5, 16, t);
+    const timeLimitMs = lerpInt(30, 80, t) * 1000;
+    const maxValue = lerpInt(10, 80, t);
+    const config: StarterConfig = { rounds, timeLimitMs, maxValue };
+    const summary = \`\${rounds} preguntas con números hasta \${maxValue}. \${Math.round(
+      timeLimitMs / 1000,
+    )} segundos.\`;
+    return makeLevel(id, NAMES, config, summary, tieredTargets(id, [360, 520, 700]));
+  });
+}
+
+export const LEVELS = buildLevels();
+`;
+
 const component = `import { Sparkles } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { useSpeedQuiz } from '../../hooks/useSpeedQuiz';
 import { QuizFeedback, QuizHud, QuizOptions } from '../../components/quiz/QuizUI';
 import { formatSeconds } from '../../lib/format';
+import { LEVELS } from './levels';
 import { generateStarterQuestion, type StarterConfig } from './logic';
-
-/**
- * Cada nivel es un objeto de datos: añade, quita o edita niveles aquí.
- * \`targets\` son los umbrales [1★, 2★, 3★] y deben ser crecientes.
- */
-const LEVELS: LevelDefinition<StarterConfig>[] = [
-  {
-    id: 1,
-    name: 'Primer paso',
-    difficulty: 'Fácil',
-    summary: 'Cinco preguntas sencillas para empezar.',
-    config: { rounds: 5, timeLimitMs: 30_000, maxValue: 10 },
-    targets: [180, 260, 330],
-  },
-  {
-    id: 2,
-    name: 'Calentando',
-    difficulty: 'Fácil',
-    summary: 'Seis preguntas y números un poco más grandes.',
-    config: { rounds: 6, timeLimitMs: 34_000, maxValue: 15 },
-    targets: [220, 310, 400],
-  },
-  {
-    id: 3,
-    name: 'Buen ritmo',
-    difficulty: 'Medio',
-    summary: 'Ocho preguntas con menos tiempo por pregunta.',
-    config: { rounds: 8, timeLimitMs: 36_000, maxValue: 25 },
-    targets: [290, 410, 520],
-  },
-  {
-    id: 4,
-    name: 'Contrarreloj',
-    difficulty: 'Difícil',
-    summary: 'Diez preguntas y números hasta 40.',
-    config: { rounds: 10, timeLimitMs: 40_000, maxValue: 40 },
-    targets: [360, 520, 660],
-  },
-  {
-    id: 5,
-    name: 'Maestría',
-    difficulty: 'Maestro',
-    summary: 'Doce preguntas, números grandes y solo 42 segundos.',
-    config: { rounds: 12, timeLimitMs: 42_000, maxValue: 60 },
-    targets: [430, 620, 790],
-  },
-];
 
 function StarterGame({ level, api }: GameProps<StarterConfig>) {
   const config = level.config;
@@ -221,6 +210,7 @@ export default starterGame;
 
 const test = `import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../../lib/random';
+import { LEVELS } from './levels';
 import { generateStarterQuestion, type StarterConfig } from './logic';
 
 const config: StarterConfig = { rounds: 5, timeLimitMs: 30_000, maxValue: 20 };
@@ -236,19 +226,31 @@ describe('${title}', () => {
       expect(question.prompt).toContain('El doble de');
     }
   });
+
+  it('tiene 30 niveles con dificultad y umbrales crecientes', () => {
+    expect(LEVELS).toHaveLength(30);
+    for (const level of LEVELS) {
+      const [one, two, three] = level.targets;
+      expect(one).toBeLessThan(two);
+      expect(two).toBeLessThan(three);
+      expect(three).toBeLessThanOrEqual(1000);
+    }
+  });
 });
 `;
 
 writeFileSync(join(gameDir, 'logic.ts'), logic, 'utf8');
+writeFileSync(join(gameDir, 'levels.ts'), levels, 'utf8');
 writeFileSync(join(gameDir, 'logic.test.ts'), test, 'utf8');
 writeFileSync(join(gameDir, 'index.tsx'), component, 'utf8');
 
 console.log(`\n✔ Juego creado en src/games/${slug}/`);
-console.log('  ├─ index.tsx    (definición, niveles y componente)');
+console.log('  ├─ index.tsx    (definición y componente)');
+console.log('  ├─ levels.ts    (30 niveles generados con levelHelpers)');
 console.log('  ├─ logic.ts     (lógica pura, fácil de testear)');
 console.log('  └─ logic.test.ts');
 console.log('\nSiguientes pasos:');
-console.log('  1. Edita los niveles y la lógica en src/games/' + slug + '/.');
+console.log('  1. Edita los niveles en levels.ts y la lógica en logic.ts.');
 console.log('  2. Ejecuta npm test y npm run dev.');
-console.log('  3. El catálogo, rankings, reto diario y estadísticas lo detectan automáticamente.');
+console.log('  3. El catálogo, rankings, reto diario y pantalla completa lo detectan automáticamente.');
 console.log('  4. Documentación completa en docs/ADDING_GAMES.md.\n');

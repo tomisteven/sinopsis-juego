@@ -35,11 +35,11 @@ function normalizeText(text: string): string {
 }
 
 const EXPECTED_DIFFICULTIES: Difficulty[] = [
-  ...Array.from({ length: 5 }, () => 'Fácil' as const),
-  ...Array.from({ length: 5 }, () => 'Medio' as const),
-  ...Array.from({ length: 5 }, () => 'Difícil' as const),
-  ...Array.from({ length: 5 }, () => 'Experto' as const),
-  ...Array.from({ length: 4 }, () => 'Maestro' as const),
+  ...Array.from({ length: 6 }, () => 'Fácil' as const),
+  ...Array.from({ length: 6 }, () => 'Medio' as const),
+  ...Array.from({ length: 6 }, () => 'Difícil' as const),
+  ...Array.from({ length: 6 }, () => 'Experto' as const),
+  ...Array.from({ length: 6 }, () => 'Maestro' as const),
 ];
 
 const GIVEN_RANGES: Record<Difficulty, [number, number]> = {
@@ -51,8 +51,8 @@ const GIVEN_RANGES: Record<Difficulty, [number, number]> = {
 };
 
 describe('crucigrama criollo · datos de los 24 niveles', () => {
-  it('tiene 24 niveles consecutivos con dificultad creciente y metas válidas', () => {
-    expect(CRUCI_LEVELS).toHaveLength(24);
+  it('tiene 30 niveles consecutivos con dificultad creciente y metas válidas', () => {
+    expect(CRUCI_LEVELS).toHaveLength(30);
     CRUCI_LEVELS.forEach((level, index) => {
       expect(level.id).toBe(index + 1);
       expect(level.name.length).toBeGreaterThan(3);
@@ -68,7 +68,7 @@ describe('crucigrama criollo · datos de los 24 niveles', () => {
     const byDifficulty = (['Fácil', 'Medio', 'Difícil', 'Experto', 'Maestro'] as Difficulty[]).map(
       (difficulty) => CRUCI_LEVELS.filter((level) => level.difficulty === difficulty).length,
     );
-    expect(byDifficulty).toEqual([5, 5, 5, 5, 4]);
+    expect(byDifficulty).toEqual([6, 6, 6, 6, 6]);
   });
 
   it('todos los crucigramas son consistentes, conexos, con pistas propias y sin repetir palabras', () => {
@@ -187,7 +187,7 @@ describe('crucigrama criollo · datos de los 24 niveles', () => {
       expect(preloaded).toBe(givens.length);
     }
 
-    expect(usedAnswers.size).toBe(189);
+    expect(usedAnswers.size).toBe(231);
   });
 
   it('los niveles más difíciles dan menos letras reveladas que los fáciles', () => {

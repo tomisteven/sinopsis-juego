@@ -20,9 +20,14 @@ const configs = GAMES.find((game) => game.id === 'nonograma-numerico')!.levels.m
 );
 
 describe('Nonograma Numérico', () => {
-  it('hay 10 niveles con patrones horizontalmente simétricos, longitudes correctas y pistas válidas', () => {
-    expect(configs).toHaveLength(10);
-    expect(configs.map((config) => config.size)).toEqual([5, 5, 6, 6, 8, 8, 10, 10, 10, 10]);
+  it('hay 30 niveles con patrones horizontalmente simétricos, longitudes correctas y pistas válidas', () => {
+    expect(configs).toHaveLength(30);
+    expect(configs.map((config) => config.size)).toEqual([
+      ...Array.from({ length: 5 }, () => 5),
+      ...Array.from({ length: 6 }, () => 6),
+      ...Array.from({ length: 9 }, () => 8),
+      ...Array.from({ length: 10 }, () => 10),
+    ]);
     for (const config of configs) {
       expect(config.pattern).toHaveLength(config.size);
       for (const row of config.pattern) {

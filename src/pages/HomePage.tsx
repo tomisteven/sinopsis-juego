@@ -294,27 +294,27 @@ export function HomePage() {
         <div className="marathon-banner__glow" aria-hidden="true" />
         <div className="marathon-banner__copy">
           <span className="eyebrow">
-            <Flame size={14} aria-hidden="true" /> Nueva modalidad · Supervivencia
+            <Flame size={14} aria-hidden="true" /> Supervivencia · 30 niveles
           </span>
           <h2 id="maraton-title">
             Maratón Sinapsis: <span>hasta que te confundas</span>
           </h2>
           <p>
             Los 17 juegos en una sola racha. Cada acierto suma puntos según la dificultad y la
-            velocidad, la dificultad sube cada 4 retos y el primer fallo termina la partida. Cinco
-            niveles, revelaciones, tableros y reflejos con ranking propio.
+            velocidad, la dificultad sube cada 4 retos y el primer fallo termina la partida.
+            Treinta niveles, revelaciones, tableros y reflejos con ranking propio.
           </p>
           <div className="marathon-banner__tags">
             <span>17 juegos en rotación</span>
             <span>Un fallo y se acaba</span>
-            <span>5 niveles · ranking propio</span>
+            <span>30 niveles · ranking propio</span>
           </div>
         </div>
         <div className="marathon-banner__actions">
           <Link to="/juego/maraton-sinapsis" className="btn btn--primary btn--lg">
             <Flame size={18} aria-hidden="true" /> Empezar maratón
           </Link>
-          <Link to="/juego/maraton-sinapsis?nivel=5" className="btn btn--ghost">
+          <Link to="/juego/maraton-sinapsis?nivel=30" className="btn btn--ghost">
             Nivel Maestro
           </Link>
         </div>

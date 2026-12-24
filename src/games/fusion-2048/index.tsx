@@ -1,3 +1,4 @@
+import { LEVELS } from './levels';
 import {
   useEffect,
   useRef,
@@ -12,7 +13,7 @@ import {
   ArrowUp,
   Combine,
 } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatClock } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -28,88 +29,6 @@ import {
   type FusionDirection,
 } from './logic';
 
-const LEVELS: LevelDefinition<FusionConfig>[] = [
-  {
-    id: 1,
-    name: 'Chispa',
-    difficulty: 'Fácil',
-    summary: 'Tablero 3×3 y primera meta: llega a 16. Ochenta movimientos de margen.',
-    config: { size: 3, target: 16, maxMoves: 80, parMoves: 18, fourChance: 0.1 },
-    targets: [450, 620, 800],
-  },
-  {
-    id: 2,
-    name: 'Treinta y dos',
-    difficulty: 'Fácil',
-    summary: 'El mismo 3×3, ahora con meta 32 y 100 movimientos.',
-    config: { size: 3, target: 32, maxMoves: 100, parMoves: 28, fourChance: 0.1 },
-    targets: [450, 630, 810],
-  },
-  {
-    id: 3,
-    name: 'Sesenta y cuatro',
-    difficulty: 'Medio',
-    summary: 'Salta al tablero 4×4 y consigue la ficha 64 en menos de 150 movimientos.',
-    config: { size: 4, target: 64, maxMoves: 150, parMoves: 45, fourChance: 0.1 },
-    targets: [450, 640, 820],
-  },
-  {
-    id: 4,
-    name: 'Ciento veintiocho',
-    difficulty: 'Medio',
-    summary: '4×4 con meta 128. Empieza a planificar esquinas y filas.',
-    config: { size: 4, target: 128, maxMoves: 180, parMoves: 65, fourChance: 0.1 },
-    targets: [450, 650, 830],
-  },
-  {
-    id: 5,
-    name: 'Doscientos cincuenta y seis',
-    difficulty: 'Medio',
-    summary: 'La ficha 256 te espera en el centro de un 4×4. 210 movimientos.',
-    config: { size: 4, target: 256, maxMoves: 210, parMoves: 85, fourChance: 0.1 },
-    targets: [460, 660, 840],
-  },
-  {
-    id: 6,
-    name: 'Quinientos doce',
-    difficulty: 'Difícil',
-    summary: 'Meta 512 en 4×4. Aparecen más fichas 4 para acelerar el tablero.',
-    config: { size: 4, target: 512, maxMoves: 240, parMoves: 110, fourChance: 0.15 },
-    targets: [460, 670, 850],
-  },
-  {
-    id: 7,
-    name: 'Mil veinticuatro',
-    difficulty: 'Difícil',
-    summary: 'Consigue 1024 en 280 movimientos. El orden empieza a ser crítico.',
-    config: { size: 4, target: 1024, maxMoves: 280, parMoves: 140, fourChance: 0.15 },
-    targets: [470, 680, 850],
-  },
-  {
-    id: 8,
-    name: 'Dos mil cuarenta y ocho',
-    difficulty: 'Experto',
-    summary: 'El gran clásico: llega a 2048 en un 4×4 con 380 movimientos.',
-    config: { size: 4, target: 2048, maxMoves: 380, parMoves: 190, fourChance: 0.1 },
-    targets: [470, 690, 860],
-  },
-  {
-    id: 9,
-    name: 'Tablero gigante',
-    difficulty: 'Experto',
-    summary: '2048 sobre un tablero 5×5 con más espacio, más fichas 4 y 340 movimientos.',
-    config: { size: 5, target: 2048, maxMoves: 340, parMoves: 240, fourChance: 0.2 },
-    targets: [480, 700, 870],
-  },
-  {
-    id: 10,
-    name: 'Fusión definitiva',
-    difficulty: 'Maestro',
-    summary: 'Meta 4096 en 5×5 con 480 movimientos. La prueba definitiva de planificación.',
-    config: { size: 5, target: 4096, maxMoves: 480, parMoves: 320, fourChance: 0.25 },
-    targets: [480, 710, 880],
-  },
-];
 
 const TILE_COLORS: Record<number, { background: string; color: string; boxShadow?: string }> = {
   2: { background: '#212b3d', color: '#cbd5e1' },

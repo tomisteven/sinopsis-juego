@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Clock, Flame, Zap } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatDuration, formatNumber, formatSeconds } from '../../lib/format';
 import { clamp } from '../../lib/random';
 import { sfx } from '../../lib/audio';
@@ -28,53 +29,6 @@ import {
   type ChallengeOutcome,
 } from './views';
 
-const LEVELS: LevelDefinition<MarathonConfig>[] = [
-  {
-    id: 1,
-    name: 'Calentamiento',
-    difficulty: 'Fácil',
-    summary:
-      'Los 17 juegos en una sola racha, con retos suaves y un 30 % más de tiempo. Cada acierto suma; el primer fallo termina la partida.',
-    config: { startTier: 0, timeScale: 1.3 },
-    targets: [220, 420, 650],
-  },
-  {
-    id: 2,
-    name: 'Ritmo firme',
-    difficulty: 'Fácil',
-    summary:
-      'Sin margen extra de tiempo: empiezas en el nivel base y la dificultad sube cada 4 aciertos. La bolsa de 17 juegos no se repite hasta agotarse.',
-    config: { startTier: 0, timeScale: 1 },
-    targets: [250, 480, 740],
-  },
-  {
-    id: 3,
-    name: 'Sin red',
-    difficulty: 'Medio',
-    summary:
-      'Empiezas directamente en dificultad 2: más operandos, tableros más grandes, revelaciones más cortas y reflejos más exigentes.',
-    config: { startTier: 1, timeScale: 1 },
-    targets: [280, 540, 820],
-  },
-  {
-    id: 4,
-    name: 'Pulso de acero',
-    difficulty: 'Difícil',
-    summary:
-      'Arrancas en dificultad 3 con un 5 % menos de tiempo. Cada reto vale más puntos, pero también perdona menos errores.',
-    config: { startTier: 2, timeScale: 0.95 },
-    targets: [300, 600, 900],
-  },
-  {
-    id: 5,
-    name: 'Hasta que te confundas',
-    difficulty: 'Maestro',
-    summary:
-      'Dificultad máxima desde el primer reto y un 10 % menos de tiempo. Sudokus de 9×9, códigos de 4 cifras, reflejos de 684 ms y presupuestos al límite.',
-    config: { startTier: 4, timeScale: 0.9 },
-    targets: [350, 680, 1000],
-  },
-];
 
 const KIND_EYEBROW: Record<SurvivalChallenge['kind'], string> = {
   quiz: 'Responde la pregunta',
@@ -471,7 +425,7 @@ const maratonSinapsis: GameDefinition<MarathonConfig> = {
   title: 'Maratón Sinapsis',
   tagline: 'Los 17 juegos en una sola racha: suma puntos hasta que te confundas.',
   description:
-    'La modalidad de supervivencia de Sinapsis: los 17 minijuegos se encadenan sin repetir hasta agotar la bolsa, cada acierto suma puntos según la dificultad y la velocidad, y el primer error termina la partida. Cinco niveles de dificultad, con revelaciones, tableros, reflejos y preguntas en la misma racha.',
+    'La modalidad de supervivencia de Sinapsis: los 17 minijuegos se encadenan sin repetir hasta agotar la bolsa, cada acierto suma puntos según la dificultad y la velocidad, y el primer error termina la partida. Treinta niveles de dificultad (cinco tramos de seis), con revelaciones, tableros, reflejos y preguntas en la misma racha.',
   category: 'especial',
   icon: Flame,
   accent: '#ff9d4d',

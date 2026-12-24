@@ -1,77 +1,11 @@
+import { LEVELS } from './levels';
 import { Puzzle } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { useSpeedQuiz } from '../../hooks/useSpeedQuiz';
 import { QuizFeedback, QuizHud, QuizOptions } from '../../components/quiz/QuizUI';
 import { formatSeconds } from '../../lib/format';
 import { generatePatronPuzzle, type PatronConfig } from './logic';
 
-const LEVELS: LevelDefinition<PatronConfig>[] = [
-  {
-    id: 1,
-    name: 'Ritmo constante',
-    difficulty: 'Fácil',
-    summary: 'Progresiones aritméticas y geométricas sencillas. Ocho secuencias.',
-    config: {
-      rounds: 8,
-      timeLimitMs: 50_000,
-      types: ['arithmetic', 'geometric'],
-      maxStep: 8,
-    },
-    targets: [250, 380, 500],
-  },
-  {
-    id: 2,
-    name: 'Saltos raros',
-    difficulty: 'Fácil',
-    summary: 'Se suman patrones que alternan suma y multiplicación. Diez rondas.',
-    config: {
-      rounds: 10,
-      timeLimitMs: 55_000,
-      types: ['arithmetic', 'geometric', 'alternating'],
-      maxStep: 9,
-    },
-    targets: [330, 500, 650],
-  },
-  {
-    id: 3,
-    name: 'Cuadrados y sumas',
-    difficulty: 'Medio',
-    summary: 'Números al cuadrado y sucesiones tipo Fibonacci. 12 secuencias.',
-    config: {
-      rounds: 12,
-      timeLimitMs: 60_000,
-      types: ['arithmetic', 'geometric', 'alternating', 'squares', 'fibonacci'],
-      maxStep: 10,
-    },
-    targets: [420, 620, 780],
-  },
-  {
-    id: 4,
-    name: 'Doble ritmo',
-    difficulty: 'Difícil',
-    summary: 'Dos secuencias entrelazadas y patrones cuadráticos. 14 rondas en 55 segundos.',
-    config: {
-      rounds: 14,
-      timeLimitMs: 55_000,
-      types: ['squares', 'fibonacci', 'interleaved', 'quadratic', 'alternating'],
-      maxStep: 10,
-    },
-    targets: [480, 700, 880],
-  },
-  {
-    id: 5,
-    name: 'Caos ordenado',
-    difficulty: 'Maestro',
-    summary: 'Todos los patrones mezclados sin piedad. 16 secuencias en 60 segundos.',
-    config: {
-      rounds: 16,
-      timeLimitMs: 60_000,
-      types: ['arithmetic', 'geometric', 'alternating', 'squares', 'fibonacci', 'interleaved', 'quadratic'],
-      maxStep: 12,
-    },
-    targets: [560, 800, 1000],
-  },
-];
 
 interface PatronData {
   sequence: (number | null)[];

@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useEffect, useRef, useState } from 'react';
 import { Eye, Hourglass, Timer, X, Zap } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { sfx } from '../../lib/audio';
 import {
   planReaction,
@@ -10,48 +11,6 @@ import {
   type ReflejoConfig,
 } from './logic';
 
-const LEVELS: LevelDefinition<ReflejoConfig>[] = [
-  {
-    id: 1,
-    name: 'Instinto',
-    difficulty: 'Fácil',
-    summary: '4 rondas con esperas de 1,2 a 2,6 segundos. Sin trampas: solo espera el verde.',
-    config: { rounds: 4, waitMinMs: 1200, waitMaxMs: 2600, decoyChance: 0, decoyMs: 0 },
-    targets: [300, 550, 750],
-  },
-  {
-    id: 2,
-    name: 'Nervios firmes',
-    difficulty: 'Fácil',
-    summary: '5 rondas con esperas más irregulares, de 0,9 a 3 segundos.',
-    config: { rounds: 5, waitMinMs: 900, waitMaxMs: 3000, decoyChance: 0, decoyMs: 0 },
-    targets: [310, 560, 760],
-  },
-  {
-    id: 3,
-    name: 'El cebo',
-    difficulty: 'Medio',
-    summary: 'Cuidado: algunas rondas lanzan un aviso ámbar antes del verde. Si tocas ahí, salida falsa.',
-    config: { rounds: 5, waitMinMs: 900, waitMaxMs: 2800, decoyChance: 0.5, decoyMs: 360 },
-    targets: [320, 570, 770],
-  },
-  {
-    id: 4,
-    name: 'Reflejos de acero',
-    difficulty: 'Difícil',
-    summary: '6 rondas, más cebos y esperas que empiezan en 750 ms. Pulso de cirujano.',
-    config: { rounds: 6, waitMinMs: 750, waitMaxMs: 2600, decoyChance: 0.6, decoyMs: 300 },
-    targets: [330, 580, 780],
-  },
-  {
-    id: 5,
-    name: 'Relámpago',
-    difficulty: 'Maestro',
-    summary: '7 rondas, cebos de 280 ms y esperas desde 600 ms. Cada salida falsa cuesta 60 puntos.',
-    config: { rounds: 7, waitMinMs: 600, waitMaxMs: 2400, decoyChance: 0.7, decoyMs: 280 },
-    targets: [340, 590, 790],
-  },
-];
 
 type ReflejoPhase = 'waiting' | 'decoy' | 'go' | 'result' | 'falseStart';
 

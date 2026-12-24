@@ -36,14 +36,17 @@ const SHORTCUTS = [
     keys: 'A–Z · Ñ · Flechas · Espacio · Tab',
   },
   {
-    game: 'Cálculo Relámpago, Ecuación X, Patrón Perdido, Balanza Oculta, Duelo de Cifras',
+    game: 'Cálculo Relámpago, Ecuación X, Patrón Perdido, Balanza Oculta, Duelo de Cifras, Porcentaje Exacto, Matriz Oculta',
     keys: '1 2 3 4 o A B C D',
   },
+  { game: 'Palabra Oculta', keys: 'A–Z · Ñ' },
   { game: 'Código Secreto', keys: '1–9 · Retroceso · Enter' },
   { game: 'Cámara de Dígitos', keys: '0–9 · Retroceso' },
   { game: 'Sudoku Estelar', keys: '1–9 · Flechas · Retroceso' },
-  { game: '2048 Fusión, Puzzle Deslizante', keys: 'Flechas o W A S D' },
+  { game: 'Torre de Hanoi', keys: '1 2 3' },
+  { game: '2048 Fusión, Puzzle Deslizante, Laberinto', keys: 'Flechas o W A S D' },
   { game: 'Reflejo Verde', keys: 'Espacio o Enter' },
+  { game: 'Sopa de Letras', keys: 'Arrastrar o tocar la primera y la última letra' },
   { game: 'Resto de juegos', keys: 'Ratón, pantalla táctil o swipe' },
 ];
 
@@ -51,12 +54,12 @@ const FAQS = [
   {
     question: '¿Qué es el Maratón Sinapsis?',
     answer:
-      'Es la modalidad de supervivencia: encadena retos de los 17 juegos sin repetir ninguno hasta agotar la bolsa. Cada acierto suma puntos según la dificultad y la velocidad; el primer fallo, una salida falsa en Reflejo Verde o quedarte sin tiempo termina la partida. Tiene 5 niveles de dificultad, ranking propio y estrellas igual que el resto de juegos.',
+      'Es la modalidad de supervivencia: encadena retos de los 17 juegos sin repetir ninguno hasta agotar la bolsa. Cada acierto suma puntos según la dificultad y la velocidad; el primer fallo, una salida falsa en Reflejo Verde o quedarte sin tiempo termina la partida. Tiene 30 niveles de dificultad agrupados en cinco tramos de seis, con ranking propio y estrellas igual que el resto de juegos.',
   },
   {
     question: '¿Cómo funciona el Crucigrama Criollo?',
     answer:
-      'Tiene 24 crucigramas temáticos de cultura general y español rioplatense, de 6 a 9 palabras que se cruzan. Cada palabra trae letras ya reveladas y casillas para completar las que faltan. Podés escribir con el teclado físico o con el teclado en pantalla (incluye Ñ), moverte con las flechas, cambiar de dirección con Espacio y pedir pistas (cada una resta 55 puntos). El botón Pantalla completa amplía el tablero y el teclado para jugar cómodo en el iPad o la computadora.',
+      'Tiene 30 crucigramas temáticos de cultura general y español rioplatense, de 6 a 9 palabras que se cruzan. Cada palabra trae letras ya reveladas y casillas para completar las que faltan. Podés escribir con el teclado físico o con el teclado en pantalla (incluye Ñ), moverte con las flechas, cambiar de dirección con Espacio y pedir pistas (cada una resta 55 puntos). El botón Pantalla completa amplía el tablero y el teclado para jugar cómodo en el iPad o la computadora.',
   },
   {
     question: '¿Cómo juego de a 2 con dos dispositivos?',
@@ -89,6 +92,11 @@ const FAQS = [
       'Sí, todos los niveles están disponibles desde el principio y se pueden repetir sin límite. Cada intento cuenta para tu ranking si entra en el top 20 de ese nivel; en el ranking visible se muestran las 10 mejores partidas.',
   },
   {
+    question: '¿Puedo jugar en pantalla completa?',
+    answer:
+      'Sí. Todos los juegos tienen un botón Pantalla completa en la pantalla previa, en la barra de la partida y en los resultados. Al tocarlo, el área de juego ocupa toda la pantalla; si el navegador permite la API de pantalla completa la usa, y si no (por ejemplo en iPhone) se aplica una capa fija del mismo tamaño. Se sale con el botón Salir de pantalla completa, con Escape o saliendo de la partida.',
+  },
+  {
     question: '¿Se añadirán nuevos juegos y niveles?',
     answer:
       'Sinapsis está pensado para crecer. Cada minijuego es un módulo independiente con sus propios niveles, y el catálogo, los rankings, las estadísticas y el reto diario se actualizan automáticamente al añadir juegos o niveles nuevos. ¿Tienes una idea? Pásala a quien te haya preparado esta arcade.',
@@ -107,8 +115,9 @@ export function GuidePage() {
             Todo lo que necesitas para <span className="gradient-text guide-title-accent">jugar y ganar</span>
           </h1>
           <p>
-            Sinapsis es una arcade mental de partidas cortas. Aquí tienes cómo funcionan las
-            estrellas, la XP, los rankings y los atajos de teclado para exprimir cada juego.
+            Sinapsis es una arcade mental de 29 juegos y 870 niveles, con partidas cada vez más
+            largas. Aquí tienes cómo funcionan las estrellas, la XP, los rankings y los atajos de
+            teclado para exprimir cada juego.
           </p>
         </header>
 
@@ -120,13 +129,17 @@ export function GuidePage() {
             </div>
             <h2>Elige juego y nivel</h2>
             <p>
-              Hay 17 minijuegos clásicos agrupados en matemáticas, números, lógica, memoria y
-              destreza, más dos modos especiales: el <strong>Maratón Sinapsis</strong> y el{' '}
-              <strong>Crucigrama Criollo</strong>. Los juegos tienen 5 niveles (los de la categoría
-              Números llegan a 10), el Maratón suma 5 niveles de supervivencia y el Crucigrama aporta
-              24 crucigramas: en total, 139 niveles con dificultad creciente y todos desbloqueados
-              desde el principio. Además, la sección <strong>Duelo</strong> suma un modo en vivo para
-              jugar de a 2 desde dos dispositivos.
+              Hay 29 juegos agrupados en matemáticas, números, lógica, memoria, palabras y
+              destreza: 17 clásicos, 10 nuevos (<strong>Sopa de Letras</strong>,{' '}
+              <strong>Palabra Oculta</strong>, <strong>Porcentaje Exacto</strong>,{' '}
+              <strong>Cazador de Primos</strong>, <strong>Matriz Oculta</strong>,{' '}
+              <strong>Torre de Hanoi</strong>, <strong>El Intruso</strong>,{' '}
+              <strong>Topo Loco</strong>, <strong>Laberinto</strong> y{' '}
+              <strong>Memoria Cromática</strong>) y dos modos especiales: el{' '}
+              <strong>Maratón Sinapsis</strong> y el <strong>Crucigrama Criollo</strong>. Todos
+              tienen 30 niveles (870 en total) con dificultad creciente, partidas más largas y
+              pantalla completa, y están desbloqueados desde el principio. Además, la sección{' '}
+              <strong>Duelo</strong> suma un modo en vivo para jugar de a 2 desde dos dispositivos.
             </p>
           </article>
           <article className="guide-step panel">

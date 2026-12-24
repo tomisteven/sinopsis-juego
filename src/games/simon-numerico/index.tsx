@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, Eye, Hand, Repeat, X } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatNumber } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -10,48 +11,6 @@ import {
   type SimonConfig,
 } from './logic';
 
-const LEVELS: LevelDefinition<SimonConfig>[] = [
-  {
-    id: 1,
-    name: 'Cuatro luces',
-    difficulty: 'Fácil',
-    summary: '4 paneles, secuencias de 3 a 7 pasos y un ritmo tranquilo. Cinco rondas.',
-    config: { pads: 4, startLength: 3, rounds: 5, flashMs: 520, gapMs: 260 },
-    targets: [250, 450, 620],
-  },
-  {
-    id: 2,
-    name: 'Más rápido',
-    difficulty: 'Fácil',
-    summary: 'Empiezas con 4 pasos y los destellos son más breves. Cinco rondas.',
-    config: { pads: 4, startLength: 4, rounds: 5, flashMs: 430, gapMs: 200 },
-    targets: [280, 480, 650],
-  },
-  {
-    id: 3,
-    name: 'Seis paneles',
-    difficulty: 'Medio',
-    summary: 'El tablero crece a 6 paneles. Secuencias de 3 a 7 pasos a ritmo medio.',
-    config: { pads: 6, startLength: 3, rounds: 5, flashMs: 480, gapMs: 230 },
-    targets: [260, 460, 640],
-  },
-  {
-    id: 4,
-    name: 'Ritmo exigente',
-    difficulty: 'Difícil',
-    summary: '6 paneles, secuencias de 4 a 8 pasos y destellos de menos de medio segundo.',
-    config: { pads: 6, startLength: 4, rounds: 5, flashMs: 390, gapMs: 170 },
-    targets: [300, 500, 660],
-  },
-  {
-    id: 5,
-    name: 'Sinapsis total',
-    difficulty: 'Maestro',
-    summary: '6 paneles, seis rondas (hasta 9 pasos) y un ritmo endiablado de 330 ms.',
-    config: { pads: 6, startLength: 4, rounds: 6, flashMs: 330, gapMs: 140 },
-    targets: [350, 580, 800],
-  },
-];
 
 const PAD_COLORS = [
   { base: '#ff6b7a', glow: '#ff6b7a' },

@@ -1,6 +1,7 @@
+import { LEVELS } from './levels';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Clock, Crosshair, Flame } from 'lucide-react';
-import type { GameDefinition, GameProps, LevelDefinition } from '../../types/game';
+import type { GameDefinition, GameProps } from '../../types/game';
 import { formatNumber, formatSeconds } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import {
@@ -10,93 +11,6 @@ import {
   type CazaRound,
 } from './logic';
 
-const LEVELS: LevelDefinition<CazaConfig>[] = [
-  {
-    id: 1,
-    name: 'Primera cacería',
-    difficulty: 'Fácil',
-    summary: '9 madrigueras y 3 números a la vista. Solo tienes que encontrar el número exacto.',
-    config: {
-      timeLimitMs: 35_000,
-      holes: 9,
-      activeCount: 3,
-      lifetimeMs: 2400,
-      gapMs: 280,
-      parHits: 26,
-      maxValue: 30,
-      rules: ['exact'],
-    },
-    targets: [350, 600, 800],
-  },
-  {
-    id: 2,
-    name: 'Mayor o menor',
-    difficulty: 'Fácil',
-    summary: '12 madrigueras, 4 números y nuevos objetivos: el mayor o el menor del grupo.',
-    config: {
-      timeLimitMs: 35_000,
-      holes: 12,
-      activeCount: 4,
-      lifetimeMs: 2150,
-      gapMs: 250,
-      parHits: 27,
-      maxValue: 50,
-      rules: ['exact', 'max', 'min'],
-    },
-    targets: [380, 630, 820],
-  },
-  {
-    id: 3,
-    name: 'Múltiplos',
-    difficulty: 'Medio',
-    summary: 'Aparecen los múltiplos: solo uno de los 5 números lo es. 16 madrigueras.',
-    config: {
-      timeLimitMs: 38_000,
-      holes: 16,
-      activeCount: 5,
-      lifetimeMs: 1900,
-      gapMs: 230,
-      parHits: 24,
-      maxValue: 70,
-      rules: ['exact', 'max', 'min', 'multiple'],
-    },
-    targets: [400, 650, 840],
-  },
-  {
-    id: 4,
-    name: 'El intruso',
-    difficulty: 'Difícil',
-    summary: '6 tarjetas por ronda, más rápidas, y objetivos de paridad: el único par o el único impar.',
-    config: {
-      timeLimitMs: 38_000,
-      holes: 16,
-      activeCount: 6,
-      lifetimeMs: 1700,
-      gapMs: 210,
-      parHits: 23,
-      maxValue: 99,
-      rules: ['exact', 'max', 'min', 'multiple', 'onlyEven', 'onlyOdd'],
-    },
-    targets: [420, 670, 860],
-  },
-  {
-    id: 5,
-    name: 'Cazador implacable',
-    difficulty: 'Maestro',
-    summary: '7 tarjetas, 1,5 segundos por ronda y todas las reglas mezcladas. 36 segundos.',
-    config: {
-      timeLimitMs: 36_000,
-      holes: 16,
-      activeCount: 7,
-      lifetimeMs: 1500,
-      gapMs: 190,
-      parHits: 22,
-      maxValue: 120,
-      rules: ['exact', 'max', 'min', 'multiple', 'onlyEven', 'onlyOdd'],
-    },
-    targets: [430, 680, 870],
-  },
-];
 
 type ActiveRound = CazaRound & { id: number };
 

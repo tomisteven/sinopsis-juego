@@ -113,8 +113,8 @@ describe('2048 Fusión', () => {
     expect(hasMoves([2, 4, 2, 4, 2, 2, 4, 2, 2, 4, 2, 4, 4, 2, 4, 0], 4)).toBe(true);
   });
 
-  it('los niveles tienen 10 configuraciones válidas y progresivas', () => {
-    expect(configs).toHaveLength(10);
+  it('los niveles tienen 30 configuraciones válidas y progresivas', () => {
+    expect(configs).toHaveLength(30);
     expect(configs[0].size).toBeLessThanOrEqual(4);
     expect(configs[configs.length - 1].target).toBeGreaterThanOrEqual(2048);
     for (const config of configs) {
