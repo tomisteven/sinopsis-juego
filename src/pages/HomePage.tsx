@@ -266,13 +266,14 @@ export function HomePage() {
           </h2>
           <p>
             Cada uno juega desde su celular, iPad o computadora. Creá una sala, pasá el código de 4
-            letras y conectá los dos dispositivos: 10 rondas simultáneas de ingenio y cultura
-            general, con puntos extra por rapidez.
+            letras y conectá los dos dispositivos: elegí entre sopa de letras, crucigrama,
+            preguntados, mente rápida o el mixto clásico, con 4 niveles de dificultad y puntos
+            extra por rapidez.
           </p>
           <div className="duel-banner__tags">
             <span>2 dispositivos en vivo</span>
-            <span>10 rondas simultáneas</span>
-            <span>Funciona en la misma Wi-Fi o a distancia</span>
+            <span>5 juegos · 4 dificultades</span>
+            <span>Misma Wi-Fi o a distancia</span>
           </div>
         </div>
         <div className="duel-banner__actions">

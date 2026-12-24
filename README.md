@@ -23,8 +23,9 @@ fricción.
   teclado físico o en pantalla (con Ñ), pistas, comprobación y **modo pantalla completa**.
 - **Duelo Sinapsis (2 jugadores en vivo)**: partida simultánea entre dos dispositivos (iPad, celular
   o computadora). Uno crea una sala con un código de 4 letras y el otro se une con el código o el
-  enlace. Son 10 rondas: 6 retos de opción múltiple de los juegos y 4 preguntas de cultura general
-  argentina y del mundo. Cada acierto suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha,
+  enlace. El anfitrión elige entre **5 juegos** (Mixto, Mente rápida, Preguntados, Sopa de letras y
+  Crucigrama) y **4 dificultades** (Fácil, Normal, Difícil y Maestro), con 5 a 12 rondas según la
+  combinación. Cada acierto suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha,
   desconexión avisada y empates resueltos por aciertos.
 - **7 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria y Destreza.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
@@ -71,16 +72,35 @@ fricción.
 La sección **Duelo** (`/#/duelo`, también en la navegación) es un modo multijugador en tiempo real
 para dos personas, cada una con su propio dispositivo:
 
-1. **Anfitrión:** escribe su nombre y toca **Crear sala**. La app le da un código de 4 letras y un
-   enlace para compartir (`/#/duelo?codigo=XXXX`).
+1. **Anfitrión:** escribe su nombre, elige el **juego** y la **dificultad**, y toca **Crear sala**.
+   La app le da un código de 4 letras y un enlace para compartir (`/#/duelo?codigo=XXXX`).
 2. **Rival:** abre la misma URL de la app, escribe el código o abre el enlace, pone su nombre y toca
-   **Unirse**. El anfitrión ve cuándo se conectó y toca **Empezar duelo**.
-3. **Partida:** 10 rondas simultáneas (6 retos de los juegos con opciones múltiples y 4 preguntas de
-   cultura general de un banco de 48 preguntas). Ambos ven la misma ronda, responden en su pantalla
-   y la corrección se revela cuando los dos respondieron o se agotó el tiempo.
+   **Unirse**. Ve el juego y la dificultad elegidos por el anfitrión; si este los cambia en la sala
+   de espera, se actualizan al instante. Cuando está conectado, el anfitrión toca **Empezar duelo**.
+3. **Partida:** rondas simultáneas en las que ambos ven lo mismo, responden en su pantalla y la
+   corrección se revela cuando los dos respondieron o se agotó el tiempo.
 4. **Puntaje:** 100 puntos por acierto + hasta 50 de bonus de velocidad. Gana quien suma más puntos;
    si empatan, quien acertó más rondas. Al final el invitado puede pedir revancha y el anfitrión
-   iniciarla con una baraja nueva.
+   iniciarla con rondas nuevas del mismo juego y dificultad.
+
+### Juegos del duelo
+
+| Juego | Qué se juega | Cómo se responde |
+| --- | --- | --- |
+| **Mixto** | Retos de opción múltiple de los 12 juegos compatibles + preguntas de cultura general (2 argentinas, 1 del mundo y 1 de ciencia). | Opciones o teclas 1–4. |
+| **Mente rápida** | Solo retos de opción múltiple de los juegos de Sinapsis (cálculo, lógica, memoria, atención, sudoku, nonograma, 2048…), sin repetir juego. | Opciones o teclas 1–4. |
+| **Preguntados** | Solo preguntas de cultura general del banco de 48 (Argentina, Mundo y Ciencia y cultura). | Opciones o teclas 1–4. |
+| **Sopa de letras** | Un tablero con varias palabras escondidas; cada palabra es una ronda. Se marcan las encontradas y se revela la ubicación de la que quedó sin encontrar. | Arrastrar de la primera a la última letra, o tocar la primera y después la última. |
+| **Crucigrama** | Pistas de palabras de los 24 crucigramas de Sinapsis; cada ronda trae letras reveladas como ayuda según la dificultad. | Escribir las letras que faltan; se envía sola al completar la palabra correcta o con **Responder** / Enter. |
+
+### Dificultades
+
+| Dificultad | Mixto | Mente rápida | Preguntados | Sopa de letras | Crucigrama |
+| --- | --- | --- | --- | --- | --- |
+| **Fácil** | 8 rondas (4 retos + 4 trivia), más tiempo | 8 retos, niveles 0–2 | 8 preguntas, 3 opciones, 12 s | 8×8, 5 palabras, 30 s cada una | 6 pistas de 4–6 letras, 12 s, 2 letras reveladas |
+| **Normal** | 10 rondas (6 retos + 4 trivia) | 10 retos, niveles 0–3 | 10 preguntas, 4 opciones, 9 s | 9×9, 6 palabras, 26 s, diagonales ↘ | 8 pistas de 5–8 letras, 10 s, 1.ª letra revelada |
+| **Difícil** | 10 rondas (6 retos + 4 trivia), retos avanzados | 12 retos, niveles 1–4 | 10 preguntas, 4 opciones, 7 s | 10×10, 7 palabras, 22 s, diagonales ↘ y ↗ | 8 pistas de 6–10 letras, 8 s, 1 letra interior revelada |
+| **Maestro** | 12 rondas (8 retos + 4 trivia), reloj exigente | 12 retos, niveles 2–4, menos tiempo | 12 preguntas, 4 opciones, 6 s | 12×12, 8 palabras, 19 s, también al revés | 10 pistas de 8–12 letras, 7 s, sin letras reveladas |
 
 **Conexión:** la sala se encuentra mediante el broker público de PeerJS (`peerjs`, que solo se carga
 al entrar al Duelo) y el intercambio de jugadas viaja directo entre los dos dispositivos por WebRTC
@@ -117,7 +137,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 139 tests unitarios (24 archivos)
+npm test           # 156 tests unitarios (24 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -148,7 +168,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  ├─ games/
 │  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
 │  │  ├─ <slug>/              un directorio por juego: index.tsx + logic.ts + tests
-│  │  └─ duelo-sinapsis/      lógica, protocolo y conexión PeerJS del Duelo 2 jugadores
+│  │  └─ duelo-sinapsis/      lógica, barajas, sopa, crucigrama, selector, protocolo y PeerJS del Duelo
 │  ├─ hooks/
 │  │  └─ useSpeedQuiz.ts      motor de preguntas contrarreloj reutilizable
 │  ├─ lib/
@@ -249,7 +269,7 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **139 tests en 24 archivos**.
+Cobertura actual: **156 tests en 24 archivos**.
 
 - `registry.test.ts`: auto-descubrimiento, ids únicos, niveles consecutivos y umbrales crecientes.
 - `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
@@ -267,17 +287,21 @@ Cobertura actual: **139 tests en 24 archivos**.
   cruza otra, encaja con la grilla y no repite), las pistas no contienen la respuesta, cada palabra
   tiene letras reveladas y huecos por completar, proporción de pistas por dificultad, navegación
   entre casillas, pistas y puntuación.
-- `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala,
-  baraja de 10 rondas (6 juegos sin repetir + 4 de trivia), opciones barajadas, puntuación con bonus
-  de velocidad, desempates y limpieza de nombres.
+- `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala, modos y
+  dificultades, barajas de los 5 juegos (Mixto, Mente rápida, Preguntados, Sopa de letras y
+  Crucigrama) en los 4 niveles, opciones barajadas, puntuación con bonus de velocidad para opción
+  múltiple, casillas de sopa y palabras de crucigrama, desempates y limpieza de nombres.
 
 La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
 perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
 swipe táctiles, teclados numéricos y de letras, pantalla completa nativa y de respaldo CSS, modales,
 safe areas simuladas y modo offline. El **Duelo** se prueba con dos contextos de Chromium conectados
-por PeerJS/WebRTC (partida completa de 10 rondas, revancha y desconexión); WebKit se usa para validar
-la interfaz y el aviso cuando el navegador no ofrece WebRTC (el WebKit de escritorio de Playwright no
-incluye WebRTC, mientras que Safari de iPadOS/iPhone sí lo soporta).
+por PeerJS/WebRTC: partidas completas de Mixto, Sopa de letras (arrastre, toque inicio-fin, intento
+fallido, tiempo agotado, revancha y desconexión), Crucigrama (teclado, autocorrección, botón
+Responder, tiempo agotado) y rondas de Preguntados y Mente rápida, además de la sincronización del
+juego y la dificultad elegidos por el anfitrión; WebKit se usa para validar la interfaz y el aviso
+cuando el navegador no ofrece WebRTC (el WebKit de escritorio de Playwright no incluye WebRTC,
+mientras que Safari de iPadOS/iPhone sí lo soporta).
 
 ## Despliegue
 
@@ -336,8 +360,8 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 197 kB
-  gzip de JS y 33 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 206 kB
+  gzip de JS y 35 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
   PeerJS (~32 kB gzip) se carga en un chunk aparte únicamente al entrar al Duelo.
 
 ---

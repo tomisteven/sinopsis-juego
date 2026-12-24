@@ -1,11 +1,14 @@
 import type { DataConnection, Peer as PeerInstance } from 'peerjs';
 import {
-  DUEL_ROUNDS,
   cleanPlayerName,
+  duelRoundCount,
   generateRoomCode,
+  isDuelDifficulty,
+  isDuelMode,
   isValidRoomCode,
   normalizeRoomCode,
   roomPeerId,
+  type DuelSetup,
   type HostToGuest,
   type HostWelcome,
   type GuestHello,
@@ -87,7 +90,11 @@ export interface HostRoom {
 
 const MAX_CODE_ATTEMPTS = 6;
 
-export function createHostRoom(hostName: string, callbacks: HostRoomCallbacks): HostRoom {
+export function createHostRoom(
+  hostName: string,
+  getSetup: () => DuelSetup,
+  callbacks: HostRoomCallbacks,
+): HostRoom {
   let destroyed = false;
   let peer: PeerInstance | null = null;
   let connection: DataConnection | null = null;
@@ -149,10 +156,13 @@ export function createHostRoom(hostName: string, callbacks: HostRoomCallbacks): 
               if (raw.type !== 'hello' || typeof raw.name !== 'string') return;
               const guestName = cleanPlayerName(raw.name, 'Rival');
               guestJoined = true;
+              const setup = getSetup();
               const welcome: HostWelcome = {
                 type: 'welcome',
                 hostName: cleanPlayerName(hostName, 'Anfitrión'),
-                totalRounds: DUEL_ROUNDS,
+                totalRounds: duelRoundCount(setup.mode, setup.difficulty),
+                mode: setup.mode,
+                difficulty: setup.difficulty,
               };
               try {
                 conn.send(welcome);
@@ -244,9 +254,9 @@ export function createHostRoom(hostName: string, callbacks: HostRoomCallbacks): 
    ========================================================================== */
 
 export interface GuestRoomCallbacks {
-  /** El anfitrión respondió y la conexión está lista. */
-  onConnected: (hostName: string) => void;
-  /** Mensajes del anfitrión: inicio, ronda, resultado y fin de partida. */
+  /** El anfitrión respondió y la conexión está lista; incluye el juego y la dificultad elegidos. */
+  onConnected: (hostName: string, setup: DuelSetup) => void;
+  /** Mensajes del anfitrión: cambios de configuración, inicio, ronda, resultado y fin de partida. */
   onMessage: (message: Exclude<HostToGuest, HostWelcome>) => void;
   /** Se perdió la conexión con el anfitrión. */
   onLeft: () => void;
@@ -356,16 +366,21 @@ export function joinHostRoom(
               typeof raw.hostName === 'string' ? raw.hostName : 'Anfitrión',
               'Anfitrión',
             );
+            const setup: DuelSetup = {
+              mode: isDuelMode(raw.mode) ? raw.mode : 'mixto',
+              difficulty: isDuelDifficulty(raw.difficulty) ? raw.difficulty : 'normal',
+            };
             connected = true;
             if (timeoutId !== null) {
               window.clearTimeout(timeoutId);
               timeoutId = null;
             }
-            callbacks.onConnected(hostName);
+            callbacks.onConnected(hostName, setup);
             return;
           }
           const message = raw as unknown as HostToGuest;
           if (
+            message.type === 'config' ||
             message.type === 'start' ||
             message.type === 'round' ||
             message.type === 'round-result' ||

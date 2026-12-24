@@ -35,19 +35,29 @@ import { formatSeconds } from '../lib/format';
 import { clamp } from '../lib/random';
 import {
   DUEL_ANSWER_GRACE_MS,
+  DUEL_DIFFICULTY_META,
+  DUEL_MODE_META,
   DUEL_RESULT_MS,
-  DUEL_ROUNDS,
   MAX_PLAYER_NAME_LENGTH,
   buildDuelDeck,
   buildMatchSummary,
   cleanPlayerName,
+  describeDuelSetup,
+  duelRoundCount,
+  isDuelDifficulty,
+  isDuelMode,
   isValidRoomCode,
+  normalizeDuelAnswerValue,
   normalizeRoomCode,
   resolveDuelRound,
   type DuelAnswer,
+  type DuelAnswerValue,
+  type DuelDifficulty,
   type DuelMatchSummary,
+  type DuelMode,
   type DuelRound,
   type DuelRoundResult,
+  type DuelSetup,
   type GuestHello,
   type GuestToHost,
   type HostToGuest,
@@ -55,6 +65,7 @@ import {
 } from '../games/duelo-sinapsis/logic';
 import { createHostRoom, joinHostRoom } from '../games/duelo-sinapsis/net';
 import { DuelQuestion, type DuelRoundPhase } from '../games/duelo-sinapsis/QuestionView';
+import { DuelSetupPicker } from '../games/duelo-sinapsis/SetupPicker';
 
 type DuelStage =
   | 'menu'
@@ -112,9 +123,13 @@ export function DuelPage() {
   const [roomCode, setRoomCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const [mode, setMode] = useState<DuelMode>('mixto');
+  const [difficulty, setDifficulty] = useState<DuelDifficulty>('normal');
+  const [lobbySetupOpen, setLobbySetupOpen] = useState(false);
+
   const [round, setRound] = useState<DuelRound | null>(null);
   const [roundPhase, setRoundPhase] = useState<DuelRoundPhase>('answering');
-  const [mySelected, setMySelected] = useState<number | null>(null);
+  const [mySelected, setMySelected] = useState<DuelAnswerValue | null>(null);
   const [timeLeftMs, setTimeLeftMs] = useState(0);
   const [hostScore, setHostScore] = useState(0);
   const [guestScore, setGuestScore] = useState(0);
@@ -122,12 +137,17 @@ export function DuelPage() {
   const [summary, setSummary] = useState<DuelMatchSummary | null>(null);
   const [rematchRequested, setRematchRequested] = useState(false);
   const [guestRematchSent, setGuestRematchSent] = useState(false);
-  const [totalRounds, setTotalRounds] = useState(DUEL_ROUNDS);
+  const [totalRounds, setTotalRounds] = useState(() => duelRoundCount('mixto', 'normal'));
+  const [sopaSolved, setSopaSolved] = useState<{ cells: number[]; wordIds: number[] }>({
+    cells: [],
+    wordIds: [],
+  });
 
   /* ---------------- refs de estado y sala ---------------- */
 
   const stageRef = useRef<DuelStage>('menu');
   const roleRef = useRef<DuelRole | null>(null);
+  const setupRef = useRef<DuelSetup>({ mode, difficulty });
   const hostNameRef = useRef('');
   const guestNameRef = useRef('');
   const guestJoinedRef = useRef(false);
@@ -143,6 +163,7 @@ export function DuelPage() {
 
   stageRef.current = stage;
   roleRef.current = role;
+  setupRef.current = { mode, difficulty };
   hostNameRef.current = hostName;
   guestNameRef.current = guestName;
   guestJoinedRef.current = guestJoined;
@@ -239,7 +260,34 @@ export function DuelPage() {
     setRematchRequested(false);
     setGuestRematchSent(false);
     setCopied(false);
+    setLobbySetupOpen(false);
+    setSopaSolved({ cells: [], wordIds: [] });
     setMenuError(error);
+  }
+
+  /** Aplica el juego y la dificultad que manda el anfitrión (bienvenida, cambio de sala o inicio). */
+  function applyHostSetup(nextMode: unknown, nextDifficulty: unknown) {
+    const safeMode: DuelMode = isDuelMode(nextMode) ? nextMode : 'mixto';
+    const safeDifficulty: DuelDifficulty = isDuelDifficulty(nextDifficulty) ? nextDifficulty : 'normal';
+    setMode(safeMode);
+    setDifficulty(safeDifficulty);
+    setTotalRounds(duelRoundCount(safeMode, safeDifficulty));
+  }
+
+  function handleSetupChange(nextMode: DuelMode, nextDifficulty: DuelDifficulty) {
+    if (nextMode === mode && nextDifficulty === difficulty) return;
+    setMode(nextMode);
+    setDifficulty(nextDifficulty);
+    setTotalRounds(duelRoundCount(nextMode, nextDifficulty));
+    sfx.play('click');
+    if (roleRef.current === 'host' && stageRef.current === 'host-waiting') {
+      roomRef.current?.send({
+        type: 'config',
+        mode: nextMode,
+        difficulty: nextDifficulty,
+        totalRounds: duelRoundCount(nextMode, nextDifficulty),
+      });
+    }
   }
 
   /* ---------------- flujo de rondas ---------------- */
@@ -282,13 +330,14 @@ export function DuelPage() {
     setRoundResult(null);
     setMySelected(null);
     setTimeLeftMs(nextRound.timeLimitMs);
-    const nextPhase: DuelRoundPhase = nextRound.reveal ? 'reveal' : 'answering';
+    const nextPhase: DuelRoundPhase =
+      nextRound.kind === 'quiz' && nextRound.reveal ? 'reveal' : 'answering';
     phaseRef.current = nextPhase;
     setRoundPhase(nextPhase);
     if (nextPhase === 'answering') startAnswering(nextRound);
   }
 
-  function finishAnswer(option: number | null) {
+  function finishAnswer(value: DuelAnswerValue | null) {
     if (answeredRef.current) return;
     if (phaseRef.current !== 'answering') return;
     const currentRound = roundRef.current;
@@ -296,7 +345,7 @@ export function DuelPage() {
     answeredRef.current = true;
     const now = performance.now();
     const ms =
-      option === null
+      value === null
         ? currentRound.timeLimitMs
         : Math.max(
             0,
@@ -305,12 +354,12 @@ export function DuelPage() {
               Math.round(now - answerStartRef.current),
             ),
           );
-    setMySelected(option);
+    setMySelected(value);
     phaseRef.current = 'waiting';
     setRoundPhase('waiting');
-    setTimeLeftMs(option === null ? 0 : Math.max(0, deadlineRef.current - now));
-    if (option !== null) sfx.play('select');
-    const answer: DuelAnswer = { option, ms };
+    setTimeLeftMs(value === null ? 0 : Math.max(0, deadlineRef.current - now));
+    if (value !== null) sfx.play('select');
+    const answer: DuelAnswer = { value, ms };
 
     if (roleRef.current === 'host') {
       const runtime = hostRuntimeRef.current;
@@ -323,18 +372,20 @@ export function DuelPage() {
       roomRef.current?.send({
         type: 'answer',
         roundId: currentRound.id,
-        option,
+        value,
         ms,
       });
     }
   }
 
-  function handleSelectOption(index: number) {
+  /** Respuesta de la sopa (casillas) o del crucigrama (palabra): se valida antes de enviarla. */
+  function handleValueAnswer(value: DuelAnswerValue) {
     if (phaseRef.current !== 'answering' || answeredRef.current) return;
     const currentRound = roundRef.current;
     if (!currentRound) return;
-    if (index < 0 || index >= currentRound.options.length) return;
-    finishAnswer(index);
+    const normalized = normalizeDuelAnswerValue(currentRound, value);
+    if (normalized === null) return;
+    finishAnswer(normalized);
   }
 
   function handleRevealDone() {
@@ -350,8 +401,8 @@ export function DuelPage() {
     const currentRound = roundRef.current;
     if (!runtime || !currentRound || runtime.resolved || !runtime.round) return;
     if (runtime.round.id !== currentRound.id) return;
-    const hostAnswer = runtime.hostAnswer ?? { option: null, ms: currentRound.timeLimitMs };
-    const guestAnswer = runtime.guestAnswer ?? { option: null, ms: currentRound.timeLimitMs };
+    const hostAnswer = runtime.hostAnswer ?? { value: null, ms: currentRound.timeLimitMs };
+    const guestAnswer = runtime.guestAnswer ?? { value: null, ms: currentRound.timeLimitMs };
     runtime.hostAnswer = hostAnswer;
     runtime.guestAnswer = guestAnswer;
     runtime.resolved = true;
@@ -366,7 +417,7 @@ export function DuelPage() {
     setHostScore(runtime.hostScore);
     setGuestScore(runtime.guestScore);
     setRoundResult(result);
-    setMySelected(hostAnswer.option);
+    setMySelected(hostAnswer.value);
     phaseRef.current = 'result';
     setRoundPhase('result');
     sfx.play(result.host.correct ? 'correct' : result.guest.correct ? 'wrong' : 'tick');
@@ -429,11 +480,13 @@ export function DuelPage() {
     setCopied(false);
     setSummary(null);
     setRoundResult(null);
+    setSopaSolved({ cells: [], wordIds: [] });
+    setLobbySetupOpen(false);
     goRole('host');
     goStage('host-waiting');
     sfx.play('select');
 
-    const hostRoom = createHostRoom(name, {
+    const hostRoom = createHostRoom(name, () => setupRef.current, {
       onReady: (code) => {
         if (roleRef.current !== 'host' || stageRef.current !== 'host-waiting') return;
         setRoomCode(code);
@@ -481,8 +534,9 @@ export function DuelPage() {
     sfx.play('select');
 
     const guestRoom = joinHostRoom(code, name, {
-      onConnected: (host) => {
+      onConnected: (host, setup) => {
         if (roleRef.current !== 'guest') return;
+        applyHostSetup(setup.mode, setup.difficulty);
         setHostNameBoth(host);
         goStage('guest-waiting');
         sfx.play('match');
@@ -500,7 +554,7 @@ export function DuelPage() {
   function hostStartMatch() {
     if (roleRef.current !== 'host' || !roomRef.current || !guestJoinedRef.current) return;
     clearMatchTimers();
-    const deck = buildDuelDeck(Math.random);
+    const deck = buildDuelDeck(mode, difficulty, Math.random);
     hostRuntimeRef.current = {
       deck,
       pos: 0,
@@ -519,6 +573,7 @@ export function DuelPage() {
     setSummary(null);
     setRematchRequested(false);
     setGuestRematchSent(false);
+    setSopaSolved({ cells: [], wordIds: [] });
     setTotalRounds(deck.length);
     goStage('match');
     const firstRound = deck[0];
@@ -527,6 +582,8 @@ export function DuelPage() {
       hostName: hostNameRef.current,
       guestName: guestNameRef.current,
       totalRounds: deck.length,
+      mode,
+      difficulty,
       round: firstRound,
     });
     sfx.play('start');
@@ -562,15 +619,9 @@ export function DuelPage() {
       if (message.roundId !== runtime.round.id || message.roundId !== currentRound.id) return;
       if (runtime.guestAnswer) return;
       const limit = currentRound.timeLimitMs;
-      const option =
-        typeof message.option === 'number' &&
-        Number.isInteger(message.option) &&
-        message.option >= 0 &&
-        message.option < currentRound.options.length
-          ? message.option
-          : null;
+      const value = normalizeDuelAnswerValue(currentRound, message.value);
       const ms = Number.isFinite(message.ms) ? clamp(Math.round(message.ms), 0, limit) : limit;
-      runtime.guestAnswer = { option, ms };
+      runtime.guestAnswer = value === null ? { value: null, ms: limit } : { value, ms };
       if (runtime.hostAnswer) resolveHostRef.current();
       return;
     }
@@ -584,8 +635,20 @@ export function DuelPage() {
 
   function handleHostMessage(message: Exclude<HostToGuest, HostWelcome>) {
     if (roleRef.current !== 'guest') return;
+    if (message.type === 'config') {
+      if (stageRef.current !== 'guest-waiting') return;
+      applyHostSetup(message.mode, message.difficulty);
+      if (Number.isInteger(message.totalRounds) && message.totalRounds > 0) {
+        setTotalRounds(message.totalRounds);
+      }
+      return;
+    }
     if (message.type === 'start') {
       clearMatchTimers();
+      applyHostSetup(message.mode, message.difficulty);
+      if (Number.isInteger(message.totalRounds) && message.totalRounds > 0) {
+        setTotalRounds(message.totalRounds);
+      }
       setHostNameBoth(message.hostName);
       setGuestNameBoth(message.guestName);
       setHostScore(0);
@@ -594,7 +657,7 @@ export function DuelPage() {
       setSummary(null);
       setRematchRequested(false);
       setGuestRematchSent(false);
-      setTotalRounds(message.totalRounds);
+      setSopaSolved({ cells: [], wordIds: [] });
       goStage('match');
       sfx.play('start');
       beginRound(message.round);
@@ -612,7 +675,7 @@ export function DuelPage() {
       setHostScore(message.hostScore);
       setGuestScore(message.guestScore);
       setRoundResult(message.result);
-      setMySelected(message.result.guest.option);
+      setMySelected(message.result.guest.value);
       answeredRef.current = true;
       phaseRef.current = 'result';
       setRoundPhase('result');
@@ -739,6 +802,18 @@ export function DuelPage() {
     return () => window.clearInterval(id);
   }, [stage, roundPhase, round?.id]);
 
+  // Recuerda las palabras de la sopa que este jugador ya encontró para marcarlas en las próximas rondas.
+  useEffect(() => {
+    if (!roundResult || !round || round.kind !== 'sopa') return;
+    const own = role === 'host' ? roundResult.host : roundResult.guest;
+    if (!own.correct || !Array.isArray(roundResult.correct)) return;
+    const cells = roundResult.correct;
+    setSopaSolved((prev) => ({
+      cells: [...new Set([...prev.cells, ...cells])],
+      wordIds: prev.wordIds.includes(round.wordId) ? prev.wordIds : [...prev.wordIds, round.wordId],
+    }));
+  }, [roundResult, round, role]);
+
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const target = window as typeof window & {
@@ -815,8 +890,9 @@ export function DuelPage() {
                 Desafiá a alguien <span className="gradient-text">en vivo</span>
               </h1>
               <p>
-                Dos dispositivos, una partida: 10 rondas simultáneas de ingenio y cultura general.
-                Cada uno responde en su propia pantalla y suma puntos por acertar rápido.
+                Dos dispositivos, una partida: elegí el juego y la dificultad, y desafiá a tu rival
+                en rondas simultáneas. Cada uno responde en su propia pantalla y suma puntos por
+                acertar rápido.
               </p>
             </header>
 
@@ -832,6 +908,14 @@ export function DuelPage() {
                   maxLength={MAX_PLAYER_NAME_LENGTH}
                   autoComplete="nickname"
                 />
+              </div>
+
+              <div className="duel-setup-menu">
+                <div className="duel-setup-menu__head">
+                  <span className="duel-kicker">Para la sala que crees</span>
+                  <p>Elegí a qué se juega y el nivel. Si te unís a una sala, jugás lo que eligió el anfitrión.</p>
+                </div>
+                <DuelSetupPicker mode={mode} difficulty={difficulty} onChange={handleSetupChange} />
               </div>
 
               {menuError && (
@@ -903,8 +987,9 @@ export function DuelPage() {
                 <li>
                   <Zap size={15} aria-hidden="true" />
                   <span>
-                    10 rondas simultáneas: 6 retos de los juegos de Sinapsis y 4 de cultura general.
-                    Acierto = 100 pts + hasta 50 por rapidez.
+                    De 6 a 12 rondas simultáneas según el juego y la dificultad: sopa de letras,
+                    crucigrama, preguntados, mente rápida o el mixto clásico. Acierto = 100 pts +
+                    hasta 50 por rapidez.
                   </span>
                 </li>
               </ul>
@@ -975,6 +1060,37 @@ export function DuelPage() {
                   )}
                 </div>
 
+                <div className="duel-lobby__setup">
+                  <p className="duel-lobby__setup-line">
+                    <Swords size={15} aria-hidden="true" />
+                    Se juega a <strong>{DUEL_MODE_META[mode].name}</strong>
+                    <span
+                      className="duel-diff-tag"
+                      style={{ color: DUEL_DIFFICULTY_META[difficulty].accent }}
+                    >
+                      {DUEL_DIFFICULTY_META[difficulty].label}
+                    </span>
+                  </p>
+                  <p className="duel-lobby__setup-detail">{describeDuelSetup(mode, difficulty)}</p>
+                  <button
+                    type="button"
+                    className="duel-change-btn"
+                    onClick={() => setLobbySetupOpen((open) => !open)}
+                    aria-expanded={lobbySetupOpen}
+                  >
+                    {lobbySetupOpen ? 'Listo' : 'Cambiar juego o dificultad'}
+                  </button>
+                  {lobbySetupOpen && (
+                    <div className="duel-lobby__picker">
+                      <DuelSetupPicker
+                        mode={mode}
+                        difficulty={difficulty}
+                        onChange={handleSetupChange}
+                      />
+                    </div>
+                  )}
+                </div>
+
                 <div className="duel-lobby__actions">
                   <button
                     type="button"
@@ -999,8 +1115,8 @@ export function DuelPage() {
               </div>
             )}
             <p className="duel-lobby__hint">
-              Vos sos <strong>{hostName || 'Anfitrión'}</strong>. Se juega a 10 rondas; gana quien
-              sume más puntos.
+              Vos sos <strong>{hostName || 'Anfitrión'}</strong>. El rival ve el juego y la
+              dificultad que elijas; gana quien sume más puntos al terminar las rondas.
             </p>
           </section>
         )}
@@ -1044,6 +1160,19 @@ export function DuelPage() {
                 <span className="duel-kicker">Vos</span>
                 <strong>{guestName}</strong>
               </div>
+            </div>
+            <div className="duel-lobby__setup">
+              <p className="duel-lobby__setup-line">
+                <Swords size={15} aria-hidden="true" />
+                Se juega a <strong>{DUEL_MODE_META[mode].name}</strong>
+                <span
+                  className="duel-diff-tag"
+                  style={{ color: DUEL_DIFFICULTY_META[difficulty].accent }}
+                >
+                  {DUEL_DIFFICULTY_META[difficulty].label}
+                </span>
+              </p>
+              <p className="duel-lobby__setup-detail">{describeDuelSetup(mode, difficulty)}</p>
             </div>
             <div className="duel-waiting" role="status" aria-live="polite">
               <LoaderCircle className="duel-spin" size={20} aria-hidden="true" /> Esperando que{' '}
@@ -1140,18 +1269,23 @@ export function DuelPage() {
                 roundPhase === 'result'
                   ? ownOutcome?.correct
                     ? 'is-ok'
-                    : ownOutcome?.option !== null
+                    : ownOutcome?.value !== null
                       ? 'is-bad'
                       : 'is-muted'
                   : ''
               }`}
             >
-              {roundPhase !== 'reveal' && <h2 className="duel-prompt">{round.prompt}</h2>}
+              {roundPhase !== 'reveal' && (
+                <h2 className={`duel-prompt duel-prompt--${round.kind}`}>{round.prompt}</h2>
+              )}
               <DuelQuestion
+                key={round.id}
                 round={round}
                 phase={roundPhase}
-                selected={mySelected}
-                onSelect={handleSelectOption}
+                value={mySelected}
+                foundCells={sopaSolved.cells}
+                foundWordIds={sopaSolved.wordIds}
+                onAnswer={handleValueAnswer}
                 onRevealDone={handleRevealDone}
               />
             </div>
@@ -1159,7 +1293,12 @@ export function DuelPage() {
             <div className="duel-status-area" aria-live="polite">
               {roundPhase === 'answering' && (
                 <p className="duel-hint">
-                  Respondé con las opciones o las teclas 1–4. Cuanto más rápido, más puntos.
+                  {round.kind === 'quiz' &&
+                    'Respondé con las opciones o las teclas 1–4. Cuanto más rápido, más puntos.'}
+                  {round.kind === 'sopa' &&
+                    'Arrastrá el dedo o el mouse de la primera a la última letra. También podés tocar la primera letra y después la última.'}
+                  {round.kind === 'crucigrama' &&
+                    'Escribí las letras que faltan. La palabra se envía sola cuando está bien o tocá «Responder».'}
                 </p>
               )}
 
@@ -1176,7 +1315,7 @@ export function DuelPage() {
                   className={`duel-result-banner ${
                     ownOutcome.correct
                       ? 'is-ok'
-                      : ownOutcome.option !== null
+                      : ownOutcome.value !== null
                         ? 'is-bad'
                         : 'is-muted'
                   }`}
@@ -1187,7 +1326,7 @@ export function DuelPage() {
                       <b>Vos:</b>{' '}
                       {ownOutcome.correct
                         ? `+${ownOutcome.points} pts en ${formatSeconds(ownOutcome.ms)}`
-                        : ownOutcome.option === null
+                        : ownOutcome.value === null
                           ? 'sin respuesta'
                           : 'respuesta incorrecta'}
                     </span>
@@ -1195,15 +1334,27 @@ export function DuelPage() {
                       <b>{rivalDisplayName}:</b>{' '}
                       {otherOutcome.correct
                         ? `+${otherOutcome.points} pts en ${formatSeconds(otherOutcome.ms)}`
-                        : otherOutcome.option === null
+                        : otherOutcome.value === null
                           ? 'sin respuesta'
                           : 'respuesta incorrecta'}
                     </span>
                   </div>
                   {!bothCorrect && (
                     <p className="duel-result-banner__answer">
-                      {neitherCorrect ? 'La respuesta correcta era ' : 'La respuesta era '}
-                      <strong>{round.options[roundResult.answer]}</strong>.
+                      {round.kind === 'quiz' ? (
+                        <>
+                          {neitherCorrect ? 'La respuesta correcta era ' : 'La respuesta era '}
+                          <strong>{round.options[round.answer]}</strong>.
+                        </>
+                      ) : (
+                        <>
+                          La palabra era{' '}
+                          <strong>
+                            {round.kind === 'sopa' ? round.targetWord : round.answerWord}
+                          </strong>
+                          .
+                        </>
+                      )}
                     </p>
                   )}
                   <small>
@@ -1241,6 +1392,11 @@ export function DuelPage() {
                 : summaryIWon
                   ? 'Más rápido y más preciso: te llevaste el duelo.'
                   : 'La próxima es tuya: pedí la revancha y ajustá la estrategia.'}
+            </p>
+            <p className="duel-summary__config">
+              <span>{DUEL_MODE_META[mode].name}</span>
+              <span>{DUEL_DIFFICULTY_META[difficulty].label}</span>
+              <span>{summary.rounds} rondas</span>
             </p>
 
             <div className="duel-summary__scores">

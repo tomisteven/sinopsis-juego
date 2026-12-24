@@ -5,14 +5,16 @@ import {
   type QuizChallenge,
   type SurvivalGameId,
 } from '../maraton-sinapsis/logic';
+import { CRUCI_DUEL_LEVELS, buildCrucigramaRounds } from './crucigrama';
+import { SOPA_LEVELS, generateSopaPuzzle, lineBetween } from './sopa';
 
-/** Rondas de una partida de Duelo Sinapsis. */
+/** Valores del duelo clásico (modo Mixto en dificultad Normal). */
 export const DUEL_ROUNDS = 10;
 export const DUEL_GAME_ROUNDS = 6;
 export const DUEL_TRIVIA_ROUNDS = 4;
-/** Tiempo de respuesta de las preguntas de cultura general (ms). */
+/** Tiempo de respuesta de las preguntas de cultura general en el duelo clásico (ms). */
 export const DUEL_TRIVIA_TIME_MS = 9000;
-/** Multiplicador de tiempo para los retos generados por los minijuegos. */
+/** Multiplicador de tiempo de los retos de minijuegos en el duelo clásico. */
 export const DUEL_TIME_SCALE = 0.95;
 /** Tiempo que se muestra el resultado de cada ronda antes de pasar a la siguiente. */
 export const DUEL_RESULT_MS = 2800;
@@ -20,7 +22,8 @@ export const DUEL_RESULT_MS = 2800;
 export const DUEL_ANSWER_GRACE_MS = 1500;
 export const DUEL_BASE_POINTS = 100;
 export const DUEL_SPEED_BONUS = 50;
-export const DUEL_ROOM_PREFIX = 'sinapsis-duelo-v1-';
+/** v2: los mensajes incluyen modo, dificultad y rondas de sopa/crucigrama. */
+export const DUEL_ROOM_PREFIX = 'sinapsis-duelo-v2-';
 export const DUEL_ROOM_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /** Juegos de Sinapsis cuyos retos son de opción múltiple y se pueden jugar en simultáneo. */
@@ -38,6 +41,251 @@ export const QUIZ_GAME_IDS: readonly SurvivalGameId[] = [
   'memoria-gemela',
   'simon-numerico',
 ];
+
+/* ==========================================================================
+   Modos de juego y dificultad
+   ========================================================================== */
+
+export type DuelMode = 'mixto' | 'rapido' | 'preguntados' | 'sopa' | 'crucigrama';
+export type DuelDifficulty = 'facil' | 'normal' | 'dificil' | 'maestro';
+
+export const DUEL_MODES: readonly DuelMode[] = [
+  'mixto',
+  'rapido',
+  'preguntados',
+  'sopa',
+  'crucigrama',
+];
+export const DUEL_DIFFICULTIES: readonly DuelDifficulty[] = [
+  'facil',
+  'normal',
+  'dificil',
+  'maestro',
+];
+export const DEFAULT_DUEL_MODE: DuelMode = 'mixto';
+export const DEFAULT_DUEL_DIFFICULTY: DuelDifficulty = 'normal';
+
+export function isDuelMode(value: unknown): value is DuelMode {
+  return typeof value === 'string' && (DUEL_MODES as readonly string[]).includes(value);
+}
+
+export function isDuelDifficulty(value: unknown): value is DuelDifficulty {
+  return typeof value === 'string' && (DUEL_DIFFICULTIES as readonly string[]).includes(value);
+}
+
+export interface DuelModeMeta {
+  name: string;
+  tagline: string;
+  accent: string;
+}
+
+export const DUEL_MODE_META: Record<DuelMode, DuelModeMeta> = {
+  mixto: {
+    name: 'Mixto',
+    tagline: 'Retos de ingenio + cultura general',
+    accent: '#ffd166',
+  },
+  rapido: {
+    name: 'Mente rápida',
+    tagline: 'Cálculo, lógica y memoria a toda velocidad',
+    accent: '#ff9f6e',
+  },
+  preguntados: {
+    name: 'Preguntados',
+    tagline: 'Solo cultura general: Argentina, mundo y ciencia',
+    accent: '#7dd3fc',
+  },
+  sopa: {
+    name: 'Sopa de letras',
+    tagline: 'Encontrá las palabras escondidas en la grilla',
+    accent: '#5cd6ff',
+  },
+  crucigrama: {
+    name: 'Crucigrama',
+    tagline: 'Adiviná la palabra a partir de la pista',
+    accent: '#f7c948',
+  },
+};
+
+export interface DuelDifficultyMeta {
+  label: string;
+  tagline: string;
+  description: string;
+  level: 1 | 2 | 3 | 4;
+  accent: string;
+}
+
+export const DUEL_DIFFICULTY_META: Record<DuelDifficulty, DuelDifficultyMeta> = {
+  facil: {
+    label: 'Fácil',
+    tagline: 'Para calentar',
+    description: 'Más tiempo, menos rondas y pistas extra.',
+    level: 1,
+    accent: '#8be28b',
+  },
+  normal: {
+    label: 'Normal',
+    tagline: 'Equilibrado',
+    description: 'El ritmo clásico del duelo.',
+    level: 2,
+    accent: '#5cd6ff',
+  },
+  dificil: {
+    label: 'Difícil',
+    tagline: 'Exigente',
+    description: 'Menos tiempo y desafíos más avanzados.',
+    level: 3,
+    accent: '#ffb057',
+  },
+  maestro: {
+    label: 'Maestro',
+    tagline: 'Sin piedad',
+    description: 'Todo al máximo: pocas pistas y reloj corto.',
+    level: 4,
+    accent: '#ff8fab',
+  },
+};
+
+type TriviaMix = Record<TriviaCategory, number>;
+
+interface MixtoConfig {
+  gameRounds: number;
+  tiers: number[];
+  timeScale: number;
+  trivia: TriviaMix;
+  triviaTimeMs: number;
+}
+
+const MIXTO_CONFIG: Record<DuelDifficulty, MixtoConfig> = {
+  facil: {
+    gameRounds: 4,
+    tiers: [0, 0, 1, 1],
+    timeScale: 1.12,
+    trivia: { argentina: 2, mundo: 1, ciencia: 1 },
+    triviaTimeMs: 12_000,
+  },
+  normal: {
+    gameRounds: DUEL_GAME_ROUNDS,
+    tiers: [0, 0, 1, 1, 2, 2],
+    timeScale: DUEL_TIME_SCALE,
+    trivia: { argentina: 2, mundo: 1, ciencia: 1 },
+    triviaTimeMs: DUEL_TRIVIA_TIME_MS,
+  },
+  dificil: {
+    gameRounds: 6,
+    tiers: [1, 2, 2, 3, 3, 4],
+    timeScale: 0.85,
+    trivia: { argentina: 2, mundo: 1, ciencia: 1 },
+    triviaTimeMs: 8000,
+  },
+  maestro: {
+    gameRounds: 8,
+    tiers: [2, 2, 3, 3, 4, 4, 4, 4],
+    timeScale: 0.75,
+    trivia: { argentina: 2, mundo: 1, ciencia: 1 },
+    triviaTimeMs: 7000,
+  },
+};
+
+interface RapidoConfig {
+  rounds: number;
+  tiers: number[];
+  timeScale: number;
+}
+
+const RAPIDO_CONFIG: Record<DuelDifficulty, RapidoConfig> = {
+  facil: { rounds: 8, tiers: [0, 0, 0, 1, 1, 1, 2, 2], timeScale: 1.1 },
+  normal: { rounds: 10, tiers: [0, 0, 1, 1, 1, 2, 2, 2, 3, 3], timeScale: 0.98 },
+  dificil: {
+    rounds: 12,
+    tiers: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4],
+    timeScale: 0.86,
+  },
+  maestro: {
+    rounds: 12,
+    tiers: [2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+    timeScale: 0.78,
+  },
+};
+
+interface PreguntadosConfig {
+  trivia: TriviaMix;
+  timeMs: number;
+  optionCount: 3 | 4;
+}
+
+const PREGUNTADOS_CONFIG: Record<DuelDifficulty, PreguntadosConfig> = {
+  facil: {
+    trivia: { argentina: 3, mundo: 3, ciencia: 2 },
+    timeMs: 12_000,
+    optionCount: 3,
+  },
+  normal: {
+    trivia: { argentina: 4, mundo: 3, ciencia: 3 },
+    timeMs: 9000,
+    optionCount: 4,
+  },
+  dificil: {
+    trivia: { argentina: 4, mundo: 3, ciencia: 3 },
+    timeMs: 7000,
+    optionCount: 4,
+  },
+  maestro: {
+    trivia: { argentina: 4, mundo: 4, ciencia: 4 },
+    timeMs: 6000,
+    optionCount: 4,
+  },
+};
+
+function triviaTotal(mix: TriviaMix): number {
+  return mix.argentina + mix.mundo + mix.ciencia;
+}
+
+/** Cuántas rondas tiene una partida según el modo y la dificultad elegidos. */
+export function duelRoundCount(mode: DuelMode, difficulty: DuelDifficulty): number {
+  switch (mode) {
+    case 'mixto': {
+      const config = MIXTO_CONFIG[difficulty];
+      return config.gameRounds + triviaTotal(config.trivia);
+    }
+    case 'rapido':
+      return RAPIDO_CONFIG[difficulty].rounds;
+    case 'preguntados':
+      return triviaTotal(PREGUNTADOS_CONFIG[difficulty].trivia);
+    case 'sopa':
+      return SOPA_LEVELS[difficulty].wordCount;
+    case 'crucigrama':
+      return CRUCI_DUEL_LEVELS[difficulty].rounds;
+  }
+}
+
+/** Texto corto que explica cómo se juega la combinación elegida (menú, lobby y resumen). */
+export function describeDuelSetup(mode: DuelMode, difficulty: DuelDifficulty): string {
+  switch (mode) {
+    case 'mixto': {
+      const config = MIXTO_CONFIG[difficulty];
+      const trivia = triviaTotal(config.trivia);
+      return `${config.gameRounds + trivia} rondas: ${config.gameRounds} retos de ingenio y ${trivia} preguntas de cultura general.`;
+    }
+    case 'rapido': {
+      const config = RAPIDO_CONFIG[difficulty];
+      return `${config.rounds} retos de ingenio de los juegos de Sinapsis, sin repetir.`;
+    }
+    case 'preguntados': {
+      const config = PREGUNTADOS_CONFIG[difficulty];
+      const options = config.optionCount === 3 ? '3 opciones' : '4 opciones';
+      return `${triviaTotal(config.trivia)} preguntas de cultura general, ${options} y ${Math.round(config.timeMs / 1000)} s cada una.`;
+    }
+    case 'sopa': {
+      const config = SOPA_LEVELS[difficulty];
+      return `Sopa de ${config.rows}×${config.cols} con ${config.wordCount} palabras y ${Math.round(config.timePerWordMs / 1000)} s para cada una.`;
+    }
+    case 'crucigrama': {
+      const config = CRUCI_DUEL_LEVELS[difficulty];
+      return `${config.rounds} pistas de ${config.minLen} a ${config.maxLen} letras, ${Math.round(config.timeLimitMs / 1000)} s cada una.`;
+    }
+  }
+}
 
 /* ==========================================================================
    Códigos de sala
@@ -451,8 +699,9 @@ export const TRIVIA_BANK: readonly TriviaQuestion[] = [
    Rondas del duelo
    ========================================================================== */
 
-export interface DuelRound {
+export interface DuelQuizRound {
   id: number;
+  kind: 'quiz';
   source: 'juego' | 'trivia';
   /** Identificador del minijuego o de la categoría de trivia (para estilos y etiquetas). */
   gameId: string;
@@ -470,10 +719,60 @@ export interface DuelRound {
   timeLimitMs: number;
 }
 
-function roundFromChallenge(id: number, gameId: SurvivalGameId, challenge: QuizChallenge): DuelRound {
+export interface DuelSopaWord {
+  id: number;
+  word: string;
+}
+
+export interface DuelSopaRound {
+  id: number;
+  kind: 'sopa';
+  source: 'sopa';
+  gameId: 'sopa';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  prompt: string;
+  timeLimitMs: number;
+  /** Un mismo tablero se reutiliza en todas las rondas de la sopa. */
+  rows: number;
+  cols: number;
+  grid: string;
+  wordId: number;
+  targetWord: string;
+  /** Casillas de la palabra objetivo, en el orden en que se colocó en la grilla. */
+  answerCells: number[];
+  /** Todas las palabras de la sopa (para la lista de objetivos). */
+  words: DuelSopaWord[];
+}
+
+export interface DuelCruciRound {
+  id: number;
+  kind: 'crucigrama';
+  source: 'crucigrama';
+  gameId: 'crucigrama';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  prompt: string;
+  timeLimitMs: number;
+  /** Palabra correcta, en mayúsculas y sin tildes. */
+  answerWord: string;
+  /** Posiciones que ya vienen reveladas como ayuda. */
+  revealIndices: number[];
+}
+
+export type DuelRound = DuelQuizRound | DuelSopaRound | DuelCruciRound;
+
+function roundFromChallenge(
+  id: number,
+  gameId: SurvivalGameId,
+  challenge: QuizChallenge,
+): DuelQuizRound {
   const meta = SURVIVAL_GAME_META[gameId];
   return {
     id,
+    kind: 'quiz',
     source: 'juego',
     gameId,
     title: meta.title,
@@ -491,11 +790,19 @@ function roundFromChallenge(id: number, gameId: SurvivalGameId, challenge: QuizC
   };
 }
 
-function roundFromTrivia(id: number, question: TriviaQuestion, rng: Rng): DuelRound {
+function roundFromTrivia(
+  id: number,
+  question: TriviaQuestion,
+  rng: Rng,
+  timeLimitMs: number,
+  optionCount: 3 | 4,
+): DuelQuizRound {
   const meta = TRIVIA_META[question.category];
-  const options = shuffle(rng, [question.correct, ...question.wrong]);
+  const wrong = shuffle(rng, question.wrong).slice(0, optionCount - 1);
+  const options = shuffle(rng, [question.correct, ...wrong]);
   return {
     id,
+    kind: 'quiz',
     source: 'trivia',
     gameId: `trivia-${question.category}`,
     title: meta.title,
@@ -505,10 +812,11 @@ function roundFromTrivia(id: number, question: TriviaQuestion, rng: Rng): DuelRo
     display: { type: 'none' },
     options,
     answer: options.indexOf(question.correct),
-    optionColumns: 2,
+    // Con 3 opciones (Preguntados Fácil) quedan en una fila en escritorio y apiladas en móvil.
+    optionColumns: optionCount === 3 ? 3 : 2,
     optionSize: 'md',
     optionVariant: 'default',
-    timeLimitMs: DUEL_TRIVIA_TIME_MS,
+    timeLimitMs,
   };
 }
 
@@ -518,6 +826,7 @@ function pickTrivia(
   count: number,
   used: Set<string>,
 ): TriviaQuestion[] {
+  if (count <= 0) return [];
   const pool = shuffle(
     rng,
     TRIVIA_BANK.filter((question) => question.category === category && !used.has(question.id)),
@@ -527,56 +836,160 @@ function pickTrivia(
   return chosen;
 }
 
-/**
- * Arma la baraja de una partida: 6 retos de minijuegos (sin repetir) y 4 preguntas de
- * cultura general (2 argentinas, 1 del mundo y 1 de ciencia y cultura), en orden aleatorio.
- */
-export function buildDuelDeck(rng: Rng = Math.random): DuelRound[] {
-  const rounds: DuelRound[] = [];
-
-  // 1) Retos de los minijuegos con opciones múltiples.
-  const gameIds = shuffle(rng, [...QUIZ_GAME_IDS]).slice(0, DUEL_GAME_ROUNDS);
-  const tiers = [0, 0, 1, 1, 2, 2];
-  gameIds.forEach((gameId, index) => {
-    const tier = tiers[index] ?? 0;
+function buildGameRounds(
+  rng: Rng,
+  gameIds: readonly SurvivalGameId[],
+  tiers: readonly number[],
+  timeScale: number,
+  startId: number,
+): DuelQuizRound[] {
+  return gameIds.map((gameId, index) => {
     const challenge = generateSurvivalChallenge(gameId, {
-      id: index + 1,
-      tier,
-      timeScale: DUEL_TIME_SCALE,
+      id: startId + index,
+      tier: tiers[index] ?? 0,
+      timeScale,
       rng,
     });
     if (challenge.kind !== 'quiz') {
       throw new Error(`El reto de duelo para ${gameId} debe ser de opción múltiple`);
     }
-    rounds.push(roundFromChallenge(index + 1, gameId, challenge));
+    return roundFromChallenge(startId + index, gameId, challenge);
   });
+}
 
-  // 2) Preguntas de cultura general.
-  const usedTrivia = new Set<string>();
-  const triviaQuestions = [
-    ...pickTrivia(rng, 'argentina', 2, usedTrivia),
-    ...pickTrivia(rng, 'mundo', 1, usedTrivia),
-    ...pickTrivia(rng, 'ciencia', 1, usedTrivia),
+function buildTriviaRounds(
+  rng: Rng,
+  mix: TriviaMix,
+  timeLimitMs: number,
+  optionCount: 3 | 4,
+  used: Set<string>,
+  startId: number,
+): DuelQuizRound[] {
+  const questions = [
+    ...pickTrivia(rng, 'argentina', mix.argentina, used),
+    ...pickTrivia(rng, 'mundo', mix.mundo, used),
+    ...pickTrivia(rng, 'ciencia', mix.ciencia, used),
   ];
-  triviaQuestions.forEach((question, index) => {
-    rounds.push(roundFromTrivia(DUEL_GAME_ROUNDS + index + 1, question, rng));
-  });
+  return shuffle(rng, questions).map((question, index) =>
+    roundFromTrivia(startId + index, question, rng, timeLimitMs, optionCount),
+  );
+}
 
-  // 3) Mezcla final y numeración 1..N.
-  return shuffle(rng, rounds).map((round, index) => ({ ...round, id: index + 1 }));
+function buildSopaDeck(difficulty: DuelDifficulty, rng: Rng): DuelSopaRound[] {
+  const puzzle = generateSopaPuzzle(difficulty, new Set(), rng);
+  const mode = DUEL_MODE_META.sopa;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  const words: DuelSopaWord[] = puzzle.words.map(({ id, word }) => ({ id, word }));
+  const placements = shuffle(rng, puzzle.placements);
+  return placements.map((placement, index) => {
+    const word = puzzle.words.find((item) => item.id === placement.wordId);
+    if (!word) throw new Error('La sopa de letras tiene una palabra sin colocar');
+    return {
+      id: index + 1,
+      kind: 'sopa',
+      source: 'sopa',
+      gameId: 'sopa',
+      title: mode.name,
+      accent: mode.accent,
+      eyebrow: `Sopa de letras · ${diff.label}`,
+      prompt: `Encontrá ${word.word}`,
+      timeLimitMs: puzzle.timePerWordMs,
+      rows: puzzle.rows,
+      cols: puzzle.cols,
+      grid: puzzle.grid,
+      wordId: word.id,
+      targetWord: word.word,
+      answerCells: [...placement.cells],
+      words,
+    };
+  });
+}
+
+function buildCrucigramaDeck(difficulty: DuelDifficulty, rng: Rng): DuelCruciRound[] {
+  const mode = DUEL_MODE_META.crucigrama;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  return buildCrucigramaRounds(difficulty, rng).map((round, index) => ({
+    id: index + 1,
+    kind: 'crucigrama',
+    source: 'crucigrama',
+    gameId: 'crucigrama',
+    title: 'Crucigrama Criollo',
+    accent: mode.accent,
+    eyebrow: `Crucigrama · ${diff.label}`,
+    prompt: round.clue,
+    timeLimitMs: round.timeLimitMs,
+    answerWord: round.answer,
+    revealIndices: round.revealIndices,
+  }));
+}
+
+/**
+ * Arma la baraja de una partida según el modo y la dificultad:
+ * - mixto: retos de minijuegos sin repetir + preguntas de cultura general.
+ * - rapido: solo retos de opción múltiple de los juegos de Sinapsis.
+ * - preguntados: solo preguntas de cultura general.
+ * - sopa: un tablero de sopa de letras; cada palabra es una ronda.
+ * - crucigrama: pistas de palabras de los crucigramas de Sinapsis.
+ */
+export function buildDuelDeck(
+  mode: DuelMode = DEFAULT_DUEL_MODE,
+  difficulty: DuelDifficulty = DEFAULT_DUEL_DIFFICULTY,
+  rng: Rng = Math.random,
+): DuelRound[] {
+  if (mode === 'sopa') return buildSopaDeck(difficulty, rng);
+  if (mode === 'crucigrama') return buildCrucigramaDeck(difficulty, rng);
+
+  const rounds: DuelRound[] = [];
+  if (mode === 'mixto') {
+    const config = MIXTO_CONFIG[difficulty];
+    const gameIds = shuffle(rng, [...QUIZ_GAME_IDS]).slice(0, config.gameRounds);
+    rounds.push(...buildGameRounds(rng, gameIds, config.tiers, config.timeScale, 1));
+    rounds.push(
+      ...buildTriviaRounds(
+        rng,
+        config.trivia,
+        config.triviaTimeMs,
+        4,
+        new Set<string>(),
+        config.gameRounds + 1,
+      ),
+    );
+  } else if (mode === 'rapido') {
+    const config = RAPIDO_CONFIG[difficulty];
+    const gameIds = shuffle(rng, [...QUIZ_GAME_IDS]).slice(0, config.rounds);
+    rounds.push(...buildGameRounds(rng, gameIds, config.tiers, config.timeScale, 1));
+  } else {
+    const config = PREGUNTADOS_CONFIG[difficulty];
+    rounds.push(
+      ...buildTriviaRounds(
+        rng,
+        config.trivia,
+        config.timeMs,
+        config.optionCount,
+        new Set<string>(),
+        1,
+      ),
+    );
+  }
+
+  // Mezcla final y numeración 1..N.
+  return shuffle(rng, rounds).map((round, index) => ({ ...round, id: index + 1 }) as DuelRound);
 }
 
 /* ==========================================================================
    Puntuación y resultado de rondas
    ========================================================================== */
 
+/** Respuesta tal como viaja entre dispositivos: opción (quiz), casillas (sopa) o texto (crucigrama). */
+export type DuelAnswerValue = number | number[] | string;
+
 export interface DuelAnswer {
-  option: number | null;
+  value: DuelAnswerValue | null;
   ms: number;
 }
 
 export interface PlayerRoundOutcome {
-  option: number | null;
+  value: DuelAnswerValue | null;
   ms: number;
   correct: boolean;
   points: number;
@@ -585,9 +998,78 @@ export interface PlayerRoundOutcome {
 
 export interface DuelRoundResult {
   roundId: number;
-  answer: number;
+  /** Respuesta correcta: índice de opción, casillas de la palabra o palabra normalizada. */
+  correct: DuelAnswerValue;
   host: PlayerRoundOutcome;
   guest: PlayerRoundOutcome;
+}
+
+/** Pasa una palabra a mayúsculas, sin tildes ni signos (la Ñ se conserva como letra propia). */
+export function normalizeDuelWord(raw: string): string {
+  const upper = String(raw ?? '')
+    .normalize('NFC')
+    .toUpperCase();
+  let out = '';
+  for (const char of upper) {
+    if (char === 'Ñ') {
+      out += 'Ñ';
+      continue;
+    }
+    const base = char.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/^[A-Z]$/.test(base)) out += base;
+  }
+  return out;
+}
+
+function sameCells(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  const sortedA = [...a].sort((x, y) => x - y);
+  const sortedB = [...b].sort((x, y) => x - y);
+  return sortedA.every((value, index) => value === sortedB[index]);
+}
+
+/** Devuelve las casillas si forman una línea recta completa dentro del tablero; si no, null. */
+function straightLine(cells: readonly number[], rows: number, cols: number): number[] | null {
+  if (cells.length < 2) return null;
+  if (cells.some((cell) => !Number.isInteger(cell) || cell < 0 || cell >= rows * cols)) return null;
+  const line = lineBetween(cells[0], cells[cells.length - 1], rows, cols);
+  if (!line || line.length !== cells.length) return null;
+  return line.every((cell, index) => cell === cells[index]) ? line : null;
+}
+
+/**
+ * Valida y normaliza lo que respondió un jugador según el tipo de ronda.
+ * Devuelve null si la respuesta no tiene el formato esperado (se trata como "sin respuesta").
+ */
+export function normalizeDuelAnswerValue(round: DuelRound, raw: unknown): DuelAnswerValue | null {
+  if (round.kind === 'quiz') {
+    return typeof raw === 'number' &&
+      Number.isInteger(raw) &&
+      raw >= 0 &&
+      raw < round.options.length
+      ? raw
+      : null;
+  }
+  if (round.kind === 'sopa') {
+    if (!Array.isArray(raw) || !raw.every((item) => typeof item === 'number')) return null;
+    return straightLine(raw as number[], round.rows, round.cols);
+  }
+  if (typeof raw !== 'string') return null;
+  const word = normalizeDuelWord(raw);
+  return word.length > 0 ? word : null;
+}
+
+function matchesDuelAnswer(round: DuelRound, value: DuelAnswerValue): boolean {
+  if (round.kind === 'quiz') return value === round.answer;
+  if (round.kind === 'sopa') return Array.isArray(value) && sameCells(value, round.answerCells);
+  return typeof value === 'string' && value === normalizeDuelWord(round.answerWord);
+}
+
+/** Respuesta correcta de una ronda, en el formato que usan los resultados y la revelación. */
+export function duelCorrectAnswer(round: DuelRound): DuelAnswerValue {
+  if (round.kind === 'quiz') return round.answer;
+  if (round.kind === 'sopa') return [...round.answerCells];
+  return normalizeDuelWord(round.answerWord);
 }
 
 export interface DuelMatchSummary {
@@ -603,21 +1085,24 @@ export interface DuelMatchSummary {
 
 /** 100 puntos por acertar + hasta 50 de bonus por rapidez. */
 export function scoreDuelAnswer(
-  round: Pick<DuelRound, 'answer' | 'timeLimitMs'>,
+  round: DuelRound,
   answer: DuelAnswer | null | undefined,
 ): PlayerRoundOutcome {
   const limit = Math.max(1, round.timeLimitMs);
-  if (!answer || answer.option === null || answer.option === undefined) {
-    return { option: null, ms: limit, correct: false, points: 0, speedBonus: 0 };
+  if (!answer || answer.value === null || answer.value === undefined) {
+    return { value: null, ms: limit, correct: false, points: 0, speedBonus: 0 };
   }
   const ms = clamp(Math.round(Number.isFinite(answer.ms) ? answer.ms : limit), 0, limit);
-  const correct = answer.option === round.answer;
-  if (!correct) {
-    return { option: answer.option, ms, correct: false, points: 0, speedBonus: 0 };
+  const value = normalizeDuelAnswerValue(round, answer.value);
+  if (value === null) {
+    return { value: null, ms, correct: false, points: 0, speedBonus: 0 };
+  }
+  if (!matchesDuelAnswer(round, value)) {
+    return { value, ms, correct: false, points: 0, speedBonus: 0 };
   }
   const speedBonus = Math.round(DUEL_SPEED_BONUS * clamp(1 - ms / limit, 0, 1));
   return {
-    option: answer.option,
+    value,
     ms,
     correct: true,
     points: DUEL_BASE_POINTS + speedBonus,
@@ -626,13 +1111,13 @@ export function scoreDuelAnswer(
 }
 
 export function resolveDuelRound(
-  round: Pick<DuelRound, 'id' | 'answer' | 'timeLimitMs'>,
+  round: DuelRound,
   hostAnswer: DuelAnswer | null | undefined,
   guestAnswer: DuelAnswer | null | undefined,
 ): DuelRoundResult {
   return {
     roundId: round.id,
-    answer: round.answer,
+    correct: duelCorrectAnswer(round),
     host: scoreDuelAnswer(round, hostAnswer),
     guest: scoreDuelAnswer(round, guestAnswer),
   };
@@ -679,9 +1164,24 @@ export interface GuestHello {
   name: string;
 }
 
+export interface DuelSetup {
+  mode: DuelMode;
+  difficulty: DuelDifficulty;
+}
+
 export interface HostWelcome {
   type: 'welcome';
   hostName: string;
+  totalRounds: number;
+  mode: DuelMode;
+  difficulty: DuelDifficulty;
+}
+
+/** El anfitrión cambió el juego o la dificultad mientras esperaba en la sala. */
+export interface HostConfig {
+  type: 'config';
+  mode: DuelMode;
+  difficulty: DuelDifficulty;
   totalRounds: number;
 }
 
@@ -690,6 +1190,8 @@ export interface HostStart {
   hostName: string;
   guestName: string;
   totalRounds: number;
+  mode: DuelMode;
+  difficulty: DuelDifficulty;
   round: DuelRound;
 }
 
@@ -714,7 +1216,7 @@ export interface HostMatchEnd {
 export interface GuestAnswer {
   type: 'answer';
   roundId: number;
-  option: number | null;
+  value: DuelAnswerValue | null;
   ms: number;
 }
 
@@ -722,7 +1224,13 @@ export interface GuestRematchRequest {
   type: 'rematch-request';
 }
 
-export type HostToGuest = HostWelcome | HostStart | HostRound | HostRoundResult | HostMatchEnd;
+export type HostToGuest =
+  | HostWelcome
+  | HostConfig
+  | HostStart
+  | HostRound
+  | HostRoundResult
+  | HostMatchEnd;
 export type GuestToHost = GuestHello | GuestAnswer | GuestRematchRequest;
 export type DuelWireMessage = HostToGuest | GuestToHost;
 
