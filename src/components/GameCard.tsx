@@ -7,7 +7,15 @@ import { getGameStats } from '../store/selectors';
 import type { AppState } from '../store/types';
 import { formatNumber } from '../lib/format';
 
-export function GameCard({ game, state }: { game: AnyGameDefinition; state: AppState }) {
+export function GameCard({
+  game,
+  state,
+  index = 0,
+}: {
+  game: AnyGameDefinition;
+  state: AppState;
+  index?: number;
+}) {
   const category = getCategory(game.category);
   const stats = getGameStats(state, game);
   const progress = state.progress[game.id] ?? {};
@@ -17,7 +25,7 @@ export function GameCard({ game, state }: { game: AnyGameDefinition; state: AppS
     <Link
       to={`/juego/${game.id}`}
       className="game-card"
-      style={{ '--accent': game.accent } as CSSProperties}
+      style={{ '--accent': game.accent, '--i': index } as CSSProperties}
       aria-label={`${game.title}: ${game.tagline} (${stats.totalLevels} niveles)`}
     >
       <div className="game-card__glow" aria-hidden="true" />

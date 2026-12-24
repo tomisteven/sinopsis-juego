@@ -14,20 +14,20 @@ export function LogoMark({ size = 38 }: { size?: number }) {
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#d4ff6a" />
-          <stop offset="0.55" stopColor="#7df0c4" />
-          <stop offset="1" stopColor="#5cd6ff" />
+          <stop offset="0" stopColor="#c8ff3d" />
+          <stop offset="0.52" stopColor="#4de8ff" />
+          <stop offset="1" stopColor="#ff5fb2" />
         </linearGradient>
       </defs>
       <rect width="100" height="100" rx="28" fill={`url(#${gradientId})`} />
       <path
         d="M67 30c-7-8-20-7-25 1-4 7 0 13 8 16 10 4 16 8 12 15-5 9-19 8-27 1"
         fill="none"
-        stroke="#080b12"
+        stroke="#120826"
         strokeWidth="10"
         strokeLinecap="round"
       />
-      <circle cx="72" cy="72" r="5" fill="#080b12" />
+      <circle cx="72" cy="72" r="5" fill="#120826" />
     </svg>
   );
 }

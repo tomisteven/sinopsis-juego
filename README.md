@@ -38,6 +38,10 @@ fricción.
 - **Perfil editable**: nombre, avatar, barra de XP y opción de reiniciar el progreso.
 - **Persistencia local**: todo se guarda en `localStorage`; sin cuentas, sin servidor y sin anuncios.
 - **PWA offline**: instalable y funcional sin conexión tras la primera carga.
+- **Identidad arcade animada**: paleta neón (violeta, rosa, cian, lima y ámbar), fondo con
+  auroras y grilla en movimiento, botones con volumen 3D y brillo, tarjetas de juego con
+  inclinación y destello al pasar el cursor, tipografía redondeada y microanimaciones en toda la
+  web; todo se desactiva con `prefers-reduced-motion`.
 - **Diseño responsive y accesible**: móvil, tablet y escritorio; navegación por teclado, foco
   visible, etiquetas ARIA, `prefers-reduced-motion` y contraste cuidado.
 - **Extensible por diseño**: nuevos juegos se detectan automáticamente y nuevos niveles son solo
@@ -183,7 +187,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  ├─ selectors.ts         rankings combinados, estadísticas, puestos
 │  │  ├─ store.ts             store externo + useSyncExternalStore + persistencia
 │  │  └─ types.ts
-│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, duelo.css, touch.css
+│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, duelo.css, touch.css, arcade.css (tema visual animado)
 │  ├─ types/game.ts           contrato GameDefinition, LevelDefinition, GameApi
 │  ├─ App.tsx
 │  └─ main.tsx
@@ -258,8 +262,10 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
   (`touch-action: manipulation`), input de 16 px para evitar el auto-zoom, sin hover pegajoso
   (`@media (hover: none)` con feedback `:active`), overscroll contenido y audio desbloqueado dentro
   del primer gesto.
-- **Rendimiento móvil**: menos capas desenfocadas, orbes sin animación infinita y blur reducido en
-  pantallas pequeñas; `backdrop-filter` más ligero y fuentes locales.
+- **Rendimiento móvil**: la capa visual `arcade.css` reduce el desenfoque de las auroras, oculta
+  estrellas/anillos decorativos y achica la grilla en pantallas chicas; los efectos de hover solo
+  se activan con puntero real (`@media (hover: hover)`), `backdrop-filter` es más ligero y las
+  fuentes son locales.
 - **PWA instalable**: metadatos `apple-mobile-web-app-*`, icono `apple-touch-icon` de 180 px y
   barra de estado translúcida con cabecera adaptada al safe-area superior.
 
@@ -361,8 +367,9 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
 - **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 206 kB
-  gzip de JS y 35 kB gzip de CSS, con fuentes locales autoalojadas y subsets por `unicode-range`.
-  PeerJS (~32 kB gzip) se carga en un chunk aparte únicamente al entrar al Duelo.
+  gzip de JS y 45 kB gzip de CSS (incluida la capa visual animada `arcade.css`), con fuentes
+  locales autoalojadas y subsets por `unicode-range`. PeerJS (~32 kB gzip) se carga en un chunk
+  aparte únicamente al entrar al Duelo.
 
 ---
 

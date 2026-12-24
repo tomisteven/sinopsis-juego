@@ -73,7 +73,11 @@ export function HomePage() {
         <div className="hero__bg" aria-hidden="true">
           <span className="orb orb--one" />
           <span className="orb orb--two" />
+          <span className="orb orb--three" />
           <span className="hero__grid" />
+          <Sparkles className="hero__spark hero__spark--one" />
+          <Star className="hero__spark hero__spark--two" />
+          <Sparkles className="hero__spark hero__spark--three" />
         </div>
 
         <div className="container hero__inner">
@@ -369,8 +373,8 @@ export function HomePage() {
         </p>
 
         <div className="game-grid">
-          {visibleGames.map((game) => (
-            <GameCard key={game.id} game={game} state={state} />
+          {visibleGames.map((game, index) => (
+            <GameCard key={game.id} game={game} state={state} index={index} />
           ))}
         </div>
       </section>

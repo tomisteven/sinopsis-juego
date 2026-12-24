@@ -1,5 +1,5 @@
 /* Sinapsis service worker — cache offline sin dependencias externas. */
-const VERSION = 'sinapsis-v1.7.0';
+const VERSION = 'sinapsis-v1.8.0';
 const CORE_ASSETS = [
   './',
   './index.html',

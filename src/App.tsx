@@ -20,6 +20,20 @@ function ScrollToTop() {
 export default function App() {
   return (
     <div className="app-shell">
+      <div className="arcade-backdrop" aria-hidden="true">
+        <span className="arcade-blob arcade-blob--1" />
+        <span className="arcade-blob arcade-blob--2" />
+        <span className="arcade-blob arcade-blob--3" />
+        <span className="arcade-blob arcade-blob--4" />
+        <span className="arcade-grid" />
+        <span className="arcade-ring arcade-ring--one" />
+        <span className="arcade-ring arcade-ring--two" />
+        <span className="arcade-star arcade-star--1" />
+        <span className="arcade-star arcade-star--2" />
+        <span className="arcade-star arcade-star--3" />
+        <span className="arcade-star arcade-star--4" />
+        <span className="arcade-star arcade-star--5" />
+      </div>
       <a
         className="skip-link"
         href="#contenido"
