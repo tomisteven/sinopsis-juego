@@ -5,6 +5,7 @@ import {
   generateRoomCode,
   isDuelDifficulty,
   isDuelMode,
+  isSopaTiming,
   isValidRoomCode,
   normalizeRoomCode,
   roomPeerId,
@@ -160,9 +161,10 @@ export function createHostRoom(
               const welcome: HostWelcome = {
                 type: 'welcome',
                 hostName: cleanPlayerName(hostName, 'Anfitrión'),
-                totalRounds: duelRoundCount(setup.mode, setup.difficulty),
+                totalRounds: duelRoundCount(setup.mode, setup.difficulty, setup.sopaTiming),
                 mode: setup.mode,
                 difficulty: setup.difficulty,
+                sopaTiming: setup.sopaTiming,
               };
               try {
                 conn.send(welcome);
@@ -369,6 +371,7 @@ export function joinHostRoom(
             const setup: DuelSetup = {
               mode: isDuelMode(raw.mode) ? raw.mode : 'mixto',
               difficulty: isDuelDifficulty(raw.difficulty) ? raw.difficulty : 'normal',
+              sopaTiming: isSopaTiming(raw.sopaTiming) ? raw.sopaTiming : 'palabra',
             };
             connected = true;
             if (timeoutId !== null) {

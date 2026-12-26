@@ -453,6 +453,7 @@
 
 .duel-game-option:focus-visible,
 .duel-difficulty:focus-visible,
+.duel-sopa-timing:focus-visible,
 .duel-change-btn:focus-visible {
   outline: 2px solid var(--option-accent, var(--duel-a));
   outline-offset: 2px;
@@ -598,6 +599,81 @@
   font-size: 0.66rem;
   font-weight: 500;
   line-height: 1.25;
+}
+
+/* Modalidad de la sopa: por palabra vs. tiempo completo. */
+.duel-sopa-timing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.duel-sopa-timing {
+  --option-accent: #5cd6ff;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-soft);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.duel-sopa-timing:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.duel-sopa-timing.is-active {
+  border-color: var(--option-accent);
+  background: color-mix(in srgb, var(--option-accent) 12%, rgba(255, 255, 255, 0.03));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--option-accent) 25%, transparent);
+}
+
+.duel-sopa-timing__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--option-accent) 15%, transparent);
+  color: var(--option-accent);
+}
+
+.duel-sopa-timing__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.duel-sopa-timing strong {
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.duel-sopa-timing.is-active strong {
+  color: var(--option-accent);
+}
+
+.duel-sopa-timing small {
+  color: var(--muted);
+  font-size: 0.67rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .duel-setup__summary {
@@ -1357,10 +1433,10 @@
   --sopa-cols: 8;
   display: grid;
   grid-template-columns: repeat(var(--sopa-cols), minmax(0, 1fr));
-  gap: clamp(2px, 0.55vw, 5px);
-  width: min(100%, 560px);
+  gap: clamp(1.5px, 0.5vw, 5px);
+  width: min(100%, calc(var(--sopa-cols) * 46px + 20px), 700px);
   margin-inline: auto;
-  padding: clamp(5px, 1vw, 8px);
+  padding: clamp(4px, 0.8vw, 8px);
   border: 1px solid var(--border);
   border-radius: 16px;
   background: rgba(0, 0, 0, 0.28);
@@ -1369,6 +1445,37 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   cursor: crosshair;
+}
+
+.duel-sopa-progress {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--round-accent) 45%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--round-accent) 12%, rgba(0, 0, 0, 0.2));
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.duel-sopa-progress svg {
+  color: var(--round-accent);
+}
+
+.duel-sopa-grid--grande {
+  gap: clamp(1px, 0.35vw, 3px);
+  padding: clamp(3px, 0.6vw, 6px);
+}
+
+.duel-sopa-grid--grande .duel-sopa-cell {
+  border-width: 1px;
+  border-radius: clamp(2px, 0.5vw, 7px);
+  font-size: clamp(0.58rem, calc((100vw - 110px) / var(--sopa-cols) * 0.58), 1.05rem);
 }
 
 .duel-sopa-grid.is-locked {
@@ -1438,6 +1545,10 @@
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
+}
+
+.duel-sopa-notice.is-ok {
+  color: #b9f0b9;
 }
 
 .duel-cruci {
@@ -1820,6 +1931,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .duel-sopa-timing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .duel-sopa-timing {
+    min-height: 48px;
+    padding: 7px 10px;
+  }
+
   .duel-setup {
     gap: 11px;
     padding: 11px;
@@ -1971,6 +2092,11 @@
   .duel-sopa-word {
     padding: 3px 7px;
     font-size: 0.64rem;
+  }
+
+  .duel-sopa-progress {
+    padding: 3px 9px;
+    font-size: 0.7rem;
   }
 }
 

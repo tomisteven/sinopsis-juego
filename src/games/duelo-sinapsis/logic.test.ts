@@ -11,6 +11,8 @@ import {
   DUEL_MODE_META,
   DUEL_SPEED_BONUS,
   QUIZ_GAME_IDS,
+  SOPA_TIMINGS,
+  SOPA_TIMING_META,
   TRIVIA_BANK,
   TRIVIA_META,
   buildDuelDeck,
@@ -23,6 +25,7 @@ import {
   generateRoomCode,
   isDuelDifficulty,
   isDuelMode,
+  isSopaTiming,
   isValidRoomCode,
   normalizeDuelAnswerValue,
   normalizeDuelWord,
@@ -35,7 +38,9 @@ import {
   type DuelMode,
   type DuelQuizRound,
   type DuelRound,
-  type DuelSopaRound,
+  type DuelSopaBoardRound,
+  type DuelSopaWordRound,
+  type SopaTiming,
 } from './logic';
 import {
   SOPA_LEVELS,
@@ -51,8 +56,16 @@ function quizRounds(deck: DuelRound[]): DuelQuizRound[] {
   return deck.filter((round): round is DuelQuizRound => round.kind === 'quiz');
 }
 
-function sopaRounds(deck: DuelRound[]): DuelSopaRound[] {
-  return deck.filter((round): round is DuelSopaRound => round.kind === 'sopa');
+function sopaWordRounds(deck: DuelRound[]): DuelSopaWordRound[] {
+  return deck.filter(
+    (round): round is DuelSopaWordRound => round.kind === 'sopa' && round.sopaMode === 'palabra',
+  );
+}
+
+function sopaBoardRounds(deck: DuelRound[]): DuelSopaBoardRound[] {
+  return deck.filter(
+    (round): round is DuelSopaBoardRound => round.kind === 'sopa' && round.sopaMode === 'completa',
+  );
 }
 
 function cruciRounds(deck: DuelRound[]): DuelCruciRound[] {
@@ -153,6 +166,14 @@ describe('Duelo Sinapsis · modos y dificultad', () => {
     expect(isDuelDifficulty('normal')).toBe(true);
     expect(isDuelDifficulty('experto')).toBe(false);
     expect(isDuelDifficulty(undefined)).toBe(false);
+    expect(SOPA_TIMINGS).toEqual(['palabra', 'completa']);
+    expect(isSopaTiming('palabra')).toBe(true);
+    expect(isSopaTiming('completa')).toBe(true);
+    expect(isSopaTiming('total')).toBe(false);
+    expect(isSopaTiming(undefined)).toBe(false);
+    expect(SOPA_TIMING_META.palabra.label).toBe('Por palabra');
+    expect(SOPA_TIMING_META.completa.label).toBe('Tiempo completo');
+    expect(SOPA_TIMING_META.completa.description.length).toBeGreaterThan(15);
   });
 
   it('calcula las rondas y describe cada combinación de juego y dificultad', () => {
@@ -162,8 +183,16 @@ describe('Duelo Sinapsis · modos y dificultad', () => {
     expect(duelRoundCount('rapido', 'normal')).toBe(10);
     expect(duelRoundCount('preguntados', 'facil')).toBe(8);
     expect(duelRoundCount('preguntados', 'maestro')).toBe(12);
-    expect(duelRoundCount('sopa', 'facil')).toBe(5);
-    expect(duelRoundCount('sopa', 'maestro')).toBe(8);
+    expect(duelRoundCount('sopa', 'facil')).toBe(8);
+    expect(duelRoundCount('sopa', 'normal')).toBe(10);
+    expect(duelRoundCount('sopa', 'dificil')).toBe(12);
+    expect(duelRoundCount('sopa', 'maestro')).toBe(14);
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      expect(duelRoundCount('sopa', difficulty, 'completa')).toBe(1);
+      expect(duelRoundCount('mixto', difficulty, 'completa')).toBe(
+        duelRoundCount('mixto', difficulty),
+      );
+    }
     expect(duelRoundCount('crucigrama', 'facil')).toBe(6);
     expect(duelRoundCount('crucigrama', 'maestro')).toBe(10);
 
@@ -174,9 +203,16 @@ describe('Duelo Sinapsis · modos y dificultad', () => {
         expect(text).toContain(String(duelRoundCount(mode, difficulty)));
       }
     }
-    expect(describeDuelSetup('sopa', 'facil')).toContain('8×8');
-    expect(describeDuelSetup('sopa', 'facil')).toContain('5 palabras');
+    expect(describeDuelSetup('sopa', 'facil')).toContain('12×12');
+    expect(describeDuelSetup('sopa', 'facil')).toContain('8 palabras');
+    expect(describeDuelSetup('sopa', 'facil')).toContain('30 s para cada una');
+    expect(describeDuelSetup('sopa', 'facil', 'completa')).toContain('12×12');
+    expect(describeDuelSetup('sopa', 'facil', 'completa')).toContain('8 palabras');
+    expect(describeDuelSetup('sopa', 'facil', 'completa')).toContain('150 s para encontrarlas todas');
+    expect(describeDuelSetup('sopa', 'maestro', 'completa')).toContain('18×18');
     expect(describeDuelSetup('preguntados', 'facil')).toContain('3 opciones');
+    expect(describeDuelSetup('preguntados', 'facil')).toContain('20 s cada una');
+    expect(describeDuelSetup('preguntados', 'maestro')).toContain('20 s cada una');
     expect(describeDuelSetup('crucigrama', 'maestro')).toContain('10 pistas');
   });
 });
@@ -324,10 +360,10 @@ describe('Duelo Sinapsis · Mente rápida', () => {
 
 describe('Duelo Sinapsis · Preguntados', () => {
   const config = {
-    facil: { mix: [3, 3, 2], options: 3, time: 12_000 },
-    normal: { mix: [4, 3, 3], options: 4, time: 9000 },
-    dificil: { mix: [4, 3, 3], options: 4, time: 7000 },
-    maestro: { mix: [4, 4, 4], options: 4, time: 6000 },
+    facil: { mix: [3, 3, 2], options: 3, time: 20_000 },
+    normal: { mix: [4, 3, 3], options: 4, time: 20_000 },
+    dificil: { mix: [4, 3, 3], options: 4, time: 20_000 },
+    maestro: { mix: [4, 4, 4], options: 4, time: 20_000 },
   } as const;
 
   it('arma solo preguntas de cultura general con opciones y tiempo por nivel', () => {
@@ -376,9 +412,9 @@ describe('Duelo Sinapsis · Preguntados', () => {
 
 describe('Duelo Sinapsis · Sopa de letras', () => {
   const allowedDirections: Record<DuelDifficulty, Set<string>> = {
-    facil: new Set(['0,1', '1,0']),
-    normal: new Set(['0,1', '1,0', '1,1']),
-    dificil: new Set(['0,1', '1,0', '1,1', '-1,1']),
+    facil: new Set(['0,1', '1,0', '1,1']),
+    normal: new Set(['0,1', '1,0', '1,1', '-1,1']),
+    dificil: new Set(['0,1', '1,0', '1,1', '-1,1', '0,-1', '-1,0', '-1,-1', '1,-1']),
     maestro: new Set([
       '0,1',
       '1,0',
@@ -404,9 +440,21 @@ describe('Duelo Sinapsis · Sopa de letras', () => {
       );
       expect(pool.length).toBeGreaterThanOrEqual(config.wordCount * 10);
       expect(config.rows).toBe(config.cols);
-      expect(config.wordCount).toBeGreaterThanOrEqual(5);
+      expect(config.rows).toBeGreaterThanOrEqual(12);
+      expect(config.wordCount).toBeGreaterThanOrEqual(8);
       expect(config.timePerWordMs).toBeGreaterThanOrEqual(15_000);
+      expect(config.timeTotalMs).toBeGreaterThanOrEqual(120_000);
+      expect(config.timeTotalMs).toBeGreaterThan(config.timePerWordMs * 4);
     }
+    // Cada nivel es más grande y más difícil que el anterior.
+    expect(SOPA_LEVELS.facil.rows).toBeLessThan(SOPA_LEVELS.normal.rows);
+    expect(SOPA_LEVELS.normal.rows).toBeLessThan(SOPA_LEVELS.dificil.rows);
+    expect(SOPA_LEVELS.dificil.rows).toBeLessThan(SOPA_LEVELS.maestro.rows);
+    expect(SOPA_LEVELS.facil.wordCount).toBeLessThan(SOPA_LEVELS.maestro.wordCount);
+    expect(SOPA_LEVELS.facil.diagonals).toBe(true);
+    expect(SOPA_LEVELS.normal.upDiagonals).toBe(true);
+    expect(SOPA_LEVELS.dificil.reverse).toBe(true);
+    expect(SOPA_LEVELS.maestro.reverse).toBe(true);
   });
 
   it('genera tableros válidos con palabras colocadas en línea y direcciones permitidas', () => {
@@ -417,6 +465,7 @@ describe('Duelo Sinapsis · Sopa de letras', () => {
         expect(puzzle.rows).toBe(config.rows);
         expect(puzzle.cols).toBe(config.cols);
         expect(puzzle.timePerWordMs).toBe(config.timePerWordMs);
+        expect(puzzle.timeTotalMs).toBe(config.timeTotalMs);
         expect(puzzle.grid).toHaveLength(puzzle.rows * puzzle.cols);
         expect(puzzle.grid).toMatch(/^[A-ZÑ]+$/);
         expect(puzzle.words).toHaveLength(config.wordCount);
@@ -475,9 +524,10 @@ describe('Duelo Sinapsis · Sopa de letras', () => {
       const config = SOPA_LEVELS[difficulty];
       for (let seed = 1; seed <= 8; seed += 1) {
         const deck = buildDuelDeck('sopa', difficulty, mulberry32(seed * 271 + 3));
-        const rounds = sopaRounds(deck);
+        const rounds = sopaWordRounds(deck);
         expect(deck).toHaveLength(config.wordCount);
         expect(rounds).toHaveLength(config.wordCount);
+        expect(sopaBoardRounds(deck)).toHaveLength(0);
         expect(deck.map((round) => round.id)).toEqual(
           Array.from({ length: config.wordCount }, (_, index) => index + 1),
         );
@@ -488,9 +538,13 @@ describe('Duelo Sinapsis · Sopa de letras', () => {
         expect(new Set(rounds.map((round) => round.targetWord)).size).toBe(config.wordCount);
         for (const round of rounds) {
           expect(round.kind).toBe('sopa');
+          expect(round.sopaMode).toBe('palabra');
+          expect(round.rows).toBe(config.rows);
+          expect(round.cols).toBe(config.cols);
           expect(round.rows).toBe(first.rows);
           expect(round.cols).toBe(first.cols);
           expect(round.grid).toBe(first.grid);
+          expect(round.grid).toHaveLength(config.rows * config.cols);
           expect(round.words).toEqual(first.words);
           expect(round.timeLimitMs).toBe(config.timePerWordMs);
           expect(round.prompt).toBe(`Encontrá ${round.targetWord}`);
@@ -508,6 +562,70 @@ describe('Duelo Sinapsis · Sopa de letras', () => {
     );
     expect(buildDuelDeck('sopa', 'facil', mulberry32(5))).not.toEqual(
       buildDuelDeck('sopa', 'maestro', mulberry32(5)),
+    );
+  });
+
+  it('arma una sola ronda de tiempo completo con todo el tablero y sus palabras colocadas', () => {
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      const config = SOPA_LEVELS[difficulty];
+      for (let seed = 1; seed <= 8; seed += 1) {
+        const deck = buildDuelDeck(
+          'sopa',
+          difficulty,
+          mulberry32(seed * 613 + 7),
+          'completa',
+        );
+        expect(deck).toHaveLength(1);
+        expect(duelRoundCount('sopa', difficulty, 'completa')).toBe(1);
+        const rounds = sopaBoardRounds(deck);
+        expect(rounds).toHaveLength(1);
+        expect(sopaWordRounds(deck)).toHaveLength(0);
+        const round = rounds[0];
+        expect(round.id).toBe(1);
+        expect(round.kind).toBe('sopa');
+        expect(round.sopaMode).toBe('completa');
+        expect(round.source).toBe('sopa');
+        expect(round.gameId).toBe('sopa');
+        expect(round.title).toBe('Sopa de letras');
+        expect(round.accent).toBe(DUEL_MODE_META.sopa.accent);
+        expect(round.eyebrow).toBe(
+          `Sopa de letras · Tiempo completo · ${DUEL_DIFFICULTY_META[difficulty].label}`,
+        );
+        expect(round.prompt).toBe(`Encontrá las ${config.wordCount} palabras escondidas`);
+        expect(round.timeLimitMs).toBe(config.timeTotalMs);
+        expect(round.rows).toBe(config.rows);
+        expect(round.cols).toBe(config.cols);
+        expect(round.grid).toHaveLength(config.rows * config.cols);
+        expect(round.words).toHaveLength(config.wordCount);
+        expect(round.placements).toHaveLength(config.wordCount);
+        expect(new Set(round.placements.map((placement) => placement.wordId)).size).toBe(
+          config.wordCount,
+        );
+        for (const placement of round.placements) {
+          const word = round.words.find((item) => item.id === placement.wordId);
+          expect(word).toBeDefined();
+          expect(placement.cells).toHaveLength(word!.word.length);
+          expect(placement.cells.map((cell) => round.grid[cell]).join('')).toBe(word!.word);
+          expect(placement.cells.every((cell) => cell >= 0 && cell < round.grid.length)).toBe(
+            true,
+          );
+          expect(
+            findWordForSelection(round, placement.cells[0], placement.cells[placement.cells.length - 1]),
+          ).toBe(placement.wordId);
+        }
+        // No se puede colocar la misma palabra dos veces en el mismo tablero.
+        expect(
+          new Set(round.placements.map((placement) => placement.cells.join(','))).size,
+        ).toBe(config.wordCount);
+      }
+    }
+    const normalBoard = buildDuelDeck('sopa', 'normal', mulberry32(5), 'completa');
+    expect(normalBoard).toEqual(buildDuelDeck('sopa', 'normal', mulberry32(5), 'completa'));
+    expect(normalBoard).not.toEqual(
+      buildDuelDeck('sopa', 'normal', mulberry32(5), 'palabra'),
+    );
+    expect(buildDuelDeck('sopa', 'facil', mulberry32(5), 'completa')).not.toEqual(
+      buildDuelDeck('sopa', 'maestro', mulberry32(5), 'completa'),
     );
   });
 });
@@ -595,7 +713,7 @@ describe('Duelo Sinapsis · puntuación', () => {
     timeLimitMs: 10_000,
   };
 
-  const sopaRound: DuelSopaRound = {
+  const sopaRound: DuelSopaWordRound = {
     id: 1,
     kind: 'sopa',
     source: 'sopa',
@@ -605,6 +723,7 @@ describe('Duelo Sinapsis · puntuación', () => {
     eyebrow: 'Sopa de letras · Fácil',
     prompt: 'Encontrá CASA',
     timeLimitMs: 10_000,
+    sopaMode: 'palabra',
     rows: 4,
     cols: 4,
     grid: 'CASASALAOOSOSPATO',
@@ -614,6 +733,33 @@ describe('Duelo Sinapsis · puntuación', () => {
     words: [
       { id: 0, word: 'CASA' },
       { id: 1, word: 'SALA' },
+      { id: 2, word: 'PATO' },
+    ],
+  };
+
+  const sopaBoardRound: DuelSopaBoardRound = {
+    id: 1,
+    kind: 'sopa',
+    source: 'sopa',
+    gameId: 'sopa',
+    title: 'Sopa de letras',
+    accent: '#5cd6ff',
+    eyebrow: 'Sopa de letras · Tiempo completo · Fácil',
+    prompt: 'Encontrá las 3 palabras escondidas',
+    timeLimitMs: 60_000,
+    sopaMode: 'completa',
+    rows: 4,
+    cols: 4,
+    grid: 'CASASALAOOSOSPATO',
+    words: [
+      { id: 0, word: 'CASA' },
+      { id: 1, word: 'SALA' },
+      { id: 2, word: 'PATO' },
+    ],
+    placements: [
+      { wordId: 0, cells: [0, 1, 2, 3] },
+      { wordId: 1, cells: [4, 5, 6, 7] },
+      { wordId: 2, cells: [12, 13, 14, 15] },
     ],
   };
 
@@ -654,6 +800,16 @@ describe('Duelo Sinapsis · puntuación', () => {
     expect(normalizeDuelAnswerValue(sopaRound, [0, 99])).toBeNull();
     expect(normalizeDuelAnswerValue(sopaRound, [0])).toBeNull();
     expect(normalizeDuelAnswerValue(sopaRound, 'CASA')).toBeNull();
+
+    // Tiempo completo: ids de palabras encontradas, sin duplicados y en orden.
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [2, 0, 2])).toEqual([0, 2]);
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [1, 0, 2])).toEqual([0, 1, 2]);
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [7, 0, 99])).toEqual([0]);
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [7, 99])).toBeNull();
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [])).toBeNull();
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [0.5])).toBeNull();
+    expect(normalizeDuelAnswerValue(sopaBoardRound, 'CASA')).toBeNull();
+    expect(normalizeDuelAnswerValue(sopaBoardRound, [0, 1, 2, 3])).toEqual([0, 1, 2]);
 
     expect(normalizeDuelAnswerValue(cruciRound, 'obelisco')).toBe('OBELISCO');
     expect(normalizeDuelAnswerValue(cruciRound, '  Obelísco ')).toBe('OBELISCO');
@@ -741,6 +897,56 @@ describe('Duelo Sinapsis · puntuación', () => {
     expect(scoreDuelAnswer(sopaRound, null)).toMatchObject({ value: null, ms: 10_000, points: 0 });
   });
 
+  it('puntúa la sopa de tiempo completo: 100 pts por palabra y bonus al completar el tablero', () => {
+    // Dos de tres palabras: 200 pts, sin bonus.
+    expect(scoreDuelAnswer(sopaBoardRound, { value: [0, 1], ms: 50_000 })).toEqual({
+      value: [0, 1],
+      ms: 50_000,
+      correct: false,
+      points: 200,
+      speedBonus: 0,
+    });
+    // Una sola palabra: 100 pts.
+    expect(scoreDuelAnswer(sopaBoardRound, { value: [2], ms: 59_000 })).toMatchObject({
+      value: [2],
+      correct: false,
+      points: 100,
+      speedBonus: 0,
+    });
+    // Todas al instante: 300 + 50 de bonus.
+    expect(scoreDuelAnswer(sopaBoardRound, { value: [2, 0, 1], ms: 0 })).toEqual({
+      value: [0, 1, 2],
+      ms: 0,
+      correct: true,
+      points: 3 * DUEL_BASE_POINTS + DUEL_SPEED_BONUS,
+      speedBonus: DUEL_SPEED_BONUS,
+    });
+    // Todas a mitad de tiempo: 300 + 25.
+    expect(scoreDuelAnswer(sopaBoardRound, { value: [0, 2, 1], ms: 30_000 })).toMatchObject({
+      correct: true,
+      points: 3 * DUEL_BASE_POINTS + 25,
+      speedBonus: 25,
+    });
+    // Todas al límite: 300 sin bonus.
+    expect(scoreDuelAnswer(sopaBoardRound, { value: [0, 1, 2], ms: 60_000 })).toMatchObject({
+      correct: true,
+      points: 300,
+      speedBonus: 0,
+    });
+    // Respuestas inválidas o vacías: 0 pts y sin respuesta.
+    expect(scoreDuelAnswer(sopaBoardRound, { value: [99], ms: 1000 })).toMatchObject({
+      value: null,
+      correct: false,
+      points: 0,
+    });
+    expect(scoreDuelAnswer(sopaBoardRound, null)).toMatchObject({
+      value: null,
+      ms: 60_000,
+      points: 0,
+    });
+    expect(duelCorrectAnswer(sopaBoardRound)).toEqual([0, 1, 2]);
+  });
+
   it('puntúa el crucigrama aceptando mayúsculas, minúsculas y tildes', () => {
     expect(scoreDuelAnswer(cruciRound, { value: 'obelisco', ms: 0 })).toMatchObject({
       value: 'OBELISCO',
@@ -805,7 +1011,26 @@ describe('Duelo Sinapsis · puntuación', () => {
 
     expect(duelCorrectAnswer(quizRound)).toBe(0);
     expect(duelCorrectAnswer(sopaRound)).toEqual([0, 1, 2, 3]);
+    expect(duelCorrectAnswer(sopaBoardRound)).toEqual([0, 1, 2]);
     expect(duelCorrectAnswer(cruciRound)).toBe('OBELISCO');
+
+    const boardResult = resolveDuelRound(
+      sopaBoardRound,
+      { value: [0, 1], ms: 55_000 },
+      { value: [0, 1, 2], ms: 12_000 },
+    );
+    expect(boardResult.correct).toEqual([0, 1, 2]);
+    expect(boardResult.host).toMatchObject({
+      value: [0, 1],
+      correct: false,
+      points: 200,
+      speedBonus: 0,
+    });
+    expect(boardResult.guest).toMatchObject({
+      value: [0, 1, 2],
+      correct: true,
+      points: 3 * DUEL_BASE_POINTS + Math.round(DUEL_SPEED_BONUS * 0.8),
+    });
   });
 
   it('decide el ganador por puntos y desempata por aciertos', () => {
@@ -850,6 +1075,24 @@ describe('Duelo Sinapsis · cobertura de todos los modos', () => {
           expect(round.title.trim().length).toBeGreaterThan(3);
           expect(round.timeLimitMs).toBeGreaterThanOrEqual(3500);
           expect(['quiz', 'sopa', 'crucigrama']).toContain(round.kind);
+        }
+      }
+    }
+  });
+
+  it('la sopa de tiempo completo genera una ronda válida en todas las dificultades', () => {
+    const timings: SopaTiming[] = [...SOPA_TIMINGS];
+    for (const difficulty of DUEL_DIFFICULTIES as DuelDifficulty[]) {
+      for (const timing of timings) {
+        const deck = buildDuelDeck('sopa', difficulty, mulberry32(987), timing);
+        expect(deck.length).toBe(duelRoundCount('sopa', difficulty, timing));
+        expect(deck.length).toBeGreaterThanOrEqual(1);
+        for (const round of deck) {
+          expect(round.kind).toBe('sopa');
+          expect(round.prompt.trim().length).toBeGreaterThan(3);
+          expect(round.title.trim().length).toBeGreaterThan(3);
+          expect(round.timeLimitMs).toBeGreaterThanOrEqual(10_000);
+          if (round.kind === 'sopa') expect(round.sopaMode).toBe(timing);
         }
       }
     }

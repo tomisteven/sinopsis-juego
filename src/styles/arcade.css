@@ -2306,13 +2306,15 @@ kbd {
 }
 
 .duel-game-option,
-.duel-difficulty {
+.duel-difficulty,
+.duel-sopa-timing {
   border: 2px solid rgba(255, 255, 255, 0.13);
   background: rgba(255, 255, 255, 0.045);
 }
 
 .duel-game-option.is-active,
-.duel-difficulty.is-active {
+.duel-difficulty.is-active,
+.duel-sopa-timing.is-active {
   border-color: var(--option-accent);
   background: color-mix(in srgb, var(--option-accent) 20%, #1a1044);
   box-shadow:
@@ -2320,7 +2322,8 @@ kbd {
     0 0 22px -8px color-mix(in srgb, var(--option-accent) 65%, transparent);
 }
 
-.duel-game-option__icon {
+.duel-game-option__icon,
+.duel-sopa-timing__icon {
   border: 1.5px solid #120826;
   background: linear-gradient(140deg, color-mix(in srgb, var(--option-accent) 90%, white), color-mix(in srgb, var(--option-accent) 62%, #6d5bff));
   box-shadow: 0 2px 0 #120826;
@@ -2331,7 +2334,8 @@ kbd {
   color: color-mix(in srgb, var(--option-accent) 78%, white);
 }
 
-.duel-difficulty.is-active strong {
+.duel-difficulty.is-active strong,
+.duel-sopa-timing.is-active strong {
   color: color-mix(in srgb, var(--option-accent) 78%, white);
 }
 

@@ -7,7 +7,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Check } from 'lucide-react';
+import { Check, ListChecks } from 'lucide-react';
 import { QuizOptions } from '../../components/quiz/QuizUI';
 import { sfx } from '../../lib/audio';
 import { QuizDisplay, RevealStage } from '../maraton-sinapsis/views';
@@ -19,7 +19,7 @@ import {
   type DuelRound,
   type DuelSopaRound,
 } from './logic';
-import { lineBetween } from './sopa';
+import { findWordForSelection, lineBetween } from './sopa';
 
 export type DuelRoundPhase = 'reveal' | 'answering' | 'waiting' | 'result';
 
@@ -31,6 +31,8 @@ interface DuelQuestionProps {
   /** Sopa: casillas de las palabras que este jugador ya encontró en rondas anteriores. */
   foundCells: readonly number[];
   foundWordIds: readonly number[];
+  /** Sopa tiempo completo: ids de las palabras encontradas durante la ronda (para el tiempo agotado). */
+  onProgress?: (wordIds: number[]) => void;
   onAnswer: (value: DuelAnswerValue) => void;
   onRevealDone: () => void;
 }
@@ -160,31 +162,59 @@ function sameCellSet(a: readonly number[], b: readonly number[]): boolean {
   return sortedA.every((value, index) => value === sortedB[index]);
 }
 
+type SopaNotice = { text: string; tone: 'ok' | 'bad' };
+
 function SopaQuestion({
   round,
   phase,
   value,
   foundCells,
   foundWordIds,
+  onProgress,
   onAnswer,
 }: DuelQuestionProps & { round: DuelSopaRound }) {
+  const complete = round.sopaMode === 'completa';
+  const wordRound = round.sopaMode === 'palabra' ? round : null;
+  const boardRound = round.sopaMode === 'completa' ? round : null;
   const [anchor, setAnchor] = useState<number | null>(null);
   const [drag, setDrag] = useState<{ start: number; end: number } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<SopaNotice | null>(null);
+  const [localIds, setLocalIds] = useState<number[]>([]);
+  const [localCells, setLocalCells] = useState<number[]>([]);
   const pointerRef = useRef<{ pointerId: number; start: number; end: number } | null>(null);
+  const localIdsRef = useRef<number[]>([]);
   const noticeTimerRef = useRef<number | null>(null);
   const onAnswerRef = useRef(onAnswer);
   onAnswerRef.current = onAnswer;
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
   const answering = phase === 'answering';
-  const foundSet = useMemo(() => new Set(foundCells), [foundCells]);
-  const foundWordSet = useMemo(() => new Set(foundWordIds), [foundWordIds]);
-  const targetSet = useMemo(() => new Set(round.answerCells), [round.answerCells]);
+  const valueIds = useMemo(() => {
+    if (!complete || !Array.isArray(value)) return [];
+    return value.filter((item): item is number => typeof item === 'number');
+  }, [complete, value]);
+  const foundWordSet = useMemo(() => {
+    if (!complete) return new Set<number>(foundWordIds);
+    return new Set<number>([...localIds, ...valueIds]);
+  }, [complete, foundWordIds, localIds, valueIds]);
+  const foundCellSet = useMemo(() => {
+    if (!complete) return new Set<number>(foundCells);
+    const set = new Set<number>(localCells);
+    if (boardRound) {
+      for (const placement of boardRound.placements) {
+        if (foundWordSet.has(placement.wordId)) {
+          for (const cell of placement.cells) set.add(cell);
+        }
+      }
+    }
+    return set;
+  }, [complete, foundCells, localCells, boardRound, foundWordSet]);
   const pickedCells = useMemo(
-    () => (Array.isArray(value) ? value : []),
-    [value],
+    () => (wordRound && Array.isArray(value) ? value : []),
+    [wordRound, value],
   );
   const pickedSet = useMemo(() => new Set(pickedCells), [pickedCells]);
 
@@ -198,10 +228,27 @@ function SopaQuestion({
   }, [answering, drag, anchor, round.rows, round.cols]);
   const previewSet = useMemo(() => new Set(previewCells), [previewCells]);
 
+  // En tiempo completo, al terminar la ronda se revelan las palabras que el jugador no encontró.
+  const revealSet = useMemo(() => {
+    if (phase !== 'result') return new Set<number>();
+    if (wordRound) return new Set(wordRound.answerCells);
+    if (!boardRound) return new Set<number>();
+    const set = new Set<number>();
+    for (const placement of boardRound.placements) {
+      if (!foundWordSet.has(placement.wordId)) {
+        for (const cell of placement.cells) set.add(cell);
+      }
+    }
+    return set;
+  }, [phase, wordRound, boardRound, foundWordSet]);
+
   useEffect(() => {
     setAnchor(null);
     setDrag(null);
     setNotice(null);
+    localIdsRef.current = [];
+    setLocalIds([]);
+    setLocalCells([]);
     pointerRef.current = null;
   }, [round.id]);
 
@@ -212,8 +259,8 @@ function SopaQuestion({
     [],
   );
 
-  const showNotice = (text: string) => {
-    setNotice(text);
+  const showNotice = (text: string, tone: SopaNotice['tone'] = 'bad') => {
+    setNotice({ text, tone });
     if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
     noticeTimerRef.current = window.setTimeout(() => {
       noticeTimerRef.current = null;
@@ -223,7 +270,41 @@ function SopaQuestion({
 
   const attempt = (cells: number[]) => {
     if (phaseRef.current !== 'answering' || cells.length < 2) return;
-    if (sameCellSet(cells, round.answerCells)) {
+    if (boardRound) {
+      const wordId = findWordForSelection(boardRound, cells[0], cells[cells.length - 1]);
+      if (wordId === null) {
+        sfx.play('tick');
+        showNotice('Esa no es una palabra de la sopa. Seguí intentando.');
+        return;
+      }
+      const word = boardRound.words.find((item) => item.id === wordId);
+      if (localIdsRef.current.includes(wordId)) {
+        sfx.play('tick');
+        setAnchor(null);
+        setDrag(null);
+        showNotice(`Ya encontraste ${word?.word ?? 'esa palabra'}.`);
+        return;
+      }
+      const nextIds = [...localIdsRef.current, wordId];
+      localIdsRef.current = nextIds;
+      setLocalIds(nextIds);
+      const placement = boardRound.placements.find((item) => item.wordId === wordId);
+      if (placement) {
+        setLocalCells((previous) => [...new Set([...previous, ...placement.cells])]);
+      }
+      onProgressRef.current?.(nextIds);
+      setAnchor(null);
+      setDrag(null);
+      sfx.play('correct');
+      if (nextIds.length >= boardRound.words.length) {
+        setNotice(null);
+        onAnswerRef.current(nextIds);
+        return;
+      }
+      showNotice(`¡Bien! Encontraste ${word?.word ?? 'una palabra'}.`, 'ok');
+      return;
+    }
+    if (wordRound && sameCellSet(cells, wordRound.answerCells)) {
       setNotice(null);
       setAnchor(null);
       setDrag(null);
@@ -312,14 +393,23 @@ function SopaQuestion({
   };
 
   const letters = useMemo(() => round.grid.split(''), [round.grid]);
+  const foundCount = complete ? foundWordSet.size : 0;
 
   return (
-    <div className="duel-question duel-sopa">
+    <div className={`duel-question duel-sopa ${complete ? 'duel-sopa--completa' : ''}`}>
+      {complete && (
+        <div className="duel-sopa-progress" role="status" aria-live="polite">
+          <ListChecks size={14} aria-hidden="true" /> {foundCount} de {round.words.length}{' '}
+          palabras encontradas
+        </div>
+      )}
+
       <div className="duel-sopa-words" aria-label="Palabras de la sopa">
         {round.words.map((word) => {
-          const isCurrent = word.id === round.wordId;
-          const done = foundWordSet.has(word.id) || (isCurrent && pickedCells.length > 0);
-          const missed = isCurrent && phase === 'result' && !done;
+          const isCurrent = wordRound ? word.id === wordRound.wordId : false;
+          const done =
+            foundWordSet.has(word.id) || (isCurrent && pickedCells.length > 0);
+          const missed = phase === 'result' && !done && (complete || isCurrent);
           return (
             <span
               key={word.id}
@@ -335,11 +425,17 @@ function SopaQuestion({
       </div>
 
       <div
-        className={`duel-sopa-grid ${answering ? '' : 'is-locked'}`}
+        className={`duel-sopa-grid ${answering ? '' : 'is-locked'} ${
+          complete ? 'duel-sopa-grid--completa' : ''
+        } ${round.cols >= 16 ? 'duel-sopa-grid--grande' : ''}`}
         style={{ ['--sopa-cols' as string]: round.cols } as CSSProperties}
         role="group"
         aria-label={`Sopa de letras de ${round.rows} por ${round.cols}. ${
-          answering ? 'Arrastrá de la primera a la última letra de la palabra.' : ''
+          answering
+            ? complete
+              ? 'Arrastrá de la primera a la última letra para encontrar las palabras.'
+              : 'Arrastrá de la primera a la última letra de la palabra.'
+            : ''
         }`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -349,10 +445,10 @@ function SopaQuestion({
         {letters.map((letter, index) => {
           const classes = [
             'duel-sopa-cell',
-            foundSet.has(index) ? 'is-found' : '',
+            foundCellSet.has(index) ? 'is-found' : '',
             pickedSet.has(index) && phase !== 'result' ? 'is-picked' : '',
             previewSet.has(index) ? 'is-preview' : '',
-            phase === 'result' && targetSet.has(index) ? 'is-target' : '',
+            revealSet.has(index) ? 'is-target' : '',
           ]
             .filter(Boolean)
             .join(' ');
@@ -374,8 +470,12 @@ function SopaQuestion({
         })}
       </div>
 
-      <p className="duel-sopa-notice" role="status" aria-live="polite">
-        {notice ?? '\u00A0'}
+      <p
+        className={`duel-sopa-notice ${notice ? (notice.tone === 'ok' ? 'is-ok' : 'is-bad') : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {notice?.text ?? '\u00A0'}
       </p>
     </div>
   );

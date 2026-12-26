@@ -5,8 +5,10 @@ export interface SopaLevelConfig {
   rows: number;
   cols: number;
   wordCount: number;
-  /** Tiempo para encontrar cada palabra del tablero (ms). */
+  /** Tiempo para encontrar cada palabra del tablero en la modalidad por palabra (ms). */
   timePerWordMs: number;
+  /** Tiempo total para encontrar todas las palabras en la modalidad tiempo completo (ms). */
+  timeTotalMs: number;
   minLen: number;
   maxLen: number;
   /** Diagonal ↘ permitida. */
@@ -19,43 +21,47 @@ export interface SopaLevelConfig {
 
 export const SOPA_LEVELS: Record<DuelDifficulty, SopaLevelConfig> = {
   facil: {
-    rows: 8,
-    cols: 8,
-    wordCount: 5,
+    rows: 12,
+    cols: 12,
+    wordCount: 8,
     timePerWordMs: 30_000,
+    timeTotalMs: 150_000,
     minLen: 4,
     maxLen: 6,
-    diagonals: false,
+    diagonals: true,
     upDiagonals: false,
     reverse: false,
   },
   normal: {
-    rows: 9,
-    cols: 9,
-    wordCount: 6,
+    rows: 14,
+    cols: 14,
+    wordCount: 10,
     timePerWordMs: 26_000,
+    timeTotalMs: 165_000,
     minLen: 4,
     maxLen: 7,
-    diagonals: true,
-    upDiagonals: false,
-    reverse: false,
-  },
-  dificil: {
-    rows: 10,
-    cols: 10,
-    wordCount: 7,
-    timePerWordMs: 22_000,
-    minLen: 5,
-    maxLen: 8,
     diagonals: true,
     upDiagonals: true,
     reverse: false,
   },
+  dificil: {
+    rows: 16,
+    cols: 16,
+    wordCount: 12,
+    timePerWordMs: 22_000,
+    timeTotalMs: 180_000,
+    minLen: 5,
+    maxLen: 8,
+    diagonals: true,
+    upDiagonals: true,
+    reverse: true,
+  },
   maestro: {
-    rows: 12,
-    cols: 12,
-    wordCount: 8,
+    rows: 18,
+    cols: 18,
+    wordCount: 14,
     timePerWordMs: 19_000,
+    timeTotalMs: 195_000,
     minLen: 5,
     maxLen: 9,
     diagonals: true,
@@ -88,6 +94,7 @@ export interface SopaPuzzle {
   words: SopaWord[];
   placements: SopaPlacement[];
   timePerWordMs: number;
+  timeTotalMs: number;
 }
 
 type Direction = [number, number];
@@ -211,7 +218,7 @@ export function generateSopaPuzzle(
     const pool = shuffle(rng, candidates);
     const built = buildOnce(config, pool, rng);
     if (built) {
-      return { ...built, timePerWordMs: config.timePerWordMs };
+      return { ...built, timePerWordMs: config.timePerWordMs, timeTotalMs: config.timeTotalMs };
     }
   }
   // Respaldo: sin filtrar palabras ya usadas (no debería ocurrir con el banco actual).
@@ -223,7 +230,9 @@ export function generateSopaPuzzle(
   );
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const built = buildOnce(config, fallbackPool, rng);
-    if (built) return { ...built, timePerWordMs: config.timePerWordMs };
+    if (built) {
+      return { ...built, timePerWordMs: config.timePerWordMs, timeTotalMs: config.timeTotalMs };
+    }
   }
   throw new Error('No se pudo generar la sopa de letras');
 }

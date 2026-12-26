@@ -5,7 +5,7 @@ repartidos entre matemáticas, números, lógica, memoria, destreza, palabras y 
 Pensada para partidas cada vez más largas, para jugar sin conexión y para crecer añadiendo juegos y
 niveles sin fricción.
 
-![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-200_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-203_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
 
 ## Lo que incluye
 
@@ -31,9 +31,14 @@ niveles sin fricción.
 - **Duelo Sinapsis (2 jugadores en vivo)**: partida simultánea entre dos dispositivos (iPad, celular
   o computadora). Uno crea una sala con un código de 4 letras y el otro se une con el código o el
   enlace. El anfitrión elige entre **5 juegos** (Mixto, Mente rápida, Preguntados, Sopa de letras y
-  Crucigrama) y **4 dificultades** (Fácil, Normal, Difícil y Maestro), con 5 a 12 rondas según la
-  combinación. Cada acierto suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha,
-  desconexión avisada y empates resueltos por aciertos.
+  Crucigrama) y **4 dificultades** (Fácil, Normal, Difícil y Maestro), con 1 a 14 rondas según la
+  combinación. En **Sopa de letras** se elige además el **tiempo de resolución**: *Por palabra*
+  (cada palabra es una ronda con su propio reloj) o *Tiempo completo* (una sola ronda con reloj
+  total para encontrar todas las palabras de una sopa gigante de 12×12 a 18×18, con 8 a 14 palabras
+  y diagonales); cada palabra encontrada vale 100 pts y hay hasta 50 pts de bonus por completar el
+  tablero. **Preguntados** da **20 segundos por pregunta**. Cada acierto en el resto de los modos
+  suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha, desconexión avisada y empates
+  resueltos por aciertos.
 - **7 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria y Destreza.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
   fama global entre todos los juegos.
@@ -110,18 +115,18 @@ para dos personas, cada una con su propio dispositivo:
 | --- | --- | --- |
 | **Mixto** | Retos de opción múltiple de los 12 juegos compatibles + preguntas de cultura general (2 argentinas, 1 del mundo y 1 de ciencia). | Opciones o teclas 1–4. |
 | **Mente rápida** | Solo retos de opción múltiple de los juegos de Sinapsis (cálculo, lógica, memoria, atención, sudoku, nonograma, 2048…), sin repetir juego. | Opciones o teclas 1–4. |
-| **Preguntados** | Solo preguntas de cultura general del banco de 48 (Argentina, Mundo y Ciencia y cultura). | Opciones o teclas 1–4. |
-| **Sopa de letras** | Un tablero con varias palabras escondidas; cada palabra es una ronda. Se marcan las encontradas y se revela la ubicación de la que quedó sin encontrar. | Arrastrar de la primera a la última letra, o tocar la primera y después la última. |
+| **Preguntados** | Solo preguntas de cultura general del banco de 48 (Argentina, Mundo y Ciencia y cultura); 20 segundos por pregunta. | Opciones o teclas 1–4. |
+| **Sopa de letras** | Sopas gigantes de 12×12 a 18×18 con 8 a 14 palabras y diagonales. Dos modalidades: **Por palabra** (cada palabra es una ronda con su propio tiempo) o **Tiempo completo** (una sola ronda con reloj total para encontrar todas las palabras; 100 pts por palabra y hasta 50 de bonus si se completa el tablero). | Arrastrar de la primera a la última letra, o tocar la primera y después la última. |
 | **Crucigrama** | Pistas de palabras de los 30 crucigramas de Sinapsis; cada ronda trae letras reveladas como ayuda según la dificultad. | Escribir las letras que faltan; se envía sola al completar la palabra correcta o con **Responder** / Enter. |
 
 ### Dificultades
 
-| Dificultad | Mixto | Mente rápida | Preguntados | Sopa de letras | Crucigrama |
-| --- | --- | --- | --- | --- | --- |
-| **Fácil** | 8 rondas (4 retos + 4 trivia), más tiempo | 8 retos, niveles 0–2 | 8 preguntas, 3 opciones, 12 s | 8×8, 5 palabras, 30 s cada una | 6 pistas de 4–6 letras, 12 s, 2 letras reveladas |
-| **Normal** | 10 rondas (6 retos + 4 trivia) | 10 retos, niveles 0–3 | 10 preguntas, 4 opciones, 9 s | 9×9, 6 palabras, 26 s, diagonales ↘ | 8 pistas de 5–8 letras, 10 s, 1.ª letra revelada |
-| **Difícil** | 10 rondas (6 retos + 4 trivia), retos avanzados | 12 retos, niveles 1–4 | 10 preguntas, 4 opciones, 7 s | 10×10, 7 palabras, 22 s, diagonales ↘ y ↗ | 8 pistas de 6–10 letras, 8 s, 1 letra interior revelada |
-| **Maestro** | 12 rondas (8 retos + 4 trivia), reloj exigente | 12 retos, niveles 2–4, menos tiempo | 12 preguntas, 4 opciones, 6 s | 12×12, 8 palabras, 19 s, también al revés | 10 pistas de 8–12 letras, 7 s, sin letras reveladas |
+| Dificultad | Mixto | Mente rápida | Preguntados | Sopa (por palabra) | Sopa (tiempo completo) | Crucigrama |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Fácil** | 8 rondas (4 retos + 4 trivia), más tiempo | 8 retos, niveles 0–2 | 8 preguntas, 3 opciones, 20 s | 12×12, 8 palabras, 30 s cada una, diagonal ↘ | 12×12, 8 palabras, 150 s en total, diagonal ↘ | 6 pistas de 4–6 letras, 12 s, 2 letras reveladas |
+| **Normal** | 10 rondas (6 retos + 4 trivia) | 10 retos, niveles 0–3 | 10 preguntas, 4 opciones, 20 s | 14×14, 10 palabras, 26 s, diagonales ↘ y ↗ | 14×14, 10 palabras, 165 s, diagonales ↘ y ↗ | 8 pistas de 5–8 letras, 10 s, 1.ª letra revelada |
+| **Difícil** | 10 rondas (6 retos + 4 trivia), retos avanzados | 12 retos, niveles 1–4 | 10 preguntas, 4 opciones, 20 s | 16×16, 12 palabras, 22 s, también al revés | 16×16, 12 palabras, 180 s, también al revés | 8 pistas de 6–10 letras, 8 s, 1 letra interior revelada |
+| **Maestro** | 12 rondas (8 retos + 4 trivia), reloj exigente | 12 retos, niveles 2–4, menos tiempo | 12 preguntas, 4 opciones, 20 s | 18×18, 14 palabras, 19 s, también al revés | 18×18, 14 palabras, 195 s, también al revés | 10 pistas de 8–12 letras, 7 s, sin letras reveladas |
 
 **Conexión:** la sala se encuentra mediante el broker público de PeerJS (`peerjs`, que solo se carga
 al entrar al Duelo) y el intercambio de jugadas viaja directo entre los dos dispositivos por WebRTC
@@ -158,7 +163,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 200 tests unitarios (34 archivos)
+npm test           # 203 tests unitarios (34 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -296,7 +301,7 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **200 tests en 34 archivos**.
+Cobertura actual: **203 tests en 34 archivos**.
 
 - `registry.test.ts`: auto-descubrimiento, ids únicos, 30 niveles por juego (870 en total), niveles
   consecutivos y umbrales crecientes.
@@ -325,7 +330,9 @@ Cobertura actual: **200 tests en 34 archivos**.
 - `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala, modos y
   dificultades, barajas de los 5 juegos (Mixto, Mente rápida, Preguntados, Sopa de letras y
   Crucigrama) en los 4 niveles, opciones barajadas, puntuación con bonus de velocidad para opción
-  múltiple, casillas de sopa y palabras de crucigrama, desempates y limpieza de nombres.
+  múltiple, sopa de letras por palabra y de tiempo completo (tableros de 12×12 a 18×18, palabras en
+  cualquier dirección, 100 pts por palabra y bonus al completar el tablero), 20 s por pregunta en
+  Preguntados, casillas de sopa y palabras de crucigrama, desempates y limpieza de nombres.
 
 La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
 perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
@@ -395,8 +402,8 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 229 kB
-  gzip de JS y 49 kB gzip de CSS (incluida la capa visual animada `arcade.css` y los estilos de los
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 232 kB
+  gzip de JS y 50 kB gzip de CSS (incluida la capa visual animada `arcade.css` y los estilos de los
   10 juegos nuevos), con fuentes locales autoalojadas y subsets por `unicode-range`. PeerJS
   (~32 kB gzip) se carga en un chunk aparte únicamente al entrar al Duelo.
 

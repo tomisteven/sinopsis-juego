@@ -1,14 +1,26 @@
 import type { CSSProperties } from 'react';
-import { Brain, Grid3x3, Search, Shuffle, Zap, type LucideIcon } from 'lucide-react';
+import {
+  Brain,
+  Grid3x3,
+  Hourglass,
+  ListChecks,
+  Search,
+  Shuffle,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 import {
   DUEL_DIFFICULTIES,
   DUEL_DIFFICULTY_META,
   DUEL_MODES,
   DUEL_MODE_META,
+  SOPA_TIMINGS,
+  SOPA_TIMING_META,
   describeDuelSetup,
   duelRoundCount,
   type DuelDifficulty,
   type DuelMode,
+  type SopaTiming,
 } from './logic';
 
 const MODE_ICONS: Record<DuelMode, LucideIcon> = {
@@ -19,19 +31,31 @@ const MODE_ICONS: Record<DuelMode, LucideIcon> = {
   crucigrama: Grid3x3,
 };
 
+const SOPA_TIMING_ICONS: Record<SopaTiming, LucideIcon> = {
+  palabra: ListChecks,
+  completa: Hourglass,
+};
+
 interface DuelSetupPickerProps {
   mode: DuelMode;
   difficulty: DuelDifficulty;
-  onChange: (mode: DuelMode, difficulty: DuelDifficulty) => void;
+  sopaTiming: SopaTiming;
+  onChange: (mode: DuelMode, difficulty: DuelDifficulty, sopaTiming: SopaTiming) => void;
 }
 
 /**
- * Selector de juego y dificultad del Duelo. El anfitrión lo usa en el menú y en la sala
- * de espera; el invitado solo ve la selección que llega desde el anfitrión.
+ * Selector de juego, dificultad y modalidad de sopa del Duelo. El anfitrión lo usa en el menú y
+ * en la sala de espera; el invitado solo ve la selección que llega desde el anfitrión.
  */
-export function DuelSetupPicker({ mode, difficulty, onChange }: DuelSetupPickerProps) {
+export function DuelSetupPicker({
+  mode,
+  difficulty,
+  sopaTiming,
+  onChange,
+}: DuelSetupPickerProps) {
   const diffMeta = DUEL_DIFFICULTY_META[difficulty];
   const modeMeta = DUEL_MODE_META[mode];
+  const rounds = duelRoundCount(mode, difficulty, sopaTiming);
 
   return (
     <div className="duel-setup">
@@ -41,7 +65,7 @@ export function DuelSetupPicker({ mode, difficulty, onChange }: DuelSetupPickerP
             Elegí el juego
           </span>
           <span className="duel-setup__meta">
-            {duelRoundCount(mode, difficulty)} rondas · {diffMeta.label}
+            {rounds} {rounds === 1 ? 'ronda' : 'rondas'} · {diffMeta.label}
           </span>
         </div>
         <div className="duel-game-grid" role="radiogroup" aria-labelledby="duel-game-label">
@@ -57,7 +81,7 @@ export function DuelSetupPicker({ mode, difficulty, onChange }: DuelSetupPickerP
                 aria-checked={active}
                 className={`duel-game-option ${active ? 'is-active' : ''}`}
                 style={{ '--option-accent': meta.accent } as CSSProperties}
-                onClick={() => onChange(id, difficulty)}
+                onClick={() => onChange(id, difficulty, sopaTiming)}
               >
                 <span className="duel-game-option__icon" aria-hidden="true">
                   <Icon size={18} />
@@ -71,6 +95,47 @@ export function DuelSetupPicker({ mode, difficulty, onChange }: DuelSetupPickerP
           })}
         </div>
       </div>
+
+      {mode === 'sopa' && (
+        <div className="duel-setup__block duel-setup__block--timing">
+          <div className="duel-setup__head">
+            <span className="duel-setup__label" id="duel-sopa-timing-label">
+              Tiempo de resolución
+            </span>
+            <span className="duel-setup__meta">{SOPA_TIMING_META[sopaTiming].description}</span>
+          </div>
+          <div
+            className="duel-sopa-timing-grid"
+            role="radiogroup"
+            aria-labelledby="duel-sopa-timing-label"
+          >
+            {SOPA_TIMINGS.map((id) => {
+              const meta = SOPA_TIMING_META[id];
+              const Icon = SOPA_TIMING_ICONS[id];
+              const active = id === sopaTiming;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`duel-sopa-timing ${active ? 'is-active' : ''}`}
+                  style={{ '--option-accent': id === 'palabra' ? '#5cd6ff' : '#ffb23f' } as CSSProperties}
+                  onClick={() => onChange(mode, difficulty, id)}
+                >
+                  <span className="duel-sopa-timing__icon" aria-hidden="true">
+                    <Icon size={17} />
+                  </span>
+                  <span className="duel-sopa-timing__text">
+                    <strong>{meta.label}</strong>
+                    <small>{meta.tagline}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="duel-setup__block">
         <div className="duel-setup__head">
@@ -95,7 +160,7 @@ export function DuelSetupPicker({ mode, difficulty, onChange }: DuelSetupPickerP
                 aria-checked={active}
                 className={`duel-difficulty ${active ? 'is-active' : ''}`}
                 style={{ '--option-accent': meta.accent } as CSSProperties}
-                onClick={() => onChange(mode, id)}
+                onClick={() => onChange(mode, id, sopaTiming)}
               >
                 <span className="duel-difficulty__bars" aria-hidden="true">
                   {[1, 2, 3, 4].map((step) => (
@@ -114,9 +179,10 @@ export function DuelSetupPicker({ mode, difficulty, onChange }: DuelSetupPickerP
 
       <p className="duel-setup__summary">
         <strong>
-          {modeMeta.name} · {diffMeta.label}:
+          {modeMeta.name} · {diffMeta.label}
+          {mode === 'sopa' ? ` · ${SOPA_TIMING_META[sopaTiming].label}` : ''}:
         </strong>{' '}
-        {describeDuelSetup(mode, difficulty)}
+        {describeDuelSetup(mode, difficulty, sopaTiming)}
       </p>
     </div>
   );

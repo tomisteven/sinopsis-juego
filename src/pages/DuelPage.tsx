@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../store/store';
 import { sfx } from '../lib/audio';
-import { formatSeconds } from '../lib/format';
+import { formatClock, formatSeconds } from '../lib/format';
 import { clamp } from '../lib/random';
 import {
   DUEL_ANSWER_GRACE_MS,
@@ -39,6 +39,7 @@ import {
   DUEL_MODE_META,
   DUEL_RESULT_MS,
   MAX_PLAYER_NAME_LENGTH,
+  SOPA_TIMING_META,
   buildDuelDeck,
   buildMatchSummary,
   cleanPlayerName,
@@ -46,6 +47,7 @@ import {
   duelRoundCount,
   isDuelDifficulty,
   isDuelMode,
+  isSopaTiming,
   isValidRoomCode,
   normalizeDuelAnswerValue,
   normalizeRoomCode,
@@ -62,6 +64,8 @@ import {
   type GuestToHost,
   type HostToGuest,
   type HostWelcome,
+  type PlayerRoundOutcome,
+  type SopaTiming,
 } from '../games/duelo-sinapsis/logic';
 import { createHostRoom, joinHostRoom } from '../games/duelo-sinapsis/net';
 import { DuelQuestion, type DuelRoundPhase } from '../games/duelo-sinapsis/QuestionView';
@@ -88,6 +92,9 @@ interface HostRuntime {
   guestScore: number;
   hostCorrect: number;
   guestCorrect: number;
+  hostWords: number;
+  guestWords: number;
+  totalWords: number;
   hostAnswer: DuelAnswer | null;
   guestAnswer: DuelAnswer | null;
   resolved: boolean;
@@ -125,6 +132,7 @@ export function DuelPage() {
 
   const [mode, setMode] = useState<DuelMode>('mixto');
   const [difficulty, setDifficulty] = useState<DuelDifficulty>('normal');
+  const [sopaTiming, setSopaTiming] = useState<SopaTiming>('palabra');
   const [lobbySetupOpen, setLobbySetupOpen] = useState(false);
 
   const [round, setRound] = useState<DuelRound | null>(null);
@@ -147,7 +155,7 @@ export function DuelPage() {
 
   const stageRef = useRef<DuelStage>('menu');
   const roleRef = useRef<DuelRole | null>(null);
-  const setupRef = useRef<DuelSetup>({ mode, difficulty });
+  const setupRef = useRef<DuelSetup>({ mode, difficulty, sopaTiming });
   const hostNameRef = useRef('');
   const guestNameRef = useRef('');
   const guestJoinedRef = useRef(false);
@@ -160,17 +168,18 @@ export function DuelPage() {
   const deadlineRef = useRef(0);
   const graceTimerRef = useRef<number | null>(null);
   const nextTimerRef = useRef<number | null>(null);
+  const sopaProgressRef = useRef<number[]>([]);
 
   stageRef.current = stage;
   roleRef.current = role;
-  setupRef.current = { mode, difficulty };
+  setupRef.current = { mode, difficulty, sopaTiming };
   hostNameRef.current = hostName;
   guestNameRef.current = guestName;
   guestJoinedRef.current = guestJoined;
   roundRef.current = round;
   phaseRef.current = roundPhase;
 
-  const finishAnswerRef = useRef<(option: number | null) => void>(() => {});
+  const finishAnswerRef = useRef<(value: DuelAnswerValue | null) => void>(() => {});
   const resolveHostRef = useRef<() => void>(() => {});
   const handleGuestMessageRef = useRef<(message: Exclude<GuestToHost, GuestHello>) => void>(
     () => {},
@@ -262,30 +271,49 @@ export function DuelPage() {
     setCopied(false);
     setLobbySetupOpen(false);
     setSopaSolved({ cells: [], wordIds: [] });
+    sopaProgressRef.current = [];
     setMenuError(error);
   }
 
-  /** Aplica el juego y la dificultad que manda el anfitrión (bienvenida, cambio de sala o inicio). */
-  function applyHostSetup(nextMode: unknown, nextDifficulty: unknown) {
+  /** Aplica el juego, la dificultad y la modalidad de sopa que manda el anfitrión. */
+  function applyHostSetup(
+    nextMode: unknown,
+    nextDifficulty: unknown,
+    nextSopaTiming: unknown = 'palabra',
+  ) {
     const safeMode: DuelMode = isDuelMode(nextMode) ? nextMode : 'mixto';
     const safeDifficulty: DuelDifficulty = isDuelDifficulty(nextDifficulty) ? nextDifficulty : 'normal';
+    const safeTiming: SopaTiming = isSopaTiming(nextSopaTiming) ? nextSopaTiming : 'palabra';
     setMode(safeMode);
     setDifficulty(safeDifficulty);
-    setTotalRounds(duelRoundCount(safeMode, safeDifficulty));
+    setSopaTiming(safeTiming);
+    setTotalRounds(duelRoundCount(safeMode, safeDifficulty, safeTiming));
   }
 
-  function handleSetupChange(nextMode: DuelMode, nextDifficulty: DuelDifficulty) {
-    if (nextMode === mode && nextDifficulty === difficulty) return;
+  function handleSetupChange(
+    nextMode: DuelMode,
+    nextDifficulty: DuelDifficulty,
+    nextSopaTiming: SopaTiming = sopaTiming,
+  ) {
+    if (
+      nextMode === mode &&
+      nextDifficulty === difficulty &&
+      nextSopaTiming === sopaTiming
+    ) {
+      return;
+    }
     setMode(nextMode);
     setDifficulty(nextDifficulty);
-    setTotalRounds(duelRoundCount(nextMode, nextDifficulty));
+    setSopaTiming(nextSopaTiming);
+    setTotalRounds(duelRoundCount(nextMode, nextDifficulty, nextSopaTiming));
     sfx.play('click');
     if (roleRef.current === 'host' && stageRef.current === 'host-waiting') {
       roomRef.current?.send({
         type: 'config',
         mode: nextMode,
         difficulty: nextDifficulty,
-        totalRounds: duelRoundCount(nextMode, nextDifficulty),
+        sopaTiming: nextSopaTiming,
+        totalRounds: duelRoundCount(nextMode, nextDifficulty, nextSopaTiming),
       });
     }
   }
@@ -316,6 +344,7 @@ export function DuelPage() {
     answeredRef.current = false;
     answerStartRef.current = 0;
     deadlineRef.current = 0;
+    sopaProgressRef.current = [];
     if (roleRef.current === 'host') {
       const runtime = hostRuntimeRef.current;
       if (runtime) {
@@ -413,6 +442,12 @@ export function DuelPage() {
     runtime.guestScore += result.guest.points;
     runtime.hostCorrect += result.host.correct ? 1 : 0;
     runtime.guestCorrect += result.guest.correct ? 1 : 0;
+    if (currentRound.kind === 'sopa' && currentRound.sopaMode === 'completa') {
+      // Tiempo completo: se guardan las palabras encontradas por cada jugador para el resumen.
+      runtime.hostWords += Array.isArray(result.host.value) ? result.host.value.length : 0;
+      runtime.guestWords += Array.isArray(result.guest.value) ? result.guest.value.length : 0;
+      runtime.totalWords += currentRound.words.length;
+    }
 
     setHostScore(runtime.hostScore);
     setGuestScore(runtime.guestScore);
@@ -450,6 +485,13 @@ export function DuelPage() {
           hostCorrect: current.hostCorrect,
           guestCorrect: current.guestCorrect,
           rounds: current.deck.length,
+          ...(current.totalWords > 0
+            ? {
+                hostWords: current.hostWords,
+                guestWords: current.guestWords,
+                totalWords: current.totalWords,
+              }
+            : {}),
         });
         setSummary(matchSummary);
         setRematchRequested(false);
@@ -536,7 +578,7 @@ export function DuelPage() {
     const guestRoom = joinHostRoom(code, name, {
       onConnected: (host, setup) => {
         if (roleRef.current !== 'guest') return;
-        applyHostSetup(setup.mode, setup.difficulty);
+        applyHostSetup(setup.mode, setup.difficulty, setup.sopaTiming);
         setHostNameBoth(host);
         goStage('guest-waiting');
         sfx.play('match');
@@ -554,7 +596,7 @@ export function DuelPage() {
   function hostStartMatch() {
     if (roleRef.current !== 'host' || !roomRef.current || !guestJoinedRef.current) return;
     clearMatchTimers();
-    const deck = buildDuelDeck(mode, difficulty, Math.random);
+    const deck = buildDuelDeck(mode, difficulty, Math.random, sopaTiming);
     hostRuntimeRef.current = {
       deck,
       pos: 0,
@@ -562,6 +604,9 @@ export function DuelPage() {
       guestScore: 0,
       hostCorrect: 0,
       guestCorrect: 0,
+      hostWords: 0,
+      guestWords: 0,
+      totalWords: 0,
       hostAnswer: null,
       guestAnswer: null,
       resolved: false,
@@ -574,6 +619,7 @@ export function DuelPage() {
     setRematchRequested(false);
     setGuestRematchSent(false);
     setSopaSolved({ cells: [], wordIds: [] });
+    sopaProgressRef.current = [];
     setTotalRounds(deck.length);
     goStage('match');
     const firstRound = deck[0];
@@ -584,6 +630,7 @@ export function DuelPage() {
       totalRounds: deck.length,
       mode,
       difficulty,
+      sopaTiming,
       round: firstRound,
     });
     sfx.play('start');
@@ -637,7 +684,7 @@ export function DuelPage() {
     if (roleRef.current !== 'guest') return;
     if (message.type === 'config') {
       if (stageRef.current !== 'guest-waiting') return;
-      applyHostSetup(message.mode, message.difficulty);
+      applyHostSetup(message.mode, message.difficulty, message.sopaTiming);
       if (Number.isInteger(message.totalRounds) && message.totalRounds > 0) {
         setTotalRounds(message.totalRounds);
       }
@@ -645,7 +692,7 @@ export function DuelPage() {
     }
     if (message.type === 'start') {
       clearMatchTimers();
-      applyHostSetup(message.mode, message.difficulty);
+      applyHostSetup(message.mode, message.difficulty, message.sopaTiming);
       if (Number.isInteger(message.totalRounds) && message.totalRounds > 0) {
         setTotalRounds(message.totalRounds);
       }
@@ -658,6 +705,7 @@ export function DuelPage() {
       setRematchRequested(false);
       setGuestRematchSent(false);
       setSopaSolved({ cells: [], wordIds: [] });
+      sopaProgressRef.current = [];
       goStage('match');
       sfx.play('start');
       beginRound(message.round);
@@ -795,7 +843,15 @@ export function DuelPage() {
     const tick = () => {
       const left = Math.max(0, deadlineRef.current - performance.now());
       setTimeLeftMs(left);
-      if (left <= 0) finishAnswerRef.current(null);
+      if (left <= 0) {
+        // En la sopa de tiempo completo se envían las palabras encontradas hasta el momento.
+        const current = roundRef.current;
+        const partial =
+          current && current.kind === 'sopa' && current.sopaMode === 'completa'
+            ? sopaProgressRef.current
+            : [];
+        finishAnswerRef.current(partial.length > 0 ? [...partial] : null);
+      }
     };
     tick();
     const id = window.setInterval(tick, 100);
@@ -804,7 +860,7 @@ export function DuelPage() {
 
   // Recuerda las palabras de la sopa que este jugador ya encontró para marcarlas en las próximas rondas.
   useEffect(() => {
-    if (!roundResult || !round || round.kind !== 'sopa') return;
+    if (!roundResult || !round || round.kind !== 'sopa' || round.sopaMode !== 'palabra') return;
     const own = role === 'host' ? roundResult.host : roundResult.guest;
     if (!own.correct || !Array.isArray(roundResult.correct)) return;
     const cells = roundResult.correct;
@@ -861,18 +917,49 @@ export function DuelPage() {
     ? clamp(timeLeftMs / Math.max(1, round.timeLimitMs), 0, 1)
     : 0;
   const isLow = roundPhase === 'answering' && phaseTimeRatio <= 0.25;
+  const completeRound = Boolean(round && round.kind === 'sopa' && round.sopaMode === 'completa');
+  const boardWordsTotal =
+    round && round.kind === 'sopa' && round.sopaMode === 'completa' ? round.words.length : 0;
 
   const ownOutcome = roundResult ? (isHost ? roundResult.host : roundResult.guest) : null;
   const otherOutcome = roundResult ? (isHost ? roundResult.guest : roundResult.host) : null;
+  const countFoundWords = (outcome: PlayerRoundOutcome | null) =>
+    outcome && Array.isArray(outcome.value) ? outcome.value.length : 0;
+  const ownFoundWords = completeRound ? countFoundWords(ownOutcome) : 0;
+  const otherFoundWords = completeRound ? countFoundWords(otherOutcome) : 0;
   const bothCorrect = Boolean(ownOutcome?.correct && otherOutcome?.correct);
   const neitherCorrect = !ownOutcome?.correct && !otherOutcome?.correct;
-  const roundHeadline = bothCorrect
-    ? '¡Los dos acertaron!'
-    : ownOutcome?.correct
-      ? '¡Punto para vos!'
-      : otherOutcome?.correct
-        ? `Punto para ${rivalDisplayName}`
-        : 'Nadie acertó esta vez';
+  const roundHeadline = completeRound
+    ? ownOutcome && otherOutcome
+      ? ownOutcome.points === otherOutcome.points
+        ? ownFoundWords === 0
+          ? 'Nadie encontró palabras'
+          : '¡Empataron!'
+        : ownOutcome.points > otherOutcome.points
+          ? '¡Punto para vos!'
+          : `Punto para ${rivalDisplayName}`
+      : ''
+    : bothCorrect
+      ? '¡Los dos acertaron!'
+      : ownOutcome?.correct
+        ? '¡Punto para vos!'
+        : otherOutcome?.correct
+          ? `Punto para ${rivalDisplayName}`
+          : 'Nadie acertó esta vez';
+  const cardTone =
+    roundPhase === 'result' && ownOutcome && otherOutcome
+      ? completeRound
+        ? ownFoundWords > 0 && ownFoundWords >= otherFoundWords
+          ? 'is-ok'
+          : ownFoundWords > 0
+            ? 'is-bad'
+            : 'is-muted'
+        : ownOutcome.correct
+          ? 'is-ok'
+          : ownOutcome.value !== null
+            ? 'is-bad'
+            : 'is-muted'
+      : '';
 
   const summaryIWon = summary ? summary.winner === (isHost ? 'host' : 'guest') : false;
   const summaryDraw = summary?.winner === 'draw';
@@ -915,7 +1002,12 @@ export function DuelPage() {
                   <span className="duel-kicker">Para la sala que crees</span>
                   <p>Elegí a qué se juega y el nivel. Si te unís a una sala, jugás lo que eligió el anfitrión.</p>
                 </div>
-                <DuelSetupPicker mode={mode} difficulty={difficulty} onChange={handleSetupChange} />
+                <DuelSetupPicker
+                  mode={mode}
+                  difficulty={difficulty}
+                  sopaTiming={sopaTiming}
+                  onChange={handleSetupChange}
+                />
               </div>
 
               {menuError && (
@@ -987,9 +1079,9 @@ export function DuelPage() {
                 <li>
                   <Zap size={15} aria-hidden="true" />
                   <span>
-                    De 6 a 12 rondas simultáneas según el juego y la dificultad: sopa de letras,
-                    crucigrama, preguntados, mente rápida o el mixto clásico. Acierto = 100 pts +
-                    hasta 50 por rapidez.
+                    Rondas simultáneas según el juego y la dificultad: sopa de letras (por palabra
+                    o tiempo completo), crucigrama, preguntados, mente rápida o el mixto clásico.
+                    Acierto = 100 pts + hasta 50 por rapidez.
                   </span>
                 </li>
               </ul>
@@ -1071,7 +1163,9 @@ export function DuelPage() {
                       {DUEL_DIFFICULTY_META[difficulty].label}
                     </span>
                   </p>
-                  <p className="duel-lobby__setup-detail">{describeDuelSetup(mode, difficulty)}</p>
+                  <p className="duel-lobby__setup-detail">
+                    {describeDuelSetup(mode, difficulty, sopaTiming)}
+                  </p>
                   <button
                     type="button"
                     className="duel-change-btn"
@@ -1085,6 +1179,7 @@ export function DuelPage() {
                       <DuelSetupPicker
                         mode={mode}
                         difficulty={difficulty}
+                        sopaTiming={sopaTiming}
                         onChange={handleSetupChange}
                       />
                     </div>
@@ -1172,7 +1267,9 @@ export function DuelPage() {
                   {DUEL_DIFFICULTY_META[difficulty].label}
                 </span>
               </p>
-              <p className="duel-lobby__setup-detail">{describeDuelSetup(mode, difficulty)}</p>
+              <p className="duel-lobby__setup-detail">
+                {describeDuelSetup(mode, difficulty, sopaTiming)}
+              </p>
             </div>
             <div className="duel-waiting" role="status" aria-live="polite">
               <LoaderCircle className="duel-spin" size={20} aria-hidden="true" /> Esperando que{' '}
@@ -1194,24 +1291,28 @@ export function DuelPage() {
             <div className="duel-arena__top">
               <div className="duel-round-info">
                 <span className="duel-kicker">
-                  Ronda {round.id} de {totalRounds} · {round.eyebrow}
+                  {completeRound
+                    ? round.eyebrow
+                    : `Ronda ${round.id} de ${totalRounds} · ${round.eyebrow}`}
                 </span>
                 <h1>{round.title}</h1>
               </div>
-              <div className="duel-progress" aria-hidden="true">
-                {Array.from({ length: totalRounds }, (_, index) => (
-                  <i
-                    key={index}
-                    className={
-                      index + 1 < round.id
-                        ? 'is-done'
-                        : index + 1 === round.id
-                          ? 'is-current'
-                          : ''
-                    }
-                  />
-                ))}
-              </div>
+              {!completeRound && (
+                <div className="duel-progress" aria-hidden="true">
+                  {Array.from({ length: totalRounds }, (_, index) => (
+                    <i
+                      key={index}
+                      className={
+                        index + 1 < round.id
+                          ? 'is-done'
+                          : index + 1 === round.id
+                            ? 'is-current'
+                            : ''
+                      }
+                    />
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 className="duel-exit"
@@ -1249,7 +1350,7 @@ export function DuelPage() {
               <div className="duel-hud">
                 <div className={`duel-time ${isLow ? 'is-low' : ''}`}>
                   <Clock size={15} aria-hidden="true" />
-                  <strong>{formatSeconds(timeLeftMs)}</strong>
+                  <strong>{completeRound ? formatClock(timeLeftMs) : formatSeconds(timeLeftMs)}</strong>
                 </div>
                 <div
                   className={`timer-bar ${isLow ? 'is-low' : ''}`}
@@ -1265,15 +1366,7 @@ export function DuelPage() {
             )}
 
             <div
-              className={`duel-card ${
-                roundPhase === 'result'
-                  ? ownOutcome?.correct
-                    ? 'is-ok'
-                    : ownOutcome?.value !== null
-                      ? 'is-bad'
-                      : 'is-muted'
-                  : ''
-              }`}
+              className={`duel-card ${cardTone}`}
             >
               {roundPhase !== 'reveal' && (
                 <h2 className={`duel-prompt duel-prompt--${round.kind}`}>{round.prompt}</h2>
@@ -1285,6 +1378,9 @@ export function DuelPage() {
                 value={mySelected}
                 foundCells={sopaSolved.cells}
                 foundWordIds={sopaSolved.wordIds}
+                onProgress={(wordIds) => {
+                  sopaProgressRef.current = wordIds;
+                }}
                 onAnswer={handleValueAnswer}
                 onRevealDone={handleRevealDone}
               />
@@ -1296,7 +1392,9 @@ export function DuelPage() {
                   {round.kind === 'quiz' &&
                     'Respondé con las opciones o las teclas 1–4. Cuanto más rápido, más puntos.'}
                   {round.kind === 'sopa' &&
-                    'Arrastrá el dedo o el mouse de la primera a la última letra. También podés tocar la primera letra y después la última.'}
+                    (round.sopaMode === 'completa'
+                      ? 'Arrastrá el dedo o el mouse de la primera a la última letra. Encontrá todas las palabras que puedas antes de que se acabe el tiempo: cada una suma 100 pts.'
+                      : 'Arrastrá el dedo o el mouse de la primera a la última letra. También podés tocar la primera letra y después la última.')}
                   {round.kind === 'crucigrama' &&
                     'Escribí las letras que faltan. La palabra se envía sola cuando está bien o tocá «Responder».'}
                 </p>
@@ -1311,35 +1409,50 @@ export function DuelPage() {
               )}
 
               {roundPhase === 'result' && roundResult && ownOutcome && otherOutcome && (
-                <div
-                  className={`duel-result-banner ${
-                    ownOutcome.correct
-                      ? 'is-ok'
-                      : ownOutcome.value !== null
-                        ? 'is-bad'
-                        : 'is-muted'
-                  }`}
-                >
+                <div className={`duel-result-banner ${cardTone}`}>
                   <strong className="duel-result-banner__title">{roundHeadline}</strong>
                   <div className="duel-result-banner__rows">
-                    <span>
-                      <b>Vos:</b>{' '}
-                      {ownOutcome.correct
-                        ? `+${ownOutcome.points} pts en ${formatSeconds(ownOutcome.ms)}`
-                        : ownOutcome.value === null
-                          ? 'sin respuesta'
-                          : 'respuesta incorrecta'}
-                    </span>
-                    <span>
-                      <b>{rivalDisplayName}:</b>{' '}
-                      {otherOutcome.correct
-                        ? `+${otherOutcome.points} pts en ${formatSeconds(otherOutcome.ms)}`
-                        : otherOutcome.value === null
-                          ? 'sin respuesta'
-                          : 'respuesta incorrecta'}
-                    </span>
+                    {completeRound ? (
+                      <>
+                        <span>
+                          <b>Vos:</b> {ownFoundWords} de {boardWordsTotal} palabras
+                          {ownOutcome.points > 0
+                            ? ` · +${ownOutcome.points} pts${
+                                ownOutcome.correct ? ` en ${formatClock(ownOutcome.ms)}` : ''
+                              }`
+                            : ''}
+                        </span>
+                        <span>
+                          <b>{rivalDisplayName}:</b> {otherFoundWords} de {boardWordsTotal} palabras
+                          {otherOutcome.points > 0
+                            ? ` · +${otherOutcome.points} pts${
+                                otherOutcome.correct ? ` en ${formatClock(otherOutcome.ms)}` : ''
+                              }`
+                            : ''}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span>
+                          <b>Vos:</b>{' '}
+                          {ownOutcome.correct
+                            ? `+${ownOutcome.points} pts en ${formatSeconds(ownOutcome.ms)}`
+                            : ownOutcome.value === null
+                              ? 'sin respuesta'
+                              : 'respuesta incorrecta'}
+                        </span>
+                        <span>
+                          <b>{rivalDisplayName}:</b>{' '}
+                          {otherOutcome.correct
+                            ? `+${otherOutcome.points} pts en ${formatSeconds(otherOutcome.ms)}`
+                            : otherOutcome.value === null
+                              ? 'sin respuesta'
+                              : 'respuesta incorrecta'}
+                        </span>
+                      </>
+                    )}
                   </div>
-                  {!bothCorrect && (
+                  {!completeRound && !bothCorrect && (
                     <p className="duel-result-banner__answer">
                       {round.kind === 'quiz' ? (
                         <>
@@ -1350,7 +1463,11 @@ export function DuelPage() {
                         <>
                           La palabra era{' '}
                           <strong>
-                            {round.kind === 'sopa' ? round.targetWord : round.answerWord}
+                            {round.kind === 'sopa' && round.sopaMode === 'palabra'
+                              ? round.targetWord
+                              : round.kind === 'crucigrama'
+                                ? round.answerWord
+                                : ''}
                           </strong>
                           .
                         </>
@@ -1396,7 +1513,10 @@ export function DuelPage() {
             <p className="duel-summary__config">
               <span>{DUEL_MODE_META[mode].name}</span>
               <span>{DUEL_DIFFICULTY_META[difficulty].label}</span>
-              <span>{summary.rounds} rondas</span>
+              {mode === 'sopa' && <span>{SOPA_TIMING_META[sopaTiming].label}</span>}
+              <span>
+                {summary.rounds} {summary.rounds === 1 ? 'ronda' : 'rondas'}
+              </span>
             </p>
 
             <div className="duel-summary__scores">
@@ -1414,7 +1534,9 @@ export function DuelPage() {
                   {summary.hostScore} <small>pts</small>
                 </span>
                 <span className="duel-final-card__correct">
-                  {summary.hostCorrect} de {summary.rounds} aciertos
+                  {summary.totalWords !== undefined
+                    ? `${summary.hostWords ?? 0} de ${summary.totalWords} palabras`
+                    : `${summary.hostCorrect} de ${summary.rounds} aciertos`}
                 </span>
               </div>
 
@@ -1436,7 +1558,9 @@ export function DuelPage() {
                   {summary.guestScore} <small>pts</small>
                 </span>
                 <span className="duel-final-card__correct">
-                  {summary.guestCorrect} de {summary.rounds} aciertos
+                  {summary.totalWords !== undefined
+                    ? `${summary.guestWords ?? 0} de ${summary.totalWords} palabras`
+                    : `${summary.guestCorrect} de ${summary.rounds} aciertos`}
                 </span>
               </div>
             </div>

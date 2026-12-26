@@ -48,6 +48,8 @@ export const QUIZ_GAME_IDS: readonly SurvivalGameId[] = [
 
 export type DuelMode = 'mixto' | 'rapido' | 'preguntados' | 'sopa' | 'crucigrama';
 export type DuelDifficulty = 'facil' | 'normal' | 'dificil' | 'maestro';
+/** Modalidad de la sopa de letras del duelo: una ronda por palabra o todo el tablero con un reloj total. */
+export type SopaTiming = 'palabra' | 'completa';
 
 export const DUEL_MODES: readonly DuelMode[] = [
   'mixto',
@@ -62,8 +64,10 @@ export const DUEL_DIFFICULTIES: readonly DuelDifficulty[] = [
   'dificil',
   'maestro',
 ];
+export const SOPA_TIMINGS: readonly SopaTiming[] = ['palabra', 'completa'];
 export const DEFAULT_DUEL_MODE: DuelMode = 'mixto';
 export const DEFAULT_DUEL_DIFFICULTY: DuelDifficulty = 'normal';
+export const DEFAULT_SOPA_TIMING: SopaTiming = 'palabra';
 
 export function isDuelMode(value: unknown): value is DuelMode {
   return typeof value === 'string' && (DUEL_MODES as readonly string[]).includes(value);
@@ -72,6 +76,29 @@ export function isDuelMode(value: unknown): value is DuelMode {
 export function isDuelDifficulty(value: unknown): value is DuelDifficulty {
   return typeof value === 'string' && (DUEL_DIFFICULTIES as readonly string[]).includes(value);
 }
+
+export function isSopaTiming(value: unknown): value is SopaTiming {
+  return typeof value === 'string' && (SOPA_TIMINGS as readonly string[]).includes(value);
+}
+
+export interface SopaTimingMeta {
+  label: string;
+  tagline: string;
+  description: string;
+}
+
+export const SOPA_TIMING_META: Record<SopaTiming, SopaTimingMeta> = {
+  palabra: {
+    label: 'Por palabra',
+    tagline: 'Una ronda por palabra, cada una con su reloj',
+    description: 'Cada palabra es una ronda con su propio tiempo.',
+  },
+  completa: {
+    label: 'Tiempo completo',
+    tagline: 'Un solo reloj para encontrar todas las palabras',
+    description: 'Una ronda con reloj total: encontrá todas las palabras que puedas.',
+  },
+};
 
 export interface DuelModeMeta {
   name: string;
@@ -97,7 +124,7 @@ export const DUEL_MODE_META: Record<DuelMode, DuelModeMeta> = {
   },
   sopa: {
     name: 'Sopa de letras',
-    tagline: 'Encontrá las palabras escondidas en la grilla',
+    tagline: 'Sopas de 12×12 a 18×18, por palabra o tiempo completo',
     accent: '#5cd6ff',
   },
   crucigrama: {
@@ -217,22 +244,22 @@ interface PreguntadosConfig {
 const PREGUNTADOS_CONFIG: Record<DuelDifficulty, PreguntadosConfig> = {
   facil: {
     trivia: { argentina: 3, mundo: 3, ciencia: 2 },
-    timeMs: 12_000,
+    timeMs: 20_000,
     optionCount: 3,
   },
   normal: {
     trivia: { argentina: 4, mundo: 3, ciencia: 3 },
-    timeMs: 9000,
+    timeMs: 20_000,
     optionCount: 4,
   },
   dificil: {
     trivia: { argentina: 4, mundo: 3, ciencia: 3 },
-    timeMs: 7000,
+    timeMs: 20_000,
     optionCount: 4,
   },
   maestro: {
     trivia: { argentina: 4, mundo: 4, ciencia: 4 },
-    timeMs: 6000,
+    timeMs: 20_000,
     optionCount: 4,
   },
 };
@@ -241,8 +268,12 @@ function triviaTotal(mix: TriviaMix): number {
   return mix.argentina + mix.mundo + mix.ciencia;
 }
 
-/** Cuántas rondas tiene una partida según el modo y la dificultad elegidos. */
-export function duelRoundCount(mode: DuelMode, difficulty: DuelDifficulty): number {
+/** Cuántas rondas tiene una partida según el modo, la dificultad y la modalidad de sopa. */
+export function duelRoundCount(
+  mode: DuelMode,
+  difficulty: DuelDifficulty,
+  sopaTiming: SopaTiming = DEFAULT_SOPA_TIMING,
+): number {
   switch (mode) {
     case 'mixto': {
       const config = MIXTO_CONFIG[difficulty];
@@ -253,14 +284,18 @@ export function duelRoundCount(mode: DuelMode, difficulty: DuelDifficulty): numb
     case 'preguntados':
       return triviaTotal(PREGUNTADOS_CONFIG[difficulty].trivia);
     case 'sopa':
-      return SOPA_LEVELS[difficulty].wordCount;
+      return sopaTiming === 'completa' ? 1 : SOPA_LEVELS[difficulty].wordCount;
     case 'crucigrama':
       return CRUCI_DUEL_LEVELS[difficulty].rounds;
   }
 }
 
 /** Texto corto que explica cómo se juega la combinación elegida (menú, lobby y resumen). */
-export function describeDuelSetup(mode: DuelMode, difficulty: DuelDifficulty): string {
+export function describeDuelSetup(
+  mode: DuelMode,
+  difficulty: DuelDifficulty,
+  sopaTiming: SopaTiming = DEFAULT_SOPA_TIMING,
+): string {
   switch (mode) {
     case 'mixto': {
       const config = MIXTO_CONFIG[difficulty];
@@ -278,6 +313,9 @@ export function describeDuelSetup(mode: DuelMode, difficulty: DuelDifficulty): s
     }
     case 'sopa': {
       const config = SOPA_LEVELS[difficulty];
+      if (sopaTiming === 'completa') {
+        return `Sopa de ${config.rows}×${config.cols} con ${config.wordCount} palabras y ${Math.round(config.timeTotalMs / 1000)} s para encontrarlas todas.`;
+      }
       return `Sopa de ${config.rows}×${config.cols} con ${config.wordCount} palabras y ${Math.round(config.timePerWordMs / 1000)} s para cada una.`;
     }
     case 'crucigrama': {
@@ -724,7 +762,12 @@ export interface DuelSopaWord {
   word: string;
 }
 
-export interface DuelSopaRound {
+export interface DuelSopaPlacement {
+  wordId: number;
+  cells: number[];
+}
+
+interface DuelSopaBase {
   id: number;
   kind: 'sopa';
   source: 'sopa';
@@ -738,13 +781,27 @@ export interface DuelSopaRound {
   rows: number;
   cols: number;
   grid: string;
+  /** Todas las palabras de la sopa (para la lista de objetivos). */
+  words: DuelSopaWord[];
+}
+
+/** Sopa "por palabra": cada palabra es una ronda con su propio tiempo. */
+export interface DuelSopaWordRound extends DuelSopaBase {
+  sopaMode: 'palabra';
   wordId: number;
   targetWord: string;
   /** Casillas de la palabra objetivo, en el orden en que se colocó en la grilla. */
   answerCells: number[];
-  /** Todas las palabras de la sopa (para la lista de objetivos). */
-  words: DuelSopaWord[];
 }
+
+/** Sopa "tiempo completo": un único tablero y un reloj total para encontrar todas las palabras. */
+export interface DuelSopaBoardRound extends DuelSopaBase {
+  sopaMode: 'completa';
+  /** Ubicación de cada palabra del tablero (el jugador puede encontrarlas en cualquier orden). */
+  placements: DuelSopaPlacement[];
+}
+
+export type DuelSopaRound = DuelSopaWordRound | DuelSopaBoardRound;
 
 export interface DuelCruciRound {
   id: number;
@@ -875,11 +932,39 @@ function buildTriviaRounds(
   );
 }
 
-function buildSopaDeck(difficulty: DuelDifficulty, rng: Rng): DuelSopaRound[] {
+function buildSopaDeck(
+  difficulty: DuelDifficulty,
+  rng: Rng,
+  sopaTiming: SopaTiming,
+): DuelSopaRound[] {
   const puzzle = generateSopaPuzzle(difficulty, new Set(), rng);
   const mode = DUEL_MODE_META.sopa;
   const diff = DUEL_DIFFICULTY_META[difficulty];
   const words: DuelSopaWord[] = puzzle.words.map(({ id, word }) => ({ id, word }));
+  if (sopaTiming === 'completa') {
+    return [
+      {
+        id: 1,
+        kind: 'sopa',
+        source: 'sopa',
+        gameId: 'sopa',
+        title: mode.name,
+        accent: mode.accent,
+        eyebrow: `Sopa de letras · Tiempo completo · ${diff.label}`,
+        prompt: `Encontrá las ${words.length} palabras escondidas`,
+        timeLimitMs: puzzle.timeTotalMs,
+        sopaMode: 'completa',
+        rows: puzzle.rows,
+        cols: puzzle.cols,
+        grid: puzzle.grid,
+        words,
+        placements: puzzle.placements.map((placement) => ({
+          wordId: placement.wordId,
+          cells: [...placement.cells],
+        })),
+      },
+    ];
+  }
   const placements = shuffle(rng, puzzle.placements);
   return placements.map((placement, index) => {
     const word = puzzle.words.find((item) => item.id === placement.wordId);
@@ -894,6 +979,7 @@ function buildSopaDeck(difficulty: DuelDifficulty, rng: Rng): DuelSopaRound[] {
       eyebrow: `Sopa de letras · ${diff.label}`,
       prompt: `Encontrá ${word.word}`,
       timeLimitMs: puzzle.timePerWordMs,
+      sopaMode: 'palabra',
       rows: puzzle.rows,
       cols: puzzle.cols,
       grid: puzzle.grid,
@@ -924,19 +1010,20 @@ function buildCrucigramaDeck(difficulty: DuelDifficulty, rng: Rng): DuelCruciRou
 }
 
 /**
- * Arma la baraja de una partida según el modo y la dificultad:
+ * Arma la baraja de una partida según el modo, la dificultad y la modalidad de sopa:
  * - mixto: retos de minijuegos sin repetir + preguntas de cultura general.
  * - rapido: solo retos de opción múltiple de los juegos de Sinapsis.
  * - preguntados: solo preguntas de cultura general.
- * - sopa: un tablero de sopa de letras; cada palabra es una ronda.
+ * - sopa: por palabra (cada palabra es una ronda) o tiempo completo (una ronda con todo el tablero).
  * - crucigrama: pistas de palabras de los crucigramas de Sinapsis.
  */
 export function buildDuelDeck(
   mode: DuelMode = DEFAULT_DUEL_MODE,
   difficulty: DuelDifficulty = DEFAULT_DUEL_DIFFICULTY,
   rng: Rng = Math.random,
+  sopaTiming: SopaTiming = DEFAULT_SOPA_TIMING,
 ): DuelRound[] {
-  if (mode === 'sopa') return buildSopaDeck(difficulty, rng);
+  if (mode === 'sopa') return buildSopaDeck(difficulty, rng, sopaTiming);
   if (mode === 'crucigrama') return buildCrucigramaDeck(difficulty, rng);
 
   const rounds: DuelRound[] = [];
@@ -980,7 +1067,11 @@ export function buildDuelDeck(
    Puntuación y resultado de rondas
    ========================================================================== */
 
-/** Respuesta tal como viaja entre dispositivos: opción (quiz), casillas (sopa) o texto (crucigrama). */
+/**
+ * Respuesta tal como viaja entre dispositivos: opción (quiz), casillas o ids de palabras (sopa)
+ * o texto (crucigrama). En la sopa de tiempo completo el array contiene los ids de las palabras
+ * encontradas; en la sopa por palabra, las casillas de la palabra objetivo.
+ */
 export type DuelAnswerValue = number | number[] | string;
 
 export interface DuelAnswer {
@@ -1052,6 +1143,14 @@ export function normalizeDuelAnswerValue(round: DuelRound, raw: unknown): DuelAn
   }
   if (round.kind === 'sopa') {
     if (!Array.isArray(raw) || !raw.every((item) => typeof item === 'number')) return null;
+    if (round.sopaMode === 'completa') {
+      if (!raw.every((item) => Number.isInteger(item))) return null;
+      const validIds = new Set(round.words.map((word) => word.id));
+      const found = [...new Set(raw as number[])]
+        .filter((wordId) => validIds.has(wordId))
+        .sort((a, b) => a - b);
+      return found.length > 0 ? found : null;
+    }
     return straightLine(raw as number[], round.rows, round.cols);
   }
   if (typeof raw !== 'string') return null;
@@ -1061,14 +1160,24 @@ export function normalizeDuelAnswerValue(round: DuelRound, raw: unknown): DuelAn
 
 function matchesDuelAnswer(round: DuelRound, value: DuelAnswerValue): boolean {
   if (round.kind === 'quiz') return value === round.answer;
-  if (round.kind === 'sopa') return Array.isArray(value) && sameCells(value, round.answerCells);
+  if (round.kind === 'sopa') {
+    if (round.sopaMode === 'completa') {
+      return Array.isArray(value) && value.length >= round.words.length;
+    }
+    return Array.isArray(value) && sameCells(value, round.answerCells);
+  }
   return typeof value === 'string' && value === normalizeDuelWord(round.answerWord);
 }
 
 /** Respuesta correcta de una ronda, en el formato que usan los resultados y la revelación. */
 export function duelCorrectAnswer(round: DuelRound): DuelAnswerValue {
   if (round.kind === 'quiz') return round.answer;
-  if (round.kind === 'sopa') return [...round.answerCells];
+  if (round.kind === 'sopa') {
+    if (round.sopaMode === 'completa') {
+      return round.words.map((word) => word.id).sort((a, b) => a - b);
+    }
+    return [...round.answerCells];
+  }
   return normalizeDuelWord(round.answerWord);
 }
 
@@ -1080,10 +1189,14 @@ export interface DuelMatchSummary {
   hostCorrect: number;
   guestCorrect: number;
   rounds: number;
+  /** Solo en sopa de tiempo completo: palabras encontradas por cada jugador y total del tablero. */
+  hostWords?: number;
+  guestWords?: number;
+  totalWords?: number;
   winner: 'host' | 'guest' | 'draw';
 }
 
-/** 100 puntos por acertar + hasta 50 de bonus por rapidez. */
+/** 100 puntos por acierto + hasta 50 de bonus por rapidez. */
 export function scoreDuelAnswer(
   round: DuelRound,
   answer: DuelAnswer | null | undefined,
@@ -1096,6 +1209,21 @@ export function scoreDuelAnswer(
   const value = normalizeDuelAnswerValue(round, answer.value);
   if (value === null) {
     return { value: null, ms, correct: false, points: 0, speedBonus: 0 };
+  }
+  if (round.kind === 'sopa' && round.sopaMode === 'completa') {
+    // Tiempo completo: 100 pts por cada palabra encontrada y bonus de rapidez si completa el tablero.
+    const found = Array.isArray(value) ? value.length : 0;
+    const allFound = found >= round.words.length;
+    const speedBonus = allFound
+      ? Math.round(DUEL_SPEED_BONUS * clamp(1 - ms / limit, 0, 1))
+      : 0;
+    return {
+      value,
+      ms,
+      correct: allFound,
+      points: found * DUEL_BASE_POINTS + speedBonus,
+      speedBonus,
+    };
   }
   if (!matchesDuelAnswer(round, value)) {
     return { value, ms, correct: false, points: 0, speedBonus: 0 };
@@ -1143,8 +1271,11 @@ export function buildMatchSummary(params: {
   hostCorrect: number;
   guestCorrect: number;
   rounds: number;
+  hostWords?: number;
+  guestWords?: number;
+  totalWords?: number;
 }): DuelMatchSummary {
-  return {
+  const summary: DuelMatchSummary = {
     ...params,
     winner: duelWinner(
       params.hostScore,
@@ -1153,6 +1284,7 @@ export function buildMatchSummary(params: {
       params.guestCorrect,
     ),
   };
+  return summary;
 }
 
 /* ==========================================================================
@@ -1167,6 +1299,7 @@ export interface GuestHello {
 export interface DuelSetup {
   mode: DuelMode;
   difficulty: DuelDifficulty;
+  sopaTiming: SopaTiming;
 }
 
 export interface HostWelcome {
@@ -1175,13 +1308,15 @@ export interface HostWelcome {
   totalRounds: number;
   mode: DuelMode;
   difficulty: DuelDifficulty;
+  sopaTiming: SopaTiming;
 }
 
-/** El anfitrión cambió el juego o la dificultad mientras esperaba en la sala. */
+/** El anfitrión cambió el juego, la dificultad o la modalidad de sopa mientras esperaba en la sala. */
 export interface HostConfig {
   type: 'config';
   mode: DuelMode;
   difficulty: DuelDifficulty;
+  sopaTiming: SopaTiming;
   totalRounds: number;
 }
 
@@ -1192,6 +1327,7 @@ export interface HostStart {
   totalRounds: number;
   mode: DuelMode;
   difficulty: DuelDifficulty;
+  sopaTiming: SopaTiming;
   round: DuelRound;
 }
 
