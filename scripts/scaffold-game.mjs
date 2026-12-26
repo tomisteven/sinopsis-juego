@@ -79,7 +79,7 @@ export function generateStarterQuestion(
 `;
 
 const levels = `import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { StarterConfig } from './logic';
 
 const NAMES = [
@@ -92,11 +92,11 @@ const NAMES = [
 ];
 
 /**
- * Todos los juegos del catálogo tienen 30 niveles (6 por cada dificultad).
+ * Todos los juegos del catálogo tienen 30 niveles con 10 partidas cada uno (300 partidas).
  * Ajusta la progresión dentro de \`buildLevels\` y la lógica en \`logic.ts\`.
  */
 function buildLevels(): LevelDefinition<StarterConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
     const t = progressForLevel(id);
     const rounds = lerpInt(5, 16, t);
@@ -227,8 +227,8 @@ describe('${title}', () => {
     }
   });
 
-  it('tiene 30 niveles con dificultad y umbrales crecientes', () => {
-    expect(LEVELS).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con dificultad y umbrales crecientes', () => {
+    expect(LEVELS).toHaveLength(300);
     for (const level of LEVELS) {
       const [one, two, three] = level.targets;
       expect(one).toBeLessThan(two);
@@ -246,7 +246,7 @@ writeFileSync(join(gameDir, 'index.tsx'), component, 'utf8');
 
 console.log(`\n✔ Juego creado en src/games/${slug}/`);
 console.log('  ├─ index.tsx    (definición y componente)');
-console.log('  ├─ levels.ts    (30 niveles generados con levelHelpers)');
+console.log('  ├─ levels.ts    (300 partidas: 30 niveles × 10, generadas con levelHelpers)');
 console.log('  ├─ logic.ts     (lógica pura, fácil de testear)');
 console.log('  └─ logic.test.ts');
 console.log('\nSiguientes pasos:');

@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerp, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, SUBLEVELS_PER_LEVEL, baseLevelOf, lerp, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import { minHanoiMoves, type HanoiConfig } from './logic';
 
 const NAMES = [
@@ -24,11 +24,14 @@ function bandFor(id: number): [number, number, number] {
 }
 
 function buildLevels(): LevelDefinition<HanoiConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
-    const [start, end, disks] = bandFor(id);
-    const u = end === start ? 1 : (id - start) / (end - start);
+    const [start, end, disks] = bandFor(baseId);
+    const bandStartId = (start - 1) * SUBLEVELS_PER_LEVEL + 1;
+    const bandEndId = end * SUBLEVELS_PER_LEVEL;
+    const u = bandEndId === bandStartId ? 1 : (id - bandStartId) / (bandEndId - bandStartId);
     const minMoves = minHanoiMoves(disks);
     const slack = Math.max(3, Math.round(minMoves * lerp(0.9, 0.45, u)));
     const maxMoves = minMoves + slack;

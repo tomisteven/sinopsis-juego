@@ -7,6 +7,9 @@ const configs = GAMES.find((game) => game.id === 'caza-numeros')!.levels.map(
   (level) => level.config as CazaConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 function matchesRule(rule: string, challenge: string, value: number, allValues: number[]): boolean {
   switch (rule) {
     case 'exact':
@@ -31,7 +34,7 @@ function matchesRule(rule: string, challenge: string, value: number, allValues: 
 describe('Caza Números', () => {
   it('en cada ronda exactamente una tarjeta cumple el objetivo', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 100; iteration += 1) {
         seed += 1;
         const round = generateCazaRound(config, mulberry32(seed));

@@ -23,6 +23,7 @@ import type { GameDefinition, GameProps } from '../../types/game';
 import { formatClock } from '../../lib/format';
 import { sfx } from '../../lib/audio';
 import { CRUCI_LEVELS } from './levels';
+import { levelLabel } from '../levelHelpers';
 import {
   ERROR_PENALTY,
   HINT_PENALTY,
@@ -792,7 +793,7 @@ function CruciGame({ level, api }: GameProps<CruciConfig>) {
       <div className="cruci-topbar">
         <div className="cruci-topbar__title">
           <span className="cruci-topbar__badge">
-            <BookOpenText size={15} aria-hidden="true" /> Nivel {level.id}
+            <BookOpenText size={15} aria-hidden="true" /> Nivel {levelLabel(level.id)}
           </span>
           <strong>{level.name}</strong>
         </div>

@@ -7,17 +7,24 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { Check, ListChecks } from 'lucide-react';
+import { Check, Delete, ListChecks } from 'lucide-react';
 import { QuizOptions } from '../../components/quiz/QuizUI';
 import { sfx } from '../../lib/audio';
 import { QuizDisplay, RevealStage } from '../maraton-sinapsis/views';
 import {
+  RPS_CHOICES,
   normalizeDuelWord,
+  rpsBeats,
+  type DuelAnagramaRound,
   type DuelAnswerValue,
   type DuelCruciRound,
   type DuelQuizRound,
+  type DuelReflejoRound,
   type DuelRound,
+  type DuelRpsRound,
+  type DuelSimonRound,
   type DuelSopaRound,
+  type DuelTablaRound,
 } from './logic';
 import { findWordForSelection, lineBetween } from './sopa';
 
@@ -35,17 +42,27 @@ interface DuelQuestionProps {
   onProgress?: (wordIds: number[]) => void;
   onAnswer: (value: DuelAnswerValue) => void;
   onRevealDone: () => void;
+  /** Jugada del rival y su nombre, disponibles al revelar el resultado (p. ej. piedra, papel o tijera). */
+  rivalValue?: DuelAnswerValue | null;
+  rivalName?: string;
 }
 
 /**
  * Contenido interactivo de una ronda del duelo. Según el tipo de ronda muestra opciones
- * múltiples (con revelación previa si corresponde), la sopa de letras o las casillas del
- * crucigrama. La corrección recién se muestra cuando ambos respondieron o se agotó el tiempo.
+ * múltiples (con revelación previa si corresponde), la sopa de letras, el crucigrama o uno
+ * de los juegos interactivos (piedra, papel o tijera; reflejo; simón; palabras revueltas;
+ * tabla veloz). La corrección recién se muestra cuando ambos respondieron o se agotó el tiempo.
  */
 export function DuelQuestion(props: DuelQuestionProps) {
-  if (props.round.kind === 'quiz') return <QuizQuestion {...props} round={props.round} />;
-  if (props.round.kind === 'sopa') return <SopaQuestion {...props} round={props.round} />;
-  return <CruciQuestion {...props} round={props.round} />;
+  const { round } = props;
+  if (round.kind === 'quiz') return <QuizQuestion {...props} round={round} />;
+  if (round.kind === 'sopa') return <SopaQuestion {...props} round={round} />;
+  if (round.kind === 'crucigrama') return <CruciQuestion {...props} round={round} />;
+  if (round.kind === 'rps') return <RpsQuestion {...props} round={round} />;
+  if (round.kind === 'reflejo') return <ReflejoQuestion {...props} round={round} />;
+  if (round.kind === 'simon') return <SimonQuestion {...props} round={round} />;
+  if (round.kind === 'anagrama') return <AnagramaQuestion {...props} round={round} />;
+  return <TablaQuestion {...props} round={round} />;
 }
 
 /* ==========================================================================
@@ -632,6 +649,667 @@ function CruciQuestion({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Piedra, papel o tijera
+   ========================================================================== */
+
+function RpsQuestion({
+  phase,
+  value,
+  rivalValue,
+  rivalName,
+  onAnswer,
+}: DuelQuestionProps & { round: DuelRpsRound }) {
+  const answering = phase === 'answering';
+  const selected = typeof value === 'number' ? value : null;
+  const rival = typeof rivalValue === 'number' ? rivalValue : null;
+  const result = phase === 'result';
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+
+  useEffect(() => {
+    if (!answering) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (selectedRef.current !== null) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      const map: Record<string, number> = { '1': 0, '2': 1, '3': 2, a: 0, b: 1, c: 2 };
+      const choice = map[event.key.toLowerCase()];
+      if (choice !== undefined) {
+        event.preventDefault();
+        onAnswerRef.current(choice);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [answering]);
+
+  let status = 'Elegí una mano: el rival no ve tu jugada hasta que ambos eligen.';
+  let statusTone: 'ok' | 'bad' | '' = '';
+  if (phase === 'waiting') {
+    status = selected === null ? 'Se acabó tu tiempo.' : 'Jugada enviada. Esperando la del rival…';
+  } else if (result) {
+    if (selected === null && rival === null) {
+      status = 'Nadie eligió jugada: ronda sin puntos.';
+    } else if (selected === null) {
+      status = 'No elegiste a tiempo.';
+      statusTone = 'bad';
+    } else if (rival === null) {
+      status = 'El rival no eligió a tiempo: ronda para vos.';
+      statusTone = 'ok';
+    } else if (selected === rival) {
+      status = 'Empate: los dos eligieron lo mismo.';
+    } else if (rpsBeats(selected, rival)) {
+      status = '¡Ganaste la ronda!';
+      statusTone = 'ok';
+    } else {
+      status = `${rivalName ?? 'El rival'} se lleva la ronda.`;
+      statusTone = 'bad';
+    }
+  }
+
+  return (
+    <div className={`duel-question duel-rps ${result ? 'is-result' : ''}`}>
+      <div className="duel-rps-choices" role="group" aria-label="Elegí tu jugada">
+        {RPS_CHOICES.map((choice, index) => {
+          const picked = selected === index;
+          const rivalPicked = result && rival === index;
+          const classes = [
+            'duel-rps-choice',
+            `duel-rps-choice--${index}`,
+            picked ? 'is-picked' : '',
+            rivalPicked ? 'is-rival' : '',
+          ];
+          if (result && picked && rival !== null) {
+            classes.push(rpsBeats(index, rival) ? 'is-win' : index === rival ? 'is-tie' : 'is-lose');
+          }
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              className={classes.filter(Boolean).join(' ')}
+              disabled={!answering}
+              onClick={() => onAnswerRef.current(index)}
+              aria-label={`${choice.name}${picked ? ' (elegida)' : ''}`}
+              aria-pressed={picked}
+              data-rps-choice={index}
+            >
+              <span className="duel-rps-emoji" aria-hidden="true">
+                {choice.emoji}
+              </span>
+              <span className="duel-rps-name">{choice.name}</span>
+              <span className="duel-rps-tags">
+                {picked && <em className="duel-rps-tag">Vos</em>}
+                {rivalPicked && (
+                  <em className="duel-rps-tag duel-rps-tag--rival">{rivalName ?? 'Rival'}</em>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p
+        className={`duel-rps-status ${statusTone ? `is-${statusTone}` : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {status}
+      </p>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Reflejo Verde
+   ========================================================================== */
+
+function ReflejoQuestion({
+  round,
+  phase,
+  value,
+  onAnswer,
+}: DuelQuestionProps & { round: DuelReflejoRound }) {
+  const answering = phase === 'answering';
+  const [stage, setStage] = useState<'wait' | 'go'>('wait');
+  const stageRef = useRef<'wait' | 'go'>('wait');
+  const answeringRef = useRef(answering);
+  answeringRef.current = answering;
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+
+  useEffect(() => {
+    if (!answering) return;
+    stageRef.current = 'wait';
+    setStage('wait');
+    const timer = window.setTimeout(() => {
+      if (!answeringRef.current) return;
+      stageRef.current = 'go';
+      setStage('go');
+      sfx.play('go');
+    }, round.waitMs);
+    return () => window.clearTimeout(timer);
+  }, [answering, round.id, round.waitMs]);
+
+  const tapPad = () => {
+    if (!answeringRef.current) return;
+    onAnswerRef.current(stageRef.current === 'go' ? 1 : 0);
+  };
+  const tapRef = useRef(tapPad);
+  tapRef.current = tapPad;
+
+  useEffect(() => {
+    if (!answering) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        tapRef.current();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [answering]);
+
+  const falseStart = value === 0;
+  const touched = value === 1;
+  const padState = answering ? stage : falseStart ? 'false' : touched ? 'touched' : 'missed';
+  const padText = answering
+    ? stage === 'go'
+      ? '¡AHORA!'
+      : 'Esperá el verde…'
+    : falseStart
+      ? 'Salida en falso'
+      : touched
+        ? '¡Tocaste el verde!'
+        : 'Sin respuesta';
+  const padSub = answering
+    ? stage === 'go'
+      ? '¡Tocá el panel!'
+      : 'No toques todavía: el panel se va a poner verde.'
+    : falseStart
+      ? 'Tocaste antes de que apareciera el verde.'
+      : touched
+        ? 'Tu tiempo de reacción está en el resultado.'
+        : 'Se agotó el tiempo de la ronda.';
+
+  return (
+    <div className={`duel-question duel-reflejo ${answering && stage === 'go' ? 'is-go' : ''}`}>
+      <button
+        type="button"
+        className={`duel-reflejo-pad is-${padState}`}
+        onClick={tapPad}
+        disabled={!answering}
+        aria-label={
+          answering
+            ? stage === 'go'
+              ? '¡Ahora! Tocá el panel verde'
+              : 'Esperá el verde. No toques todavía'
+            : padText
+        }
+      >
+        <span className="duel-reflejo-kicker">
+          {answering && stage === 'wait' ? 'Reflejo Verde' : answering ? '¡Luz verde!' : 'Ronda terminada'}
+        </span>
+        <strong>{padText}</strong>
+        <span className="duel-reflejo-sub">{padSub}</span>
+      </button>
+      {answering && (
+        <p className="duel-reflejo-hint">
+          Tocá el panel (o la barra espaciadora) apenas se ponga verde. Si tocás antes, es salida en
+          falso.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Simón Duelo
+   ========================================================================== */
+
+function SimonQuestion({
+  round,
+  phase,
+  value,
+  onAnswer,
+  onRevealDone,
+}: DuelQuestionProps & { round: DuelSimonRound }) {
+  const revealing = phase === 'reveal';
+  const answering = phase === 'answering';
+  const [activePad, setActivePad] = useState<number | null>(null);
+  const [entered, setEntered] = useState<number[]>([]);
+  const [wrongPad, setWrongPad] = useState<number | null>(null);
+  const enteredRef = useRef<number[]>([]);
+  const failedRef = useRef(false);
+  const answeringRef = useRef(answering);
+  answeringRef.current = answering;
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+  const onRevealDoneRef = useRef(onRevealDone);
+  onRevealDoneRef.current = onRevealDone;
+
+  useEffect(() => {
+    if (!revealing) return;
+    const timers: number[] = [];
+    const step = round.flashMs + round.gapMs;
+    const lead = 380;
+    round.sequence.forEach((pad, index) => {
+      timers.push(window.setTimeout(() => setActivePad(pad), lead + index * step));
+      timers.push(window.setTimeout(() => setActivePad(null), lead + index * step + round.flashMs));
+    });
+    timers.push(
+      window.setTimeout(() => {
+        setActivePad(null);
+        onRevealDoneRef.current();
+      }, lead + round.sequence.length * step + 120),
+    );
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      setActivePad(null);
+    };
+  }, [revealing, round.id, round.sequence, round.flashMs, round.gapMs]);
+
+  useEffect(() => {
+    enteredRef.current = [];
+    failedRef.current = false;
+    setEntered([]);
+    setWrongPad(null);
+  }, [round.id]);
+
+  const tapPad = (pad: number) => {
+    if (!answeringRef.current || failedRef.current) return;
+    const current = enteredRef.current;
+    if (current.length >= round.sequence.length) return;
+    const expected = round.sequence[current.length];
+    const next = [...current, pad];
+    enteredRef.current = next;
+    setEntered(next);
+    if (pad !== expected) {
+      failedRef.current = true;
+      setWrongPad(pad);
+      sfx.play('wrong');
+      onAnswerRef.current(next.join(''));
+      return;
+    }
+    sfx.play('select');
+    if (next.length >= round.sequence.length) {
+      sfx.play('correct');
+      onAnswerRef.current(next.join(''));
+    }
+  };
+  const tapPadRef = useRef(tapPad);
+  tapPadRef.current = tapPad;
+
+  useEffect(() => {
+    if (!answering) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      const digit = Number(event.key);
+      if (Number.isInteger(digit) && digit >= 1 && digit <= round.pads) {
+        event.preventDefault();
+        tapPadRef.current(digit - 1);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [answering, round.pads]);
+
+  const solved = typeof value === 'string' && value === round.sequence.join('');
+  const failed = typeof value === 'string' && value !== round.sequence.join('');
+
+  let status: string;
+  if (revealing) status = `Mirá la secuencia de ${round.sequence.length} luces…`;
+  else if (answering)
+    status =
+      entered.length === 0
+        ? `Repetí la secuencia de ${round.sequence.length} luces.`
+        : `Vas ${entered.length} de ${round.sequence.length}…`;
+  else if (solved) status = '¡Secuencia correcta!';
+  else if (failed) status = 'Secuencia incorrecta.';
+  else status = 'Sin respuesta.';
+
+  return (
+    <div className={`duel-question duel-simon ${revealing ? 'is-reveal' : ''}`}>
+      <div
+        className={`duel-simon-board duel-simon-board--pads-${round.pads}`}
+        role="group"
+        aria-label={`${round.pads} paneles de colores`}
+      >
+        {Array.from({ length: round.pads }, (_, pad) => {
+          const lit = revealing && activePad === pad;
+          const pressed = !revealing && entered.includes(pad);
+          const wrong = wrongPad === pad;
+          return (
+            <button
+              key={pad}
+              type="button"
+              className={`duel-simon-pad duel-simon-pad--${pad} ${lit ? 'is-lit' : ''} ${
+                pressed ? 'is-pressed' : ''
+              } ${wrong ? 'is-wrong' : ''}`}
+              disabled={!answering}
+              onClick={() => tapPad(pad)}
+              aria-label={`Panel ${pad + 1}`}
+              data-simon-pad={pad}
+            />
+          );
+        })}
+      </div>
+      <p
+        className={`duel-simon-status ${solved ? 'is-ok' : failed ? 'is-bad' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        {status}
+      </p>
+      {!revealing && !answering && (
+        <p className="duel-simon-solution">
+          Secuencia: <strong>{round.sequence.map((pad) => pad + 1).join(' · ')}</strong>
+        </p>
+      )}
+      {revealing && (
+        <p className="duel-simon-hint">
+          Observá con atención: cuando termine la demostración vas a poder repetirla.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Palabras Revueltas (anagrama)
+   ========================================================================== */
+
+function AnagramaQuestion({
+  round,
+  phase,
+  value,
+  onAnswer,
+}: DuelQuestionProps & { round: DuelAnagramaRound }) {
+  const answering = phase === 'answering';
+  const [used, setUsed] = useState<number[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const usedRef = useRef<number[]>([]);
+  const answeringRef = useRef(answering);
+  answeringRef.current = answering;
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+  const noticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    usedRef.current = [];
+    setUsed([]);
+    setNotice(null);
+  }, [round.id]);
+
+  useEffect(
+    () => () => {
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    },
+    [],
+  );
+
+  const flashNotice = (text: string) => {
+    setNotice(text);
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => {
+      noticeTimerRef.current = null;
+      setNotice(null);
+    }, 1700);
+  };
+
+  const placeTile = (tileIndex: number) => {
+    if (!answeringRef.current) return;
+    const current = usedRef.current;
+    if (current.includes(tileIndex) || current.length >= round.answerWord.length) return;
+    const next = [...current, tileIndex];
+    usedRef.current = next;
+    setUsed(next);
+    setNotice(null);
+    const word = next.map((index) => round.letters[index]).join('');
+    if (word.length === round.answerWord.length) {
+      if (word === round.answerWord) {
+        sfx.play('correct');
+        onAnswerRef.current(word);
+      } else {
+        sfx.play('tick');
+        flashNotice('Casi: probá otro orden.');
+      }
+    } else {
+      sfx.play('select');
+    }
+  };
+  const removeLast = () => {
+    if (!answeringRef.current || usedRef.current.length === 0) return;
+    const next = usedRef.current.slice(0, -1);
+    usedRef.current = next;
+    setUsed(next);
+    setNotice(null);
+    sfx.play('tick');
+  };
+  const placeRef = useRef(placeTile);
+  placeRef.current = placeTile;
+  const removeRef = useRef(removeLast);
+  removeRef.current = removeLast;
+
+  useEffect(() => {
+    if (!answering) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        removeRef.current();
+        return;
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const word = usedRef.current.map((index) => round.letters[index]).join('');
+        if (word === round.answerWord) onAnswerRef.current(word);
+        return;
+      }
+      if (event.key.length === 1) {
+        const letter = normalizeDuelWord(event.key);
+        if (letter.length !== 1) return;
+        const tileIndex = round.letters.findIndex(
+          (candidate, index) => candidate === letter && !usedRef.current.includes(index),
+        );
+        if (tileIndex >= 0) {
+          event.preventDefault();
+          placeRef.current(tileIndex);
+        }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [answering, round.answerWord, round.letters]);
+
+  const formed = used.map((index) => round.letters[index]).join('');
+  const showingResult = phase === 'result';
+  const solved = showingResult && typeof value === 'string' && value === round.answerWord;
+
+  return (
+    <div className={`duel-question duel-anagrama ${showingResult ? 'is-result' : ''}`}>
+      <div
+        className="duel-anagrama-slots"
+        style={{ ['--len' as string]: round.answerWord.length } as CSSProperties}
+        role="img"
+        aria-label={`Palabra de ${round.answerWord.length} letras: ${formed || 'vacía'}`}
+      >
+        {Array.from({ length: round.answerWord.length }, (_, index) => {
+          const letter = formed[index] ?? '';
+          const isNext = answering && index === formed.length;
+          return (
+            <span
+              key={index}
+              className={`duel-anagrama-slot ${letter ? 'is-filled' : ''} ${
+                isNext ? 'is-next' : ''
+              }`}
+            >
+              {letter || '\u00A0'}
+            </span>
+          );
+        })}
+      </div>
+      <div className="duel-anagrama-tiles" role="group" aria-label="Letras desordenadas">
+        {round.letters.map((letter, index) => {
+          const isUsed = used.includes(index);
+          return (
+            <button
+              key={`${index}-${letter}`}
+              type="button"
+              className={`duel-anagrama-tile ${isUsed ? 'is-used' : ''}`}
+              onClick={() => placeTile(index)}
+              disabled={!answering || isUsed}
+              aria-label={`Letra ${letter}${isUsed ? ' (usada)' : ''}`}
+              data-anagrama-tile={index}
+            >
+              {letter}
+            </button>
+          );
+        })}
+      </div>
+      <div className="duel-anagrama-actions">
+        <span
+          className={`duel-anagrama-notice ${notice ? 'is-bad' : ''}`}
+          role="status"
+          aria-live="polite"
+        >
+          {notice ??
+            (answering
+              ? 'Tocá las letras en orden para formar la palabra.'
+              : solved
+                ? '¡Palabra correcta!'
+                : '\u00A0')}
+        </span>
+        {answering && (
+          <button
+            type="button"
+            className="btn btn--secondary duel-anagrama-undo"
+            onClick={removeLast}
+            disabled={used.length === 0}
+          >
+            <Delete size={15} aria-hidden="true" /> Borrar
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================================================
+   Tabla Veloz
+   ========================================================================== */
+
+function TablaQuestion({
+  round,
+  phase,
+  value,
+  onAnswer,
+}: DuelQuestionProps & { round: DuelTablaRound }) {
+  const answering = phase === 'answering';
+  const total = round.tiles.length;
+  const [found, setFound] = useState<number[]>([]);
+  const [wrongTile, setWrongTile] = useState<number | null>(null);
+  const foundRef = useRef<number[]>([]);
+  const answeringRef = useRef(answering);
+  answeringRef.current = answering;
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+  const wrongTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    foundRef.current = [];
+    setFound([]);
+    setWrongTile(null);
+  }, [round.id]);
+
+  useEffect(
+    () => () => {
+      if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
+    },
+    [],
+  );
+
+  const handleTile = (number: number) => {
+    if (!answeringRef.current) return;
+    const current = foundRef.current;
+    if (current.includes(number)) return;
+    const expected = round.order === 'asc' ? current.length + 1 : total - current.length;
+    if (number !== expected) {
+      sfx.play('tick');
+      setWrongTile(number);
+      if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = window.setTimeout(() => {
+        wrongTimerRef.current = null;
+        setWrongTile(null);
+      }, 280);
+      return;
+    }
+    const next = [...current, number];
+    foundRef.current = next;
+    setFound(next);
+    setWrongTile(null);
+    sfx.play('select');
+    if (next.length >= total) {
+      sfx.play('correct');
+      onAnswerRef.current(total);
+    }
+  };
+
+  const expected = round.order === 'asc' ? found.length + 1 : total - found.length;
+  const complete = typeof value === 'number' && value === total;
+
+  return (
+    <div className={`duel-question duel-tabla ${phase === 'result' ? 'is-result' : ''}`}>
+      <div
+        className="duel-tabla-grid"
+        style={{ ['--n' as string]: round.size } as CSSProperties}
+        role="group"
+        aria-label={`Tabla de ${round.size} por ${round.size}: tocá los números en orden`}
+      >
+        {round.tiles.map((number) => {
+          const isFound = found.includes(number);
+          const isWrong = wrongTile === number;
+          return (
+            <button
+              key={number}
+              type="button"
+              className={`duel-tabla-cell ${isFound ? 'is-found' : ''} ${
+                isWrong ? 'is-wrong' : ''
+              }`}
+              onClick={() => handleTile(number)}
+              disabled={!answering || isFound}
+              aria-label={`Número ${number}`}
+              data-tabla-number={number}
+            >
+              {number}
+            </button>
+          );
+        })}
+      </div>
+      <p className="duel-tabla-status" role="status" aria-live="polite">
+        {answering ? (
+          <>
+            Tocá el <strong>{expected}</strong> · {found.length}/{total}
+          </>
+        ) : complete ? (
+          '¡Tabla completa!'
+        ) : (
+          'Tabla incompleta.'
+        )}
+      </p>
     </div>
   );
 }

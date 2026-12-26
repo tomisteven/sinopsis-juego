@@ -23,6 +23,7 @@ import { useAppState } from '../store/store';
 import { getGlobalStats } from '../store/selectors';
 import { playerLevelFromXp } from '../lib/scoring';
 import { formatNumber, localDayKey } from '../lib/format';
+import { levelLabel } from '../games/levelHelpers';
 import { getDailyChallenge } from '../lib/daily';
 import { GameCard } from '../components/GameCard';
 
@@ -161,7 +162,7 @@ export function HomePage() {
             <p className="daily-card__tagline">{daily.game.tagline}</p>
 
             <div className="daily-card__level">
-              <span className="daily-card__nv">Nv. {daily.level.id}</span>
+              <span className="daily-card__nv">Nv. {levelLabel(daily.level.id)}</span>
               <div>
                 <strong>{daily.level.name}</strong>
                 <span>
@@ -270,13 +271,14 @@ export function HomePage() {
           </h2>
           <p>
             Cada uno juega desde su celular, iPad o computadora. Creá una sala, pasá el código de 4
-            letras y conectá los dos dispositivos: elegí entre sopa de letras, crucigrama,
-            preguntados, mente rápida o el mixto clásico, con 4 niveles de dificultad y puntos
-            extra por rapidez.
+            letras y conectá los dos dispositivos: elegí entre 10 juegos (Mixto, Mente rápida,
+            Preguntados, Sopa de letras, Crucigrama, Piedra, Papel o Tijera, Reflejo Verde, Simón
+            Duelo, Palabras Revueltas y Tabla Veloz), con 4 niveles de dificultad y puntos extra por
+            rapidez.
           </p>
           <div className="duel-banner__tags">
             <span>2 dispositivos en vivo</span>
-            <span>5 juegos · 4 dificultades</span>
+            <span>10 juegos · 4 dificultades</span>
             <span>Misma Wi-Fi o a distancia</span>
           </div>
         </div>
@@ -294,7 +296,7 @@ export function HomePage() {
         <div className="marathon-banner__glow" aria-hidden="true" />
         <div className="marathon-banner__copy">
           <span className="eyebrow">
-            <Flame size={14} aria-hidden="true" /> Supervivencia · 30 niveles
+            <Flame size={14} aria-hidden="true" /> Supervivencia · 30 niveles × 10 partidas
           </span>
           <h2 id="maraton-title">
             Maratón Sinapsis: <span>hasta que te confundas</span>
@@ -302,12 +304,13 @@ export function HomePage() {
           <p>
             Los 17 juegos en una sola racha. Cada acierto suma puntos según la dificultad y la
             velocidad, la dificultad sube cada 4 retos y el primer fallo termina la partida.
-            Treinta niveles, revelaciones, tableros y reflejos con ranking propio.
+            Treinta niveles con 10 partidas cada uno (300 en total), revelaciones, tableros y
+            reflejos con ranking propio.
           </p>
           <div className="marathon-banner__tags">
             <span>17 juegos en rotación</span>
             <span>Un fallo y se acaba</span>
-            <span>30 niveles · ranking propio</span>
+            <span>300 partidas · ranking propio</span>
           </div>
         </div>
         <div className="marathon-banner__actions">

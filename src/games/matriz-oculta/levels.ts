@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import type { MatrizConfig, MatrizKind } from './logic';
 
 const NAMES = [
@@ -26,13 +26,14 @@ function sizeFor(id: number): 2 | 3 | 4 {
 }
 
 function buildLevels(): LevelDefinition<MatrizConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(8, 22, t);
     const timeLimitMs = Math.round((50 + t * 70) / 5) * 5_000;
-    const size = sizeFor(id);
-    const kinds = kindsFor(id);
+    const size = sizeFor(baseId);
+    const kinds = kindsFor(baseId);
     const maxBase = lerpInt(6, 20, t);
     const config: MatrizConfig = { rounds, timeLimitMs, size, kinds, maxBase };
     const summary = `Matriz ${size}×${size} con ${kinds.length} ${kinds.length === 1 ? 'tipo' : 'tipos'} de patrón y números hasta ${maxBase * 4}. ${rounds} rondas en ${Math.round(

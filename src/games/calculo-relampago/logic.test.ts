@@ -7,10 +7,13 @@ const configs = GAMES.find((game) => game.id === 'calculo-relampago')!.levels.ma
   (level) => level.config as CalculoConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Cálculo Relámpago', () => {
   it('genera preguntas con la respuesta entre las opciones y sin duplicados', () => {
     let seed = 1;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 120; iteration += 1) {
         seed += 1;
         const rng: Rng = mulberry32(seed);

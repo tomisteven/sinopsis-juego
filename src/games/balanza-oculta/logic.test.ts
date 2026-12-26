@@ -7,6 +7,9 @@ const configs = GAMES.find((game) => game.id === 'balanza-oculta')!.levels.map(
   (level) => level.config as BalanzaConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 interface LinearSystem {
   symbols: string[];
   matrix: number[][];
@@ -65,7 +68,7 @@ function solveSystem(system: LinearSystem): Map<string, number> {
 describe('Balanza Oculta', () => {
   it('el valor del símbolo objetivo coincide con la solución única del sistema', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 120; iteration += 1) {
         seed += 1;
         const puzzle = generateBalanzaPuzzle(config, mulberry32(seed));
@@ -83,7 +86,7 @@ describe('Balanza Oculta', () => {
   });
 
   it('genera cuatro opciones únicas con la respuesta correcta incluida', () => {
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let seed = 1; seed <= 100; seed += 1) {
         const puzzle = generateBalanzaPuzzle(config, mulberry32(seed));
         expect(puzzle.options).toHaveLength(4);

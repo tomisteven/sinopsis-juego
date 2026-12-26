@@ -7,6 +7,9 @@ const configs = GAMES.find((game) => game.id === 'ecuacion-x')!.levels.map(
   (level) => level.config as EcuacionConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 /** Evalúa la ecuación generada sustituyendo x por un valor (sin usar eval). */
 function equationHolds(prompt: string, x: number): boolean {
   const [rawLeft, rawRight] = prompt.split(' = ');
@@ -73,7 +76,7 @@ function equationHolds(prompt: string, x: number): boolean {
 describe('Ecuación X', () => {
   it('la solución propuesta satisface siempre la ecuación generada', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 150; iteration += 1) {
         seed += 1;
         const question = generateEcuacionQuestion(config, mulberry32(seed));

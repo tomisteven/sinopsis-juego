@@ -7,9 +7,12 @@ const configs = GAMES.find((game) => game.id === 'memoria-gemela')!.levels.map(
   (level) => level.config as MemoriaConfig,
 );
 
+// Muestra representativa de las 300 partidas (una cada 20 + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Memoria Gemela', () => {
   it('crea un mazo con parejas exactas, ids únicos y símbolos distintos', () => {
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let seed = 1; seed <= 30; seed += 1) {
         const deck = createDeck(config.pairs, mulberry32(seed));
         expect(deck).toHaveLength(config.pairs * 2);

@@ -17,10 +17,13 @@ const configs = GAMES.find((game) => game.id === 'camara-de-digitos')!.levels.ma
   (level) => level.config as CamaraConfig,
 );
 
+// Muestra representativa de las 300 partidas (una cada 20 + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Cámara de Dígitos', () => {
-  it('hay 30 niveles con longitudes crecientes y tiempos de exhibición razonables', () => {
-    expect(configs).toHaveLength(30);
-    for (const config of configs) {
+  it('hay 300 partidas (30 niveles × 10) con longitudes crecientes y tiempos de exhibición razonables', () => {
+    expect(configs).toHaveLength(300);
+    for (const config of sampleConfigs) {
       expect(config.rounds).toBeGreaterThanOrEqual(5);
       expect(config.startDigits).toBeGreaterThanOrEqual(4);
       expect(config.step).toBe(1);

@@ -1,5 +1,5 @@
 import { shuffle, type Rng } from '../../lib/random';
-import { CRUCI_LEVELS } from '../crucigrama-criollo/levels';
+import { CRUCI_BASE_LEVELS } from '../crucigrama-criollo/levels';
 import type { DuelDifficulty } from './logic';
 
 export interface CruciDuelLevelConfig {
@@ -24,8 +24,8 @@ export interface CruciDuelEntry {
   sourceLevel: number;
 }
 
-/** Todas las palabras y pistas de los 30 crucigramas de Sinapsis. */
-export const CRUCI_DUEL_POOL: readonly CruciDuelEntry[] = CRUCI_LEVELS.flatMap((level) =>
+/** Todas las palabras y pistas de los 30 crucigramas base de Sinapsis. */
+export const CRUCI_DUEL_POOL: readonly CruciDuelEntry[] = CRUCI_BASE_LEVELS.flatMap((level) =>
   level.config.entries.map((entry) => ({
     answer: entry.answer,
     clue: entry.clue,

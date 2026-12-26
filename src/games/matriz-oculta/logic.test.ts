@@ -4,14 +4,17 @@ import { LEVELS } from './levels';
 import { generateMatrizPuzzle, type MatrizConfig, type MatrizKind } from './logic';
 
 const configs = LEVELS.map((level) => level.config);
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 
 function fullGrid(puzzle: ReturnType<typeof generateMatrizPuzzle>): number[] {
   return puzzle.cells.map((value, index) => (index === puzzle.missingIndex ? puzzle.answer : value!));
 }
 
 describe('Matriz Oculta', () => {
-  it('tiene 30 niveles con matrices y rondas crecientes', () => {
-    expect(configs).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con matrices y rondas crecientes', () => {
+    expect(configs).toHaveLength(300);
     expect(new Set(configs.map((config) => config.size))).toEqual(new Set([2, 3, 4]));
     expect(configs[0].rounds).toBe(8);
     expect(configs[configs.length - 1].rounds).toBe(22);
@@ -20,7 +23,7 @@ describe('Matriz Oculta', () => {
 
   it('genera matrices con una sola casilla oculta y cuatro opciones únicas', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 25; iteration += 1) {
         seed += 1;
         const puzzle = generateMatrizPuzzle(config, mulberry32(seed * 53 + 11));

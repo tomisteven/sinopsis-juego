@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { makeLevel, tieredTargets } from '../levelHelpers';
+import { SUBLEVELS_PER_LEVEL, makeLevel, tieredTargets } from '../levelHelpers';
 import type { TablaConfig } from './logic';
 
 const NAMES = [
@@ -46,14 +46,20 @@ const PLAN: readonly [3 | 4 | 5, 'asc' | 'desc', number][] = [
 ];
 
 function buildLevels(): LevelDefinition<TablaConfig>[] {
-  return PLAN.map(([size, order, seconds], index) => {
-    const id = index + 1;
-    const config: TablaConfig = { size, order, timeLimitMs: seconds * 1000 };
-    const total = size * size;
-    const orderText =
-      order === 'asc' ? `del 1 al ${total} en orden ascendente` : `del ${total} al 1 en orden inverso`;
-    const summary = `Tabla ${size}×${size}: ${orderText}. ${seconds} segundos para completarla sin fallos.`;
-    return makeLevel(id, NAMES, config, summary, tieredTargets(id, [420, 640, 800]));
+  return PLAN.flatMap(([size, order, seconds], planIndex) => {
+    const baseId = planIndex + 1;
+    return Array.from({ length: SUBLEVELS_PER_LEVEL }, (_, subIndex) => {
+      const sublevel = subIndex + 1;
+      const id = (baseId - 1) * SUBLEVELS_PER_LEVEL + sublevel;
+      // Cada partida del nivel recorta segundos para apretar el ritmo.
+      const adjustedSeconds = Math.max(20, seconds - (sublevel - 1) * 2);
+      const config: TablaConfig = { size, order, timeLimitMs: adjustedSeconds * 1000 };
+      const total = size * size;
+      const orderText =
+        order === 'asc' ? `del 1 al ${total} en orden ascendente` : `del ${total} al 1 en orden inverso`;
+      const summary = `Tabla ${size}×${size}: ${orderText}. ${adjustedSeconds} segundos para completarla sin fallos.`;
+      return makeLevel(id, NAMES, config, summary, tieredTargets(id, [420, 640, 800]));
+    });
   });
 }
 

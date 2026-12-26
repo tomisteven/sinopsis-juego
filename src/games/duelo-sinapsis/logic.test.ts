@@ -11,6 +11,7 @@ import {
   DUEL_MODE_META,
   DUEL_SPEED_BONUS,
   QUIZ_GAME_IDS,
+  RPS_CHOICES,
   SOPA_TIMINGS,
   SOPA_TIMING_META,
   TRIVIA_BANK,
@@ -32,14 +33,21 @@ import {
   normalizeRoomCode,
   resolveDuelRound,
   roomPeerId,
+  rpsBeats,
+  rpsChoiceLabel,
   scoreDuelAnswer,
+  type DuelAnagramaRound,
   type DuelCruciRound,
   type DuelDifficulty,
   type DuelMode,
   type DuelQuizRound,
+  type DuelReflejoRound,
   type DuelRound,
+  type DuelRpsRound,
+  type DuelSimonRound,
   type DuelSopaBoardRound,
   type DuelSopaWordRound,
+  type DuelTablaRound,
   type SopaTiming,
 } from './logic';
 import {
@@ -70,6 +78,13 @@ function sopaBoardRounds(deck: DuelRound[]): DuelSopaBoardRound[] {
 
 function cruciRounds(deck: DuelRound[]): DuelCruciRound[] {
   return deck.filter((round): round is DuelCruciRound => round.kind === 'crucigrama');
+}
+
+function roundsOfKind<K extends DuelRound['kind']>(
+  deck: DuelRound[],
+  kind: K,
+): Extract<DuelRound, { kind: K }>[] {
+  return deck.filter((round) => round.kind === kind) as Extract<DuelRound, { kind: K }>[];
 }
 
 function triviaQuestionFor(round: DuelQuizRound) {
@@ -132,8 +147,19 @@ describe('Duelo Sinapsis · códigos de sala', () => {
 });
 
 describe('Duelo Sinapsis · modos y dificultad', () => {
-  it('ofrece 5 juegos y 4 dificultades con metadatos completos', () => {
-    expect(DUEL_MODES).toEqual(['mixto', 'rapido', 'preguntados', 'sopa', 'crucigrama']);
+  it('ofrece 10 juegos y 4 dificultades con metadatos completos', () => {
+    expect(DUEL_MODES).toEqual([
+      'mixto',
+      'rapido',
+      'preguntados',
+      'sopa',
+      'crucigrama',
+      'rps',
+      'reflejo',
+      'simon',
+      'anagrama',
+      'tabla',
+    ]);
     expect(DUEL_DIFFICULTIES).toEqual(['facil', 'normal', 'dificil', 'maestro']);
     expect(DUEL_MODES).toContain(DEFAULT_DUEL_MODE);
     expect(DUEL_DIFFICULTIES).toContain(DEFAULT_DUEL_DIFFICULTY);
@@ -159,6 +185,11 @@ describe('Duelo Sinapsis · modos y dificultad', () => {
     expect(isDuelMode('preguntados')).toBe(true);
     expect(isDuelMode('rapido')).toBe(true);
     expect(isDuelMode('mixto')).toBe(true);
+    expect(isDuelMode('rps')).toBe(true);
+    expect(isDuelMode('reflejo')).toBe(true);
+    expect(isDuelMode('simon')).toBe(true);
+    expect(isDuelMode('anagrama')).toBe(true);
+    expect(isDuelMode('tabla')).toBe(true);
     expect(isDuelMode('ajedrez')).toBe(false);
     expect(isDuelMode(null)).toBe(false);
     expect(isDuelMode(3)).toBe(false);
@@ -195,6 +226,12 @@ describe('Duelo Sinapsis · modos y dificultad', () => {
     }
     expect(duelRoundCount('crucigrama', 'facil')).toBe(6);
     expect(duelRoundCount('crucigrama', 'maestro')).toBe(10);
+    expect(duelRoundCount('rps', 'facil')).toBe(5);
+    expect(duelRoundCount('rps', 'maestro')).toBe(11);
+    expect(duelRoundCount('reflejo', 'normal')).toBe(6);
+    expect(duelRoundCount('simon', 'dificil')).toBe(7);
+    expect(duelRoundCount('anagrama', 'maestro')).toBe(10);
+    expect(duelRoundCount('tabla', 'facil')).toBe(5);
 
     for (const mode of DUEL_MODES) {
       for (const difficulty of DUEL_DIFFICULTIES) {
@@ -214,6 +251,11 @@ describe('Duelo Sinapsis · modos y dificultad', () => {
     expect(describeDuelSetup('preguntados', 'facil')).toContain('20 s cada una');
     expect(describeDuelSetup('preguntados', 'maestro')).toContain('20 s cada una');
     expect(describeDuelSetup('crucigrama', 'maestro')).toContain('10 pistas');
+    expect(describeDuelSetup('rps', 'normal')).toContain('piedra, papel o tijera');
+    expect(describeDuelSetup('reflejo', 'facil')).toContain('reflejos');
+    expect(describeDuelSetup('simon', 'normal')).toContain('5 luces');
+    expect(describeDuelSetup('anagrama', 'dificil')).toContain('palabras revueltas');
+    expect(describeDuelSetup('tabla', 'maestro')).toContain('del 25 al 1');
   });
 });
 
@@ -1074,7 +1116,16 @@ describe('Duelo Sinapsis · cobertura de todos los modos', () => {
           expect(round.prompt.trim().length).toBeGreaterThan(3);
           expect(round.title.trim().length).toBeGreaterThan(3);
           expect(round.timeLimitMs).toBeGreaterThanOrEqual(3500);
-          expect(['quiz', 'sopa', 'crucigrama']).toContain(round.kind);
+          expect([
+            'quiz',
+            'sopa',
+            'crucigrama',
+            'rps',
+            'reflejo',
+            'simon',
+            'anagrama',
+            'tabla',
+          ]).toContain(round.kind);
         }
       }
     }
@@ -1096,5 +1147,303 @@ describe('Duelo Sinapsis · cobertura de todos los modos', () => {
         }
       }
     }
+  });
+});
+
+describe('Duelo Sinapsis · juegos interactivos', () => {
+  it('Piedra, papel o tijera: resuelve victorias, empates y ausencias', () => {
+    expect(RPS_CHOICES.map((choice) => choice.name)).toEqual(['Piedra', 'Papel', 'Tijera']);
+    expect(rpsBeats(0, 2)).toBe(true); // piedra vence a tijera
+    expect(rpsBeats(1, 0)).toBe(true); // papel vence a piedra
+    expect(rpsBeats(2, 1)).toBe(true); // tijera vence a papel
+    expect(rpsBeats(0, 1)).toBe(false);
+    expect(rpsBeats(1, 1)).toBe(false);
+    expect(rpsChoiceLabel(0)).toContain('Piedra');
+    expect(rpsChoiceLabel(null)).toBe('sin jugada');
+
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      const deck = buildDuelDeck('rps', difficulty, mulberry32(11));
+      expect(deck).toHaveLength(duelRoundCount('rps', difficulty));
+      const rounds = roundsOfKind(deck, 'rps');
+      expect(rounds).toHaveLength(deck.length);
+      for (const round of rounds) {
+        expect(round.title).toBe('Piedra, Papel o Tijera');
+        expect(round.accent).toBe(DUEL_MODE_META.rps.accent);
+        expect(round.prompt).toBe('Elegí tu jugada');
+        expect(normalizeDuelAnswerValue(round, 0)).toBe(0);
+        expect(normalizeDuelAnswerValue(round, 2)).toBe(2);
+        expect(normalizeDuelAnswerValue(round, 3)).toBeNull();
+        expect(normalizeDuelAnswerValue(round, '0')).toBeNull();
+      }
+    }
+    const rpsRound: DuelRpsRound = roundsOfKind(
+      buildDuelDeck('rps', 'normal', mulberry32(5)),
+      'rps',
+    )[0];
+    expect(rpsRound.timeLimitMs).toBe(10_000);
+    // Papel (host) vence a Piedra (guest): host suma 100 + bonus por rapidez.
+    const win = resolveDuelRound(rpsRound, { value: 1, ms: 2000 }, { value: 0, ms: 500 });
+    expect(win.host).toMatchObject({
+      value: 1,
+      correct: true,
+      points: DUEL_BASE_POINTS + 40,
+      speedBonus: 40,
+    });
+    expect(win.guest).toMatchObject({ value: 0, correct: false, points: 0, speedBonus: 0 });
+    expect(win.correct).toBe(1);
+    // Empate: nadie suma.
+    const tie = resolveDuelRound(rpsRound, { value: 2, ms: 1000 }, { value: 2, ms: 1000 });
+    expect(tie.host.points).toBe(0);
+    expect(tie.guest.points).toBe(0);
+    expect(tie.host.correct).toBe(false);
+    expect(tie.guest.correct).toBe(false);
+    // Si el rival no elige, gana quien eligió.
+    const alone = resolveDuelRound(rpsRound, null, { value: 0, ms: 8000 });
+    expect(alone.host).toMatchObject({ value: null, correct: false, points: 0 });
+    expect(alone.guest).toMatchObject({
+      value: 0,
+      correct: true,
+      points: DUEL_BASE_POINTS + 10,
+    });
+    const nobody = resolveDuelRound(rpsRound, null, null);
+    expect(nobody.host.points + nobody.guest.points).toBe(0);
+    // Tijera (guest) vence a Papel (host).
+    const guestWin = resolveDuelRound(rpsRound, { value: 1, ms: 1000 }, { value: 2, ms: 1000 });
+    expect(guestWin.host.correct).toBe(false);
+    expect(guestWin.guest.correct).toBe(true);
+    expect(guestWin.correct).toBe(2);
+  });
+
+  it('Reflejo Verde: esperas dentro del rango, salidas en falso y bonus por reacción', () => {
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      const deck = buildDuelDeck('reflejo', difficulty, mulberry32(77));
+      expect(deck).toHaveLength(duelRoundCount('reflejo', difficulty));
+      const rounds = roundsOfKind(deck, 'reflejo');
+      expect(rounds).toHaveLength(deck.length);
+      for (const round of rounds) {
+        expect(round.waitMs).toBeGreaterThanOrEqual(900);
+        expect(round.waitMs).toBeLessThanOrEqual(3800);
+        expect(round.waitMs % 100).toBe(0);
+        expect(round.timeLimitMs).toBe(round.waitMs + round.maxReactionMs + 900);
+        expect(round.timeLimitMs).toBeGreaterThanOrEqual(3500);
+      }
+    }
+    const rounds = roundsOfKind(buildDuelDeck('reflejo', 'normal', mulberry32(8)), 'reflejo');
+    const round: DuelReflejoRound = rounds[0];
+    expect(round.maxReactionMs).toBe(2300);
+    // Tocar a los 300 ms del verde: 100 pts + bonus proporcional.
+    const fast = scoreDuelAnswer(round, { value: 1, ms: round.waitMs + 300 });
+    expect(fast).toMatchObject({ value: 1, ms: 300, correct: true });
+    expect(fast.speedBonus).toBe(Math.round(DUEL_SPEED_BONUS * (1 - 300 / 2300)));
+    expect(fast.points).toBe(DUEL_BASE_POINTS + fast.speedBonus);
+    // Tocar tarde: sin bonus.
+    const slow = scoreDuelAnswer(round, {
+      value: 1,
+      ms: round.waitMs + round.maxReactionMs + 500,
+    });
+    expect(slow).toMatchObject({
+      value: 1,
+      ms: round.maxReactionMs,
+      correct: true,
+      points: DUEL_BASE_POINTS,
+      speedBonus: 0,
+    });
+    // Salida en falso: 0 puntos.
+    expect(scoreDuelAnswer(round, { value: 0, ms: 400 })).toMatchObject({
+      value: 0,
+      correct: false,
+      points: 0,
+      speedBonus: 0,
+    });
+    expect(normalizeDuelAnswerValue(round, 2)).toBeNull();
+    expect(scoreDuelAnswer(round, null)).toMatchObject({
+      value: null,
+      correct: false,
+      points: 0,
+    });
+    expect(duelCorrectAnswer(round)).toBe(1);
+    const result = resolveDuelRound(
+      round,
+      { value: 0, ms: 300 },
+      { value: 1, ms: round.waitMs + 250 },
+    );
+    expect(result.host).toMatchObject({ value: 0, correct: false, points: 0 });
+    expect(result.guest).toMatchObject({ value: 1, ms: 250, correct: true });
+  });
+
+  it('Simón Duelo: secuencias válidas, repetición exacta y errores', () => {
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      const deck = buildDuelDeck('simon', difficulty, mulberry32(123));
+      expect(deck).toHaveLength(duelRoundCount('simon', difficulty));
+      const rounds = roundsOfKind(deck, 'simon');
+      expect(rounds).toHaveLength(deck.length);
+      for (const round of rounds) {
+        expect(round.pads === 4 || round.pads === 6).toBe(true);
+        expect(round.sequence.length).toBeGreaterThanOrEqual(4);
+        expect(
+          round.sequence.every(
+            (pad) => Number.isInteger(pad) && pad >= 0 && pad < round.pads,
+          ),
+        ).toBe(true);
+        expect(round.timeLimitMs).toBeGreaterThanOrEqual(4000);
+        expect(round.flashMs).toBeGreaterThan(0);
+        expect(round.gapMs).toBeGreaterThan(0);
+      }
+    }
+    const round: DuelSimonRound = roundsOfKind(
+      buildDuelDeck('simon', 'normal', mulberry32(9)),
+      'simon',
+    )[0];
+    expect(round.pads).toBe(4);
+    expect(round.sequence).toHaveLength(5);
+    const correct = round.sequence.join('');
+    expect(normalizeDuelAnswerValue(round, correct)).toBe(correct);
+    expect(normalizeDuelAnswerValue(round, '')).toBeNull();
+    expect(normalizeDuelAnswerValue(round, '01234')).toBeNull();
+    expect(normalizeDuelAnswerValue(round, 'abc')).toBeNull();
+    expect(duelCorrectAnswer(round)).toBe(correct);
+    expect(scoreDuelAnswer(round, { value: correct, ms: 0 })).toMatchObject({
+      value: correct,
+      correct: true,
+      points: DUEL_BASE_POINTS + DUEL_SPEED_BONUS,
+      speedBonus: DUEL_SPEED_BONUS,
+    });
+    expect(scoreDuelAnswer(round, { value: correct, ms: round.timeLimitMs })).toMatchObject({
+      correct: true,
+      points: DUEL_BASE_POINTS,
+      speedBonus: 0,
+    });
+    const wrong = `${round.sequence.slice(0, -1).join('')}${
+      (round.sequence[round.sequence.length - 1] + 1) % round.pads
+    }`;
+    expect(wrong).not.toBe(correct);
+    expect(scoreDuelAnswer(round, { value: wrong, ms: 1000 })).toMatchObject({
+      correct: false,
+      points: 0,
+    });
+    expect(scoreDuelAnswer(round, { value: '0', ms: 1000 })).toMatchObject({
+      value: '0',
+      correct: false,
+      points: 0,
+    });
+    expect(scoreDuelAnswer(round, null)).toMatchObject({
+      value: null,
+      correct: false,
+      points: 0,
+    });
+  });
+
+  it('Palabras Revueltas: anagramas con pista, letras revueltas y validación', () => {
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      const deck = buildDuelDeck('anagrama', difficulty, mulberry32(31));
+      expect(deck).toHaveLength(duelRoundCount('anagrama', difficulty));
+      const rounds = roundsOfKind(deck, 'anagrama');
+      expect(rounds).toHaveLength(deck.length);
+      expect(new Set(rounds.map((round) => round.answerWord)).size).toBe(rounds.length);
+      for (const round of rounds) {
+        expect(round.answerWord).toMatch(/^[A-ZÑ]{4,12}$/);
+        expect(round.prompt.length).toBeGreaterThan(15);
+        expect(round.letters).toHaveLength(round.answerWord.length);
+        expect([...round.letters].sort().join('')).toBe([...round.answerWord].sort().join(''));
+        expect(round.timeLimitMs).toBeGreaterThanOrEqual(10_000);
+        if (new Set(round.answerWord).size > 1) {
+          expect(round.letters.join('')).not.toBe(round.answerWord);
+        }
+        expect(normalizeDuelAnswerValue(round, round.answerWord.toLowerCase())).toBe(
+          round.answerWord,
+        );
+        expect(duelCorrectAnswer(round)).toBe(round.answerWord);
+      }
+    }
+    const round: DuelAnagramaRound = roundsOfKind(
+      buildDuelDeck('anagrama', 'facil', mulberry32(4)),
+      'anagrama',
+    )[0];
+    expect(round.timeLimitMs).toBe(14_000);
+    expect(scoreDuelAnswer(round, { value: round.answerWord.toLowerCase(), ms: 0 })).toMatchObject({
+      value: round.answerWord,
+      correct: true,
+      points: DUEL_BASE_POINTS + DUEL_SPEED_BONUS,
+    });
+    expect(scoreDuelAnswer(round, { value: 'ZZZZ', ms: 1000 })).toMatchObject({
+      correct: false,
+      points: 0,
+    });
+    expect(scoreDuelAnswer(round, { value: '   ', ms: 1000 })).toMatchObject({
+      value: null,
+      correct: false,
+    });
+    expect(scoreDuelAnswer(round, null)).toMatchObject({ value: null, points: 0 });
+    expect(buildDuelDeck('anagrama', 'normal', mulberry32(55))).toEqual(
+      buildDuelDeck('anagrama', 'normal', mulberry32(55)),
+    );
+  });
+
+  it('Tabla Veloz: tableros permutados, orden y puntuación solo al completar', () => {
+    const expected: Record<
+      DuelDifficulty,
+      { size: 3 | 4 | 5; order: 'asc' | 'desc'; limit: number }
+    > = {
+      facil: { size: 3, order: 'asc', limit: 12_000 },
+      normal: { size: 4, order: 'asc', limit: 18_000 },
+      dificil: { size: 4, order: 'desc', limit: 16_000 },
+      maestro: { size: 5, order: 'desc', limit: 24_000 },
+    };
+    for (const difficulty of DUEL_DIFFICULTIES) {
+      const deck = buildDuelDeck('tabla', difficulty, mulberry32(61));
+      expect(deck).toHaveLength(duelRoundCount('tabla', difficulty));
+      const rounds = roundsOfKind(deck, 'tabla');
+      expect(rounds).toHaveLength(deck.length);
+      for (const round of rounds) {
+        const spec = expected[difficulty];
+        const total = spec.size * spec.size;
+        expect(round.size).toBe(spec.size);
+        expect(round.order).toBe(spec.order);
+        expect(round.timeLimitMs).toBe(spec.limit);
+        expect(round.tiles).toHaveLength(total);
+        expect([...round.tiles].sort((a, b) => a - b)).toEqual(
+          Array.from({ length: total }, (_, index) => index + 1),
+        );
+        expect(round.prompt).toBe(
+          spec.order === 'asc' ? `Tocá del 1 al ${total}` : `Tocá del ${total} al 1`,
+        );
+        expect(normalizeDuelAnswerValue(round, total)).toBe(total);
+        expect(normalizeDuelAnswerValue(round, 0)).toBe(0);
+        expect(normalizeDuelAnswerValue(round, total + 1)).toBeNull();
+        expect(normalizeDuelAnswerValue(round, 1.5)).toBeNull();
+        expect(normalizeDuelAnswerValue(round, '25')).toBeNull();
+        expect(duelCorrectAnswer(round)).toBe(total);
+      }
+    }
+    const round: DuelTablaRound = roundsOfKind(
+      buildDuelDeck('tabla', 'facil', mulberry32(2)),
+      'tabla',
+    )[0];
+    expect(scoreDuelAnswer(round, { value: 9, ms: 0 })).toMatchObject({
+      value: 9,
+      correct: true,
+      points: DUEL_BASE_POINTS + DUEL_SPEED_BONUS,
+      speedBonus: DUEL_SPEED_BONUS,
+    });
+    expect(scoreDuelAnswer(round, { value: 9, ms: 6000 })).toMatchObject({
+      correct: true,
+      points: DUEL_BASE_POINTS + 25,
+      speedBonus: 25,
+    });
+    expect(scoreDuelAnswer(round, { value: 8, ms: 1000 })).toMatchObject({
+      value: 8,
+      correct: false,
+      points: 0,
+    });
+    expect(scoreDuelAnswer(round, null)).toMatchObject({
+      value: null,
+      correct: false,
+      points: 0,
+    });
+    const deck = buildDuelDeck('tabla', 'facil', mulberry32(3));
+    const boards = new Set(
+      deck.map((item) => (item.kind === 'tabla' ? item.tiles.join(',') : '')),
+    );
+    expect(boards.size).toBeGreaterThan(1);
   });
 });

@@ -3,8 +3,8 @@ import { LEVELS } from './levels';
 import { estimateParHits, nextSpawnDelay, scoreTopo } from './logic';
 
 describe('Topo Loco', () => {
-  it('tiene 30 niveles con ritmo creciente y meta calculada', () => {
-    expect(LEVELS).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con ritmo creciente y meta calculada', () => {
+    expect(LEVELS).toHaveLength(300);
     const first = LEVELS[0].config;
     const last = LEVELS[LEVELS.length - 1].config;
     expect(last.timeLimitMs).toBeGreaterThan(first.timeLimitMs);

@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import type { PatronConfig, PatternType } from './logic';
 
 const NAMES = [
@@ -21,12 +21,13 @@ function typesFor(id: number): PatternType[] {
 }
 
 function buildLevels(): LevelDefinition<PatronConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(8, 22, t);
     const timeLimitMs = Math.round((50 + t * 75) / 5) * 5_000;
-    const types = typesFor(id);
+    const types = typesFor(baseId);
     const maxStep = lerpInt(8, 20, t);
     const config: PatronConfig = { rounds, timeLimitMs, types, maxStep };
     const summary = `${types.length} familias de patrones y saltos hasta ${maxStep}. ${rounds} secuencias en ${Math.round(timeLimitMs / 1000)} segundos.`;

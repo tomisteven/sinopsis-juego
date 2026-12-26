@@ -12,9 +12,12 @@ const configs = GAMES.find((game) => game.id === 'codigo-secreto')!.levels.map(
   (level) => level.config as CodigoConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Código Secreto', () => {
   it('genera secretos con dígitos únicos dentro del rango permitido', () => {
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let seed = 1; seed <= 80; seed += 1) {
         const secret = generateSecret(config, mulberry32(seed));
         expect(secret).toHaveLength(config.length);

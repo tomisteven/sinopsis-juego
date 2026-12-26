@@ -1,5 +1,6 @@
 import type { LevelDefinition } from '../../types/game';
-import type { CruciConfig } from './logic';
+import { SUBLEVELS_PER_LEVEL } from '../levelHelpers';
+import type { CruciConfig, CruciEntry } from './logic';
 
 /**
  * 24 crucigramas base + 6 nuevos (30 en total) de cultura general y español rioplatense.
@@ -1005,8 +1006,8 @@ const NEW_LEVELS: LevelDefinition<CruciConfig>[] = [
 
 const DIFFICULTY_ORDER = ['Fácil', 'Medio', 'Difícil', 'Experto', 'Maestro'];
 
-/** 30 crucigramas ordenados por dificultad y renumerados de 1 a 30. */
-export const CRUCI_LEVELS: LevelDefinition<CruciConfig>[] = [...BASE_LEVELS, ...NEW_LEVELS]
+/** 30 crucigramas base ordenados por dificultad y renumerados de 1 a 30. */
+export const CRUCI_BASE_LEVELS: LevelDefinition<CruciConfig>[] = [...BASE_LEVELS, ...NEW_LEVELS]
   .map((level, index) => ({ level, index }))
   .sort((a, b) => {
     const diff =
@@ -1014,3 +1015,53 @@ export const CRUCI_LEVELS: LevelDefinition<CruciConfig>[] = [...BASE_LEVELS, ...
     return diff !== 0 ? diff : a.index - b.index;
   })
   .map(({ level }, index) => ({ ...level, id: index + 1 }));
+
+/** Índices de celda (en rows.join('')) que ocupa una palabra del crucigrama. */
+function entryCells(config: CruciConfig, entry: CruciEntry): number[] {
+  const cols = config.rows[0].length;
+  const cells: number[] = [];
+  for (let i = 0; i < entry.answer.length; i += 1) {
+    const row = entry.row + (entry.dir === 'down' ? i : 0);
+    const col = entry.col + (entry.dir === 'across' ? i : 0);
+    cells.push(row * cols + col);
+  }
+  return cells;
+}
+
+/**
+ * Letras reveladas de una partida: la 1 conserva todas las pistas originales del crucigrama y
+ * las siguientes van quitando letras extra hasta dejar solo una pista por palabra en la 10.
+ */
+function givensForSublevel(config: CruciConfig, sublevel: number): number[] {
+  const base = [...new Set(config.givens)].sort((a, b) => a - b);
+  if (sublevel <= 1) return base;
+  const baseSet = new Set(base);
+  const essential = new Set<number>();
+  for (const entry of config.entries) {
+    const given = entryCells(config, entry).find((cell) => baseSet.has(cell));
+    if (given !== undefined) essential.add(given);
+  }
+  const extra = base.filter((cell) => !essential.has(cell));
+  const keepExtra = Math.round(
+    extra.length * ((SUBLEVELS_PER_LEVEL - sublevel) / (SUBLEVELS_PER_LEVEL - 1)),
+  );
+  return [...essential, ...extra.slice(0, keepExtra)].sort((a, b) => a - b);
+}
+
+/**
+ * 300 partidas jugables: cada uno de los 30 crucigramas base se juega en 10 partidas de
+ * dificultad creciente (ids consecutivos: nivel 1 → ids 1..10, nivel 2 → 11..20, etc.).
+ */
+export const CRUCI_LEVELS: LevelDefinition<CruciConfig>[] = CRUCI_BASE_LEVELS.flatMap((level) =>
+  Array.from({ length: SUBLEVELS_PER_LEVEL }, (_, index) => {
+    const sublevel = index + 1;
+    return {
+      ...level,
+      id: (level.id - 1) * SUBLEVELS_PER_LEVEL + sublevel,
+      config: {
+        ...level.config,
+        givens: givensForSublevel(level.config, sublevel),
+      },
+    };
+  }),
+);

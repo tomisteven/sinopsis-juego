@@ -35,11 +35,11 @@ function normalizeText(text: string): string {
 }
 
 const EXPECTED_DIFFICULTIES: Difficulty[] = [
-  ...Array.from({ length: 6 }, () => 'Fácil' as const),
-  ...Array.from({ length: 6 }, () => 'Medio' as const),
-  ...Array.from({ length: 6 }, () => 'Difícil' as const),
-  ...Array.from({ length: 6 }, () => 'Experto' as const),
-  ...Array.from({ length: 6 }, () => 'Maestro' as const),
+  ...Array.from({ length: 60 }, () => 'Fácil' as const),
+  ...Array.from({ length: 60 }, () => 'Medio' as const),
+  ...Array.from({ length: 60 }, () => 'Difícil' as const),
+  ...Array.from({ length: 60 }, () => 'Experto' as const),
+  ...Array.from({ length: 60 }, () => 'Maestro' as const),
 ];
 
 const GIVEN_RANGES: Record<Difficulty, [number, number]> = {
@@ -50,9 +50,9 @@ const GIVEN_RANGES: Record<Difficulty, [number, number]> = {
   Maestro: [0.1, 0.16],
 };
 
-describe('crucigrama criollo · datos de los 24 niveles', () => {
-  it('tiene 30 niveles consecutivos con dificultad creciente y metas válidas', () => {
-    expect(CRUCI_LEVELS).toHaveLength(30);
+describe('crucigrama criollo · datos de los 30 niveles y 300 partidas', () => {
+  it('tiene 300 partidas consecutivas (30 niveles × 10) con dificultad creciente y metas válidas', () => {
+    expect(CRUCI_LEVELS).toHaveLength(300);
     CRUCI_LEVELS.forEach((level, index) => {
       expect(level.id).toBe(index + 1);
       expect(level.name.length).toBeGreaterThan(3);
@@ -68,13 +68,19 @@ describe('crucigrama criollo · datos de los 24 niveles', () => {
     const byDifficulty = (['Fácil', 'Medio', 'Difícil', 'Experto', 'Maestro'] as Difficulty[]).map(
       (difficulty) => CRUCI_LEVELS.filter((level) => level.difficulty === difficulty).length,
     );
-    expect(byDifficulty).toEqual([6, 6, 6, 6, 6]);
+    expect(byDifficulty).toEqual([60, 60, 60, 60, 60]);
   });
 
   it('todos los crucigramas son consistentes, conexos, con pistas propias y sin repetir palabras', () => {
     const usedAnswers = new Map<string, number>();
+    // Muestra profunda: primera, sexta y última partida de cada nivel (60 crucigramas de 300).
+    const deepSample = CRUCI_LEVELS.filter(
+      (_, index) => index % 10 === 0 || index % 10 === 5 || index % 10 === 9,
+    );
 
-    for (const level of CRUCI_LEVELS) {
+    for (const level of deepSample) {
+      // La primera partida de cada nivel es el crucigrama base; las otras 9 son variantes con menos pistas.
+      const isBaseGame = (level.id - 1) % 10 === 0;
       const { rows, entries, givens } = level.config;
       const cols = rows[0].length;
       expect(rows.length, `filas ${level.name}`).toBeGreaterThanOrEqual(6);
@@ -90,11 +96,13 @@ describe('crucigrama criollo · datos de los 24 niveles', () => {
         expect(entry.answer, `${level.name}: respuesta`).toMatch(/^[A-ZÑ]{4,12}$/);
         expect(local.has(entry.answer), `${level.name}: ${entry.answer} repetida`).toBe(false);
         local.add(entry.answer);
-        expect(
-          usedAnswers.has(entry.answer),
-          `${entry.answer} ya apareció en el nivel ${usedAnswers.get(entry.answer)}`,
-        ).toBe(false);
-        usedAnswers.set(entry.answer, level.id);
+        if (isBaseGame) {
+          expect(
+            usedAnswers.has(entry.answer),
+            `${entry.answer} ya apareció en el nivel ${usedAnswers.get(entry.answer)}`,
+          ).toBe(false);
+          usedAnswers.set(entry.answer, level.id);
+        }
 
         expect(entry.clue.length, `${level.name}: pista de ${entry.answer}`).toBeGreaterThan(15);
         const clueText = normalizeText(entry.clue);
@@ -167,8 +175,15 @@ describe('crucigrama criollo · datos de los 24 niveles', () => {
 
       const ratio = givens.length / nonBlock.length;
       const [minRatio, maxRatio] = GIVEN_RANGES[level.difficulty];
-      expect(ratio, `${level.name}: proporción de letras reveladas`).toBeGreaterThanOrEqual(minRatio);
       expect(ratio, `${level.name}: proporción de letras reveladas`).toBeLessThanOrEqual(maxRatio);
+      if (isBaseGame) {
+        expect(ratio, `${level.name}: proporción de letras reveladas`).toBeGreaterThanOrEqual(
+          minRatio,
+        );
+      } else {
+        // Las variantes van quitando pistas: siempre queda al menos una por palabra.
+        expect(ratio, `${level.name}: al menos una pista por palabra`).toBeGreaterThan(0);
+      }
 
       const initial = createInitialLetters(board);
       let preloaded = 0;

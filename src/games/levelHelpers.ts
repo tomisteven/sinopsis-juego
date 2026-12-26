@@ -1,7 +1,10 @@
 import type { Difficulty, LevelDefinition } from '../types/game';
 
-/** Todos los juegos del catálogo tienen exactamente esta cantidad de niveles. */
-export const LEVEL_COUNT = 30;
+/** Cada juego tiene 30 niveles y cada nivel se divide en 10 partidas (subniveles). */
+export const BASE_LEVEL_COUNT = 30;
+export const SUBLEVELS_PER_LEVEL = 10;
+/** Total de niveles/partidas jugables del catálogo por juego: 30 × 10 = 300. */
+export const LEVEL_COUNT = BASE_LEVEL_COUNT * SUBLEVELS_PER_LEVEL;
 
 export type LevelTier = 0 | 1 | 2 | 3 | 4;
 
@@ -15,17 +18,37 @@ export const DIFFICULTY_BY_TIER: readonly Difficulty[] = [
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'] as const;
 
-/** 6 niveles por dificultad: 1-6 Fácil, 7-12 Medio, 13-18 Difícil, 19-24 Experto, 25-30 Maestro. */
-export function tierForLevel(levelId: number, total = LEVEL_COUNT): LevelTier {
-  const index = Math.max(0, Math.min(total - 1, levelId - 1));
-  return Math.min(4, Math.floor((index / total) * 5)) as LevelTier;
+/** Nivel "grupo" (1..30) al que pertenece una partida (id 1..300). */
+export function baseLevelOf(levelId: number): number {
+  const safe = Math.max(1, Math.floor(levelId));
+  return Math.min(BASE_LEVEL_COUNT, Math.floor((safe - 1) / SUBLEVELS_PER_LEVEL) + 1);
 }
 
-export function difficultyForLevel(levelId: number, total = LEVEL_COUNT): Difficulty {
-  return DIFFICULTY_BY_TIER[tierForLevel(levelId, total)];
+/** Partida dentro del nivel (1..10). */
+export function sublevelOf(levelId: number): number {
+  const safe = Math.max(1, Math.floor(levelId));
+  return ((safe - 1) % SUBLEVELS_PER_LEVEL) + 1;
 }
 
-/** Progreso global 0..1 a lo largo de todos los niveles (0 en el nivel 1, 1 en el último). */
+/** Etiqueta compacta de una partida: nivel 1 partida 3 → "1.3". */
+export function levelLabel(levelId: number): string {
+  return `${baseLevelOf(levelId)}.${sublevelOf(levelId)}`;
+}
+
+/**
+ * 6 niveles (60 partidas) por dificultad:
+ * niveles 1-6 Fácil, 7-12 Medio, 13-18 Difícil, 19-24 Experto y 25-30 Maestro.
+ */
+export function tierForLevel(levelId: number): LevelTier {
+  const base = baseLevelOf(levelId);
+  return Math.min(4, Math.floor(((base - 1) / BASE_LEVEL_COUNT) * 5)) as LevelTier;
+}
+
+export function difficultyForLevel(levelId: number): Difficulty {
+  return DIFFICULTY_BY_TIER[tierForLevel(levelId)];
+}
+
+/** Progreso global 0..1 a lo largo de todas las partidas (0 en la 1, 1 en la 300). */
 export function progressForLevel(levelId: number, total = LEVEL_COUNT): number {
   return total <= 1 ? 0 : (levelId - 1) / (total - 1);
 }
@@ -78,8 +101,9 @@ export function tieredTargets(
 }
 
 /**
- * Crea un nivel con nombre único a partir de 6 nombres base y el número romano de la dificultad.
- * Ej.: nivel 1 → "Calentamiento I"; nivel 30 → "Leyenda V".
+ * Crea una partida con nombre de nivel único a partir de 6 nombres base y el número romano
+ * de la dificultad. Todas las partidas de un mismo nivel comparten nombre; se distinguen
+ * por su id (1..300) y su etiqueta "nivel.partida" (p. ej. 3.7).
  */
 export function makeLevel<T>(
   id: number,
@@ -89,7 +113,8 @@ export function makeLevel<T>(
   targets: readonly [number, number, number],
 ): LevelDefinition<T> {
   const tier = tierForLevel(id);
-  const stage = baseNames[(id - 1) % baseNames.length] ?? baseNames[0] ?? 'Nivel';
+  const base = baseLevelOf(id);
+  const stage = baseNames[(base - 1) % baseNames.length] ?? baseNames[0] ?? 'Nivel';
   return {
     id,
     name: `${stage} ${ROMAN[tier]}`,

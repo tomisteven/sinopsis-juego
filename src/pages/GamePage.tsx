@@ -32,6 +32,13 @@ import type {
   Stars,
 } from '../types/game';
 import { getGameById } from '../games/registry';
+import {
+  BASE_LEVEL_COUNT,
+  SUBLEVELS_PER_LEVEL,
+  baseLevelOf,
+  levelLabel,
+  sublevelOf,
+} from '../games/levelHelpers';
 import { getCategory } from '../data/categories';
 import { useAppState, submitRun, getAppState } from '../store/store';
 import { getGameStats, getLeaderboard, getRunRank } from '../store/selectors';
@@ -333,7 +340,8 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
                   {category.name}
                 </span>
                 <span className="game-hero__count">
-                  {game.levels.length} niveles · {game.levels.length * 3} estrellas
+                  {BASE_LEVEL_COUNT} niveles · {game.levels.length} partidas ·{' '}
+                  {game.levels.length * 3} estrellas
                 </span>
               </div>
               <h1>{game.title}</h1>
@@ -373,7 +381,7 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
               <>
                 <div className="stage-toolbar">
                   <div className="stage-toolbar__level">
-                    <span className="stage-toolbar__badge">Nv. {selectedLevel.id}</span>
+                    <span className="stage-toolbar__badge">Nv. {levelLabel(selectedLevel.id)}</span>
                     <span>{selectedLevel.name}</span>
                   </div>
                   <div className="stage-toolbar__actions">
@@ -439,37 +447,56 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
               </header>
 
               <div className="level-list">
-                {game.levels.map((level) => {
-                  const progress = state.progress[game.id]?.[level.id];
-                  const active = level.id === selectedLevel.id;
-                  const stars: Stars = progress?.stars ?? 0;
+                {Array.from({ length: BASE_LEVEL_COUNT }, (_, groupIndex) => {
+                  const groupLevels = game.levels.slice(
+                    groupIndex * SUBLEVELS_PER_LEVEL,
+                    (groupIndex + 1) * SUBLEVELS_PER_LEVEL,
+                  );
+                  if (groupLevels.length === 0) return null;
+                  const baseNumber = groupIndex + 1;
                   return (
-                    <button
-                      key={level.id}
-                      type="button"
-                      className={`level-item ${active ? 'is-active' : ''}`}
-                      onClick={() => handleSelectLevel(level.id)}
-                      disabled={phase === 'playing'}
-                      aria-current={active ? 'true' : undefined}
-                    >
-                      <span className="level-item__num">{level.id}</span>
-                      <span className="level-item__info">
-                        <span className="level-item__name">{level.name}</span>
-                        <span className="level-item__meta">
-                          <span className={`difficulty difficulty--${difficultyTone(level.difficulty)}`}>
-                            {level.difficulty}
-                          </span>
-                          <span className="level-item__best">
-                            {progress ? `${formatNumber(progress.bestScore)} pts` : 'Sin jugar'}
-                          </span>
-                        </span>
-                      </span>
-                      <StarRating
-                        stars={stars}
-                        size={14}
-                        label={`Nivel ${level.id}: ${stars} de 3 estrellas`}
-                      />
-                    </button>
+                    <div key={baseNumber} className="level-group">
+                      <div className="level-group__head">
+                        <span>Nivel {baseNumber}</span>
+                        <small>
+                          {groupLevels.length} partidas · {groupLevels[0].difficulty}
+                        </small>
+                      </div>
+                      {groupLevels.map((level) => {
+                        const progress = state.progress[game.id]?.[level.id];
+                        const active = level.id === selectedLevel.id;
+                        const stars: Stars = progress?.stars ?? 0;
+                        return (
+                          <button
+                            key={level.id}
+                            type="button"
+                            className={`level-item ${active ? 'is-active' : ''}`}
+                            onClick={() => handleSelectLevel(level.id)}
+                            disabled={phase === 'playing'}
+                            aria-current={active ? 'true' : undefined}
+                            title={`Nivel ${baseNumber} · Partida ${sublevelOf(level.id)} de ${SUBLEVELS_PER_LEVEL}`}
+                          >
+                            <span className="level-item__num">{levelLabel(level.id)}</span>
+                            <span className="level-item__info">
+                              <span className="level-item__name">{level.name}</span>
+                              <span className="level-item__meta">
+                                <span className={`difficulty difficulty--${difficultyTone(level.difficulty)}`}>
+                                  {level.difficulty}
+                                </span>
+                                <span className="level-item__best">
+                                  {progress ? `${formatNumber(progress.bestScore)} pts` : 'Sin jugar'}
+                                </span>
+                              </span>
+                            </span>
+                            <StarRating
+                              stars={stars}
+                              size={14}
+                              label={`Nivel ${levelLabel(level.id)}: ${stars} de 3 estrellas`}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
                   );
                 })}
               </div>
@@ -497,7 +524,7 @@ function GamePage({ game, initialLevelId }: GamePageProps) {
                   className={scope === 'level' ? 'is-active' : ''}
                   onClick={() => setScope('level')}
                 >
-                  Nivel {selectedLevel.id}
+                  Nivel {levelLabel(selectedLevel.id)}
                 </button>
                 <button
                   type="button"
@@ -544,7 +571,8 @@ function BriefingPanel({
       <div className="briefing__head">
         <div>
           <span className="eyebrow">
-            Nivel {level.id} · {level.difficulty}
+            Nivel {baseLevelOf(level.id)} · Partida {sublevelOf(level.id)} de {SUBLEVELS_PER_LEVEL} ·{' '}
+            {level.difficulty}
           </span>
           <h2>{level.name}</h2>
           <p>{level.summary}</p>
@@ -629,7 +657,9 @@ function BriefingPanel({
           )}
           {fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
         </button>
-        <span className="briefing__hint">Nivel {level.id} de {game.levels.length} · {game.levels.length * 3} estrellas en juego</span>
+        <span className="briefing__hint">
+          Nivel {levelLabel(level.id)} · {game.levels.length * 3} estrellas en juego
+        </span>
       </div>
     </div>
   );
@@ -692,7 +722,7 @@ function ResultsPanel({
     <div className={`results ${summary.stars > 0 ? 'results--win' : ''}`}>
       <div className="results__head">
         <span className="eyebrow">
-          Nivel {level.id} · {level.name}
+          Nivel {levelLabel(level.id)} · {level.name}
         </span>
         <h2>{heading}</h2>
         <p>{subtitle}</p>
@@ -746,7 +776,7 @@ function ResultsPanel({
         </div>
         {rank && (
           <div className="results__rank">
-            <Trophy size={16} aria-hidden="true" /> Puesto <strong>#{rank.rank}</strong> de {rank.total} en el nivel {level.id}
+            <Trophy size={16} aria-hidden="true" /> Puesto <strong>#{rank.rank}</strong> de {rank.total} en el nivel {levelLabel(level.id)}
           </div>
         )}
       </div>

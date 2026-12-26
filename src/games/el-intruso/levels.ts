@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { IntrusoConfig, IntrusoGridSize, IntrusoPairSet } from './logic';
 
 const NAMES = [
@@ -31,13 +31,14 @@ function pairSetsFor(id: number): IntrusoPairSet[] {
 }
 
 function buildLevels(): LevelDefinition<IntrusoConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(4, 10, t);
     const timeLimitMs = lerpInt(40, 110, t) * 1000;
-    const gridSize = gridSizeFor(id);
-    const pairSets = pairSetsFor(id);
+    const gridSize = gridSizeFor(baseId);
+    const pairSets = pairSetsFor(baseId);
     const config: IntrusoConfig = { rounds, timeLimitMs, gridSize, pairSets };
     const summary = `${rounds} rondas con grillas de ${gridSize} fichas y ${pairSets.length} ${pairSets.length === 1 ? 'familia' : 'familias'} de símbolos. ${Math.round(
       timeLimitMs / 1000,

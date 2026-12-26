@@ -20,6 +20,7 @@ import {
 } from '../store/selectors';
 import type { LeaderboardEntry } from '../store/types';
 import { formatNumber } from '../lib/format';
+import { levelLabel } from '../games/levelHelpers';
 import { playerLevelFromXp } from '../lib/scoring';
 import { LeaderboardList } from '../components/LeaderboardList';
 import { StarRating } from '../components/StarRating';
@@ -99,7 +100,7 @@ export function RankingsPage() {
             Los mejores números de <span className="gradient-text">Sinapsis</span>
           </h1>
           <p>
-            Cada juego tiene su propio ranking de mejores partidas, nivel a nivel y en conjunto.
+            Cada juego tiene su propio ranking de mejores partidas, partida a partida y en conjunto.
             Consulta tu posición, estudia a tus rivales y vuelve a por el primer puesto.
           </p>
         </header>
@@ -152,9 +153,9 @@ export function RankingsPage() {
                 <p>
                   {selectedGame
                     ? activeLevel
-                      ? `Mejores partidas del nivel ${activeLevel.id}: ${activeLevel.name}.`
-                      : 'Mejores partidas de todos los niveles del juego.'
-                    : 'Las diez mejores puntuaciones de todos los juegos y niveles.'}
+                      ? `Mejores marcas de la partida ${levelLabel(activeLevel.id)}: ${activeLevel.name}.`
+                      : 'Mejores partidas de todo el juego.'
+                    : 'Las diez mejores puntuaciones de todos los juegos y partidas.'}
                 </p>
               </div>
               {leader && (
@@ -184,7 +185,7 @@ export function RankingsPage() {
                   className={levelFilter === 'all' ? 'is-active' : ''}
                   onClick={() => setLevelFilter('all')}
                 >
-                  Todos los niveles
+                  Todos
                 </button>
                 {selectedGame.levels.map((level) => (
                   <button
@@ -195,7 +196,7 @@ export function RankingsPage() {
                     className={levelFilter === level.id ? 'is-active' : ''}
                     onClick={() => setLevelFilter(level.id)}
                   >
-                    Nv. {level.id}
+                    Nv. {levelLabel(level.id)}
                   </button>
                 ))}
               </div>
@@ -216,7 +217,7 @@ export function RankingsPage() {
             <p className="rankings-main__note">
               <Info size={14} aria-hidden="true" />
               Los rankings son locales: suman tus partidas en este dispositivo y las marcas de
-              referencia CPU de cada nivel. En caso de empate gana quien tenga más precisión y, después,
+              referencia CPU de cada partida. En caso de empate gana quien tenga más precisión y, después,
               quien haya tardado menos.
             </p>
           </section>
@@ -259,7 +260,7 @@ export function RankingsPage() {
                 </div>
 
                 <div className="history-levels">
-                  <span className="history-levels__title">Récord por nivel</span>
+                  <span className="history-levels__title">Récord por partida</span>
                   {selectedGame.levels.map((level) => {
                     const progress = state.progress[selectedGame.id]?.[level.id];
                     const isActive = levelFilter === level.id;
@@ -270,7 +271,7 @@ export function RankingsPage() {
                         className={`history-level ${isActive ? 'is-active' : ''}`}
                         onClick={() => selectLevelFromHistory(level.id)}
                       >
-                        <span className="history-level__num">{level.id}</span>
+                        <span className="history-level__num">{levelLabel(level.id)}</span>
                         <span className="history-level__info">
                           <strong>{level.name}</strong>
                           <span>
@@ -331,7 +332,7 @@ export function RankingsPage() {
                     </strong>
                   </div>
                   <div>
-                    <span>Niveles 3★</span>
+                    <span>Partidas 3★</span>
                     <strong>
                       {globalStats.threeStarLevels}
                       <small>/{globalStats.totalLevels}</small>

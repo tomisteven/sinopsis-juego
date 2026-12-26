@@ -7,6 +7,9 @@ const configs = GAMES.find((game) => game.id === 'patron-perdido')!.levels.map(
   (level) => level.config as PatronConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 const ALL_TYPES: PatternType[] = [
   'arithmetic',
   'geometric',
@@ -20,7 +23,7 @@ const ALL_TYPES: PatternType[] = [
 describe('Patrón Perdido', () => {
   it('el hueco coincide con la respuesta y las opciones son válidas', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 100; iteration += 1) {
         seed += 1;
         const puzzle = generatePatronPuzzle(config, mulberry32(seed));

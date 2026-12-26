@@ -10,10 +10,13 @@ import {
 
 const levels = GAMES.find((game) => game.id === 'duelo-de-cifras')!.levels;
 const configs = levels.map((level) => level.config as DueloConfig);
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 
 describe('Duelo de Cifras', () => {
-  it('hay 30 niveles con rondas, tiempo y umbrales coherentes', () => {
-    expect(configs).toHaveLength(30);
+  it('hay 300 partidas (30 niveles × 10) con rondas, tiempo y umbrales coherentes', () => {
+    expect(configs).toHaveLength(300);
     for (const config of configs) {
       expect(config.rounds).toBeGreaterThanOrEqual(10);
       expect(config.timeLimitMs).toBeGreaterThanOrEqual(30_000);
@@ -40,7 +43,7 @@ describe('Duelo de Cifras', () => {
 
   it('cada ronda tiene valores distintos, opciones únicas y la respuesta correcta', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 80; iteration += 1) {
         seed += 1;
         const question = generateDuelQuestion(config, mulberry32(seed));

@@ -1,7 +1,12 @@
 import type { CSSProperties } from 'react';
 import {
   Brain,
+  CaseSensitive,
+  Gauge,
+  Grid2x2,
   Grid3x3,
+  Hand,
+  Hash,
   Hourglass,
   ListChecks,
   Search,
@@ -29,6 +34,11 @@ const MODE_ICONS: Record<DuelMode, LucideIcon> = {
   preguntados: Brain,
   sopa: Search,
   crucigrama: Grid3x3,
+  rps: Hand,
+  reflejo: Gauge,
+  simon: Grid2x2,
+  anagrama: CaseSensitive,
+  tabla: Hash,
 };
 
 const SOPA_TIMING_ICONS: Record<SopaTiming, LucideIcon> = {

@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import type { CalculoConfig, CalculoOperation } from './logic';
 
 const NAMES = [
@@ -27,15 +27,16 @@ function operationsLabel(operations: CalculoOperation[]): string {
 }
 
 function buildLevels(): LevelDefinition<CalculoConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
-    const operations = operationsFor(id);
+    const operations = operationsFor(baseId);
     const rounds = lerpInt(10, 24, t);
     const timeLimitMs = Math.round((50 + t * 90) / 5) * 5_000;
     const maxOperand = lerpInt(20, 100, t);
     const maxFactor = lerpInt(10, 20, t);
-    const allowNegative = id >= 22;
+    const allowNegative = baseId >= 22;
     const config: CalculoConfig = {
       rounds,
       timeLimitMs,

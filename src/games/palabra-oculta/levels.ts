@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { PalabraConfig } from './logic';
 
 const NAMES = [
@@ -12,11 +12,12 @@ const NAMES = [
 ];
 
 function buildLevels(): LevelDefinition<PalabraConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const words = lerpInt(1, 5, t);
-    const minLen = id <= 12 ? 4 : id <= 22 ? 5 : 6;
+    const minLen = baseId <= 12 ? 4 : baseId <= 22 ? 5 : 6;
     const maxLen = Math.max(minLen, lerpInt(6, 12, t));
     const maxErrors = lerpInt(7, 4, t);
     const timeLimitMs = lerpInt(60, 200, t) * 1000;

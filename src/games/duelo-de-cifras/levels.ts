@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import type { DuelKind, DueloConfig } from './logic';
 
 const NAMES = [
@@ -38,14 +38,15 @@ const KIND_LABEL: Record<DuelKind, string> = {
 };
 
 function buildLevels(): LevelDefinition<DueloConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(10, 24, t);
     const timeLimitMs = Math.round((38 + t * 82) / 5) * 5_000;
-    const count: 2 | 3 = id <= 10 ? 2 : 3;
-    const plan = kindFor(id);
-    const rule = id <= 2 ? 'greater' : 'mixed';
+    const count: 2 | 3 = baseId <= 10 ? 2 : 3;
+    const plan = kindFor(baseId);
+    const rule = baseId <= 2 ? 'greater' : 'mixed';
     const config: DueloConfig = {
       rounds,
       timeLimitMs,

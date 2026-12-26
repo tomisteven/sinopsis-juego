@@ -2713,6 +2713,73 @@ kbd {
   scrollbar-gutter: stable;
 }
 
+/* Niveles (30) con sus 10 partidas: cabecera de grupo fija y etiqueta "nivel.partida". */
+.level-group + .level-group {
+  margin-top: 10px;
+}
+
+.level-group__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #241354, #1c0f45);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.level-group__head small {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.level-item__num {
+  width: 42px;
+  font-size: 0.68rem;
+  letter-spacing: -0.03em;
+}
+
+/* Rankings: 300 partidas → pestañas con scroll horizontal y récords con scroll vertical. */
+.rankings-page .level-tabs {
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.rankings-page .history-levels {
+  max-height: 480px;
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rankings-page .history-levels__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 0;
+  background: #1a1044;
+}
+
+.rankings-page .history-level__num {
+  width: 40px;
+  font-size: 0.64rem;
+  letter-spacing: -0.03em;
+}
+
 /* --------------------------------------------------------------------------
    12. Animaciones
    -------------------------------------------------------------------------- */

@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { SopaLevelConfig } from './logic';
 
 const NAMES = [
@@ -22,17 +22,18 @@ function sizeFor(id: number): number {
 }
 
 function buildLevels(): LevelDefinition<SopaLevelConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
-    const size = sizeFor(id);
+    const size = sizeFor(baseId);
     const wordCount = lerpInt(4, 12, t);
     const timeLimitMs = lerpInt(60, 240, t) * 1000;
-    const minLen = id <= 15 ? 4 : 5;
+    const minLen = baseId <= 15 ? 4 : 5;
     const maxLen = Math.max(minLen, lerpInt(5, 9, t));
-    const diagonals = id > 5;
-    const upDiagonals = id > 10;
-    const reverse = id > 16;
+    const diagonals = baseId > 5;
+    const upDiagonals = baseId > 10;
+    const reverse = baseId > 16;
     const config: SopaLevelConfig = {
       rows: size,
       cols: size,

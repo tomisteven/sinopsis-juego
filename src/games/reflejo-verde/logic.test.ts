@@ -14,9 +14,12 @@ const configs = GAMES.find((game) => game.id === 'reflejo-verde')!.levels.map(
   (level) => level.config as ReflejoConfig,
 );
 
+// Muestra representativa de las 300 partidas (una cada 20 + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Reflejo Verde', () => {
   it('planifica esperas dentro del rango y cebos que nunca pisan el verde', () => {
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let seed = 1; seed <= 100; seed += 1) {
         const plan = planReaction(config, mulberry32(seed));
         expect(plan.waitMs).toBeGreaterThanOrEqual(config.waitMinMs);
@@ -34,7 +37,7 @@ describe('Reflejo Verde', () => {
   });
 
   it('los niveles sin cebos nunca generan avisos ámbar', () => {
-    for (const config of configs.filter((item) => item.decoyChance === 0)) {
+    for (const config of sampleConfigs.filter((item) => item.decoyChance === 0)) {
       for (let seed = 1; seed <= 50; seed += 1) {
         expect(planReaction(config, mulberry32(seed)).decoyAtMs).toBeNull();
       }

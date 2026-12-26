@@ -5,7 +5,7 @@ import {
   type QuizChallenge,
   type SurvivalGameId,
 } from '../maraton-sinapsis/logic';
-import { CRUCI_DUEL_LEVELS, buildCrucigramaRounds } from './crucigrama';
+import { CRUCI_DUEL_LEVELS, CRUCI_DUEL_POOL, buildCrucigramaRounds } from './crucigrama';
 import { SOPA_LEVELS, generateSopaPuzzle, lineBetween } from './sopa';
 
 /** Valores del duelo clásico (modo Mixto en dificultad Normal). */
@@ -46,7 +46,17 @@ export const QUIZ_GAME_IDS: readonly SurvivalGameId[] = [
    Modos de juego y dificultad
    ========================================================================== */
 
-export type DuelMode = 'mixto' | 'rapido' | 'preguntados' | 'sopa' | 'crucigrama';
+export type DuelMode =
+  | 'mixto'
+  | 'rapido'
+  | 'preguntados'
+  | 'sopa'
+  | 'crucigrama'
+  | 'rps'
+  | 'reflejo'
+  | 'simon'
+  | 'anagrama'
+  | 'tabla';
 export type DuelDifficulty = 'facil' | 'normal' | 'dificil' | 'maestro';
 /** Modalidad de la sopa de letras del duelo: una ronda por palabra o todo el tablero con un reloj total. */
 export type SopaTiming = 'palabra' | 'completa';
@@ -57,6 +67,11 @@ export const DUEL_MODES: readonly DuelMode[] = [
   'preguntados',
   'sopa',
   'crucigrama',
+  'rps',
+  'reflejo',
+  'simon',
+  'anagrama',
+  'tabla',
 ];
 export const DUEL_DIFFICULTIES: readonly DuelDifficulty[] = [
   'facil',
@@ -131,6 +146,31 @@ export const DUEL_MODE_META: Record<DuelMode, DuelModeMeta> = {
     name: 'Crucigrama',
     tagline: 'Adiviná la palabra a partir de la pista',
     accent: '#f7c948',
+  },
+  rps: {
+    name: 'Piedra, Papel o Tijera',
+    tagline: 'Psicología pura: anticipá la jugada del rival',
+    accent: '#ff8fab',
+  },
+  reflejo: {
+    name: 'Reflejo Verde',
+    tagline: 'Esperá el verde y reaccioná antes que el rival',
+    accent: '#8be28b',
+  },
+  simon: {
+    name: 'Simón Duelo',
+    tagline: 'Memorizá la secuencia de luces y repetila más rápido',
+    accent: '#c084fc',
+  },
+  anagrama: {
+    name: 'Palabras Revueltas',
+    tagline: 'Ordená las letras y adiviná la palabra antes que nadie',
+    accent: '#5eead4',
+  },
+  tabla: {
+    name: 'Tabla Veloz',
+    tagline: 'Tocá los números en orden y ganale la carrera al rival',
+    accent: '#ffb057',
   },
 };
 
@@ -264,6 +304,77 @@ const PREGUNTADOS_CONFIG: Record<DuelDifficulty, PreguntadosConfig> = {
   },
 };
 
+/* ---------- Juegos interactivos nuevos ---------- */
+
+export interface RpsConfig {
+  rounds: number;
+  timeLimitMs: number;
+}
+
+const RPS_CONFIG: Record<DuelDifficulty, RpsConfig> = {
+  facil: { rounds: 5, timeLimitMs: 12_000 },
+  normal: { rounds: 7, timeLimitMs: 10_000 },
+  dificil: { rounds: 9, timeLimitMs: 8000 },
+  maestro: { rounds: 11, timeLimitMs: 6000 },
+};
+
+export interface ReflejoDuelConfig {
+  rounds: number;
+  waitMinMs: number;
+  waitMaxMs: number;
+  maxReactionMs: number;
+}
+
+const REFLEJO_DUEL_CONFIG: Record<DuelDifficulty, ReflejoDuelConfig> = {
+  facil: { rounds: 5, waitMinMs: 1800, waitMaxMs: 3800, maxReactionMs: 2600 },
+  normal: { rounds: 6, waitMinMs: 1500, waitMaxMs: 3200, maxReactionMs: 2300 },
+  dificil: { rounds: 7, waitMinMs: 1200, waitMaxMs: 2700, maxReactionMs: 2000 },
+  maestro: { rounds: 8, waitMinMs: 900, waitMaxMs: 2200, maxReactionMs: 1700 },
+};
+
+export interface SimonDuelConfig {
+  rounds: number;
+  pads: 4 | 6;
+  length: number;
+  flashMs: number;
+  gapMs: number;
+}
+
+const SIMON_DUEL_CONFIG: Record<DuelDifficulty, SimonDuelConfig> = {
+  facil: { rounds: 5, pads: 4, length: 4, flashMs: 520, gapMs: 240 },
+  normal: { rounds: 6, pads: 4, length: 5, flashMs: 480, gapMs: 210 },
+  dificil: { rounds: 7, pads: 6, length: 5, flashMs: 440, gapMs: 180 },
+  maestro: { rounds: 8, pads: 6, length: 6, flashMs: 400, gapMs: 150 },
+};
+
+export interface AnagramaDuelConfig {
+  rounds: number;
+  minLen: number;
+  maxLen: number;
+  timeLimitMs: number;
+}
+
+const ANAGRAMA_CONFIG: Record<DuelDifficulty, AnagramaDuelConfig> = {
+  facil: { rounds: 5, minLen: 4, maxLen: 6, timeLimitMs: 14_000 },
+  normal: { rounds: 6, minLen: 5, maxLen: 8, timeLimitMs: 13_000 },
+  dificil: { rounds: 8, minLen: 6, maxLen: 10, timeLimitMs: 12_000 },
+  maestro: { rounds: 10, minLen: 7, maxLen: 12, timeLimitMs: 11_000 },
+};
+
+export interface TablaDuelConfig {
+  rounds: number;
+  size: 3 | 4 | 5;
+  order: 'asc' | 'desc';
+  timeLimitMs: number;
+}
+
+const TABLA_DUEL_CONFIG: Record<DuelDifficulty, TablaDuelConfig> = {
+  facil: { rounds: 5, size: 3, order: 'asc', timeLimitMs: 12_000 },
+  normal: { rounds: 6, size: 4, order: 'asc', timeLimitMs: 18_000 },
+  dificil: { rounds: 7, size: 4, order: 'desc', timeLimitMs: 16_000 },
+  maestro: { rounds: 8, size: 5, order: 'desc', timeLimitMs: 24_000 },
+};
+
 function triviaTotal(mix: TriviaMix): number {
   return mix.argentina + mix.mundo + mix.ciencia;
 }
@@ -287,6 +398,16 @@ export function duelRoundCount(
       return sopaTiming === 'completa' ? 1 : SOPA_LEVELS[difficulty].wordCount;
     case 'crucigrama':
       return CRUCI_DUEL_LEVELS[difficulty].rounds;
+    case 'rps':
+      return RPS_CONFIG[difficulty].rounds;
+    case 'reflejo':
+      return REFLEJO_DUEL_CONFIG[difficulty].rounds;
+    case 'simon':
+      return SIMON_DUEL_CONFIG[difficulty].rounds;
+    case 'anagrama':
+      return ANAGRAMA_CONFIG[difficulty].rounds;
+    case 'tabla':
+      return TABLA_DUEL_CONFIG[difficulty].rounds;
   }
 }
 
@@ -321,6 +442,28 @@ export function describeDuelSetup(
     case 'crucigrama': {
       const config = CRUCI_DUEL_LEVELS[difficulty];
       return `${config.rounds} pistas de ${config.minLen} a ${config.maxLen} letras, ${Math.round(config.timeLimitMs / 1000)} s cada una.`;
+    }
+    case 'rps': {
+      const config = RPS_CONFIG[difficulty];
+      return `${config.rounds} rondas de piedra, papel o tijera con ${Math.round(config.timeLimitMs / 1000)} s por jugada: quien vence suma 100 pts + hasta 50 por rapidez.`;
+    }
+    case 'reflejo': {
+      const config = REFLEJO_DUEL_CONFIG[difficulty];
+      return `${config.rounds} rondas de reflejos: esperá el verde y tocá antes que tu rival; cada acierto da 100 pts + hasta 50 por rapidez.`;
+    }
+    case 'simon': {
+      const config = SIMON_DUEL_CONFIG[difficulty];
+      return `${config.rounds} secuencias de ${config.length} luces en ${config.pads} paneles: memorizala y repetila más rápido que tu rival.`;
+    }
+    case 'anagrama': {
+      const config = ANAGRAMA_CONFIG[difficulty];
+      return `${config.rounds} palabras revueltas de ${config.minLen} a ${config.maxLen} letras, ${Math.round(config.timeLimitMs / 1000)} s para ordenar cada una.`;
+    }
+    case 'tabla': {
+      const config = TABLA_DUEL_CONFIG[difficulty];
+      const total = config.size * config.size;
+      const order = config.order === 'asc' ? `del 1 al ${total}` : `del ${total} al 1`;
+      return `${config.rounds} tableros de ${config.size}×${config.size} para tocar ${order} en orden, ${Math.round(config.timeLimitMs / 1000)} s por ronda.`;
     }
   }
 }
@@ -819,7 +962,96 @@ export interface DuelCruciRound {
   revealIndices: number[];
 }
 
-export type DuelRound = DuelQuizRound | DuelSopaRound | DuelCruciRound;
+/** Piedra, papel o tijera: ambos eligen a ciegas y se revela al mismo tiempo. */
+export interface DuelRpsRound {
+  id: number;
+  kind: 'rps';
+  source: 'rps';
+  gameId: 'rps';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  prompt: string;
+  timeLimitMs: number;
+}
+
+/** Reflejo Verde: esperar el verde y tocar lo más rápido posible. */
+export interface DuelReflejoRound {
+  id: number;
+  kind: 'reflejo';
+  source: 'reflejo';
+  gameId: 'reflejo';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  prompt: string;
+  timeLimitMs: number;
+  /** Espera antes de que aparezca el verde (ms desde el inicio de la ronda). */
+  waitMs: number;
+  /** Ventana máxima de reacción para el bonus de rapidez (ms). */
+  maxReactionMs: number;
+}
+
+/** Simón Duelo: memorizar y repetir una secuencia de paneles iluminados. */
+export interface DuelSimonRound {
+  id: number;
+  kind: 'simon';
+  source: 'simon';
+  gameId: 'simon';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  prompt: string;
+  /** Tiempo para ingresar la secuencia después de la demostración (ms). */
+  timeLimitMs: number;
+  pads: 4 | 6;
+  sequence: number[];
+  flashMs: number;
+  gapMs: number;
+}
+
+/** Palabras Revueltas: ordenar las letras para formar la palabra de la pista. */
+export interface DuelAnagramaRound {
+  id: number;
+  kind: 'anagrama';
+  source: 'anagrama';
+  gameId: 'anagrama';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  /** Pista de la palabra. */
+  prompt: string;
+  timeLimitMs: number;
+  answerWord: string;
+  /** Letras desordenadas (con repeticiones si la palabra las tiene). */
+  letters: string[];
+}
+
+/** Tabla Veloz: tocar los números en orden (ascendente o descendente) lo antes posible. */
+export interface DuelTablaRound {
+  id: number;
+  kind: 'tabla';
+  source: 'tabla';
+  gameId: 'tabla';
+  title: string;
+  accent: string;
+  eyebrow: string;
+  prompt: string;
+  timeLimitMs: number;
+  size: 3 | 4 | 5;
+  order: 'asc' | 'desc';
+  tiles: number[];
+}
+
+export type DuelRound =
+  | DuelQuizRound
+  | DuelSopaRound
+  | DuelCruciRound
+  | DuelRpsRound
+  | DuelReflejoRound
+  | DuelSimonRound
+  | DuelAnagramaRound
+  | DuelTablaRound;
 
 function roundFromChallenge(
   id: number,
@@ -1009,6 +1241,124 @@ function buildCrucigramaDeck(difficulty: DuelDifficulty, rng: Rng): DuelCruciRou
   }));
 }
 
+function buildRpsDeck(difficulty: DuelDifficulty): DuelRpsRound[] {
+  const config = RPS_CONFIG[difficulty];
+  const meta = DUEL_MODE_META.rps;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  return Array.from({ length: config.rounds }, (_, index) => ({
+    id: index + 1,
+    kind: 'rps',
+    source: 'rps',
+    gameId: 'rps',
+    title: meta.name,
+    accent: meta.accent,
+    eyebrow: `Piedra, papel o tijera · ${diff.label}`,
+    prompt: 'Elegí tu jugada',
+    timeLimitMs: config.timeLimitMs,
+  }));
+}
+
+function buildReflejoDeck(difficulty: DuelDifficulty, rng: Rng): DuelReflejoRound[] {
+  const config = REFLEJO_DUEL_CONFIG[difficulty];
+  const meta = DUEL_MODE_META.reflejo;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  return Array.from({ length: config.rounds }, (_, index) => {
+    const steps = Math.floor((config.waitMaxMs - config.waitMinMs) / 100);
+    const waitMs = config.waitMinMs + Math.floor(rng() * (steps + 1)) * 100;
+    return {
+      id: index + 1,
+      kind: 'reflejo',
+      source: 'reflejo',
+      gameId: 'reflejo',
+      title: meta.name,
+      accent: meta.accent,
+      eyebrow: `Reflejo Verde · ${diff.label}`,
+      prompt: '¿Quién toca primero el verde?',
+      timeLimitMs: waitMs + config.maxReactionMs + 900,
+      waitMs,
+      maxReactionMs: config.maxReactionMs,
+    };
+  });
+}
+
+function buildSimonDeck(difficulty: DuelDifficulty, rng: Rng): DuelSimonRound[] {
+  const config = SIMON_DUEL_CONFIG[difficulty];
+  const meta = DUEL_MODE_META.simon;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  return Array.from({ length: config.rounds }, (_, index) => ({
+    id: index + 1,
+    kind: 'simon',
+    source: 'simon',
+    gameId: 'simon',
+    title: meta.name,
+    accent: meta.accent,
+    eyebrow: `Simón Duelo · ${diff.label}`,
+    prompt: 'Repetí la secuencia',
+    timeLimitMs: 3000 + config.length * 800,
+    pads: config.pads,
+    sequence: Array.from({ length: config.length }, () => Math.floor(rng() * config.pads)),
+    flashMs: config.flashMs,
+    gapMs: config.gapMs,
+  }));
+}
+
+function buildAnagramaDeck(difficulty: DuelDifficulty, rng: Rng): DuelAnagramaRound[] {
+  const config = ANAGRAMA_CONFIG[difficulty];
+  const meta = DUEL_MODE_META.anagrama;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  const pool = shuffle(
+    rng,
+    CRUCI_DUEL_POOL.filter(
+      (entry) => entry.answer.length >= config.minLen && entry.answer.length <= config.maxLen,
+    ),
+  );
+  if (pool.length < config.rounds) {
+    throw new Error('No hay suficientes palabras para Palabras Revueltas');
+  }
+  return pool.slice(0, config.rounds).map((entry, index) => {
+    let letters = shuffle(rng, [...entry.answer]);
+    // Evitar que la palabra salga ya ordenada cuando tiene más de una letra distinta.
+    for (let tries = 0; tries < 10 && letters.join('') === entry.answer && new Set(letters).size > 1; tries += 1) {
+      letters = shuffle(rng, [...entry.answer]);
+    }
+    return {
+      id: index + 1,
+      kind: 'anagrama',
+      source: 'anagrama',
+      gameId: 'anagrama',
+      title: meta.name,
+      accent: meta.accent,
+      eyebrow: `Palabras Revueltas · ${diff.label}`,
+      prompt: entry.clue,
+      timeLimitMs: config.timeLimitMs,
+      answerWord: entry.answer,
+      letters,
+    };
+  });
+}
+
+function buildTablaDeck(difficulty: DuelDifficulty, rng: Rng): DuelTablaRound[] {
+  const config = TABLA_DUEL_CONFIG[difficulty];
+  const meta = DUEL_MODE_META.tabla;
+  const diff = DUEL_DIFFICULTY_META[difficulty];
+  const total = config.size * config.size;
+  const numbers = Array.from({ length: total }, (_, index) => index + 1);
+  return Array.from({ length: config.rounds }, (_, index) => ({
+    id: index + 1,
+    kind: 'tabla',
+    source: 'tabla',
+    gameId: 'tabla',
+    title: meta.name,
+    accent: meta.accent,
+    eyebrow: `Tabla Veloz · ${diff.label}`,
+    prompt: config.order === 'asc' ? `Tocá del 1 al ${total}` : `Tocá del ${total} al 1`,
+    timeLimitMs: config.timeLimitMs,
+    size: config.size,
+    order: config.order,
+    tiles: shuffle(rng, numbers),
+  }));
+}
+
 /**
  * Arma la baraja de una partida según el modo, la dificultad y la modalidad de sopa:
  * - mixto: retos de minijuegos sin repetir + preguntas de cultura general.
@@ -1016,6 +1366,7 @@ function buildCrucigramaDeck(difficulty: DuelDifficulty, rng: Rng): DuelCruciRou
  * - preguntados: solo preguntas de cultura general.
  * - sopa: por palabra (cada palabra es una ronda) o tiempo completo (una ronda con todo el tablero).
  * - crucigrama: pistas de palabras de los crucigramas de Sinapsis.
+ * - rps, reflejo, simon, anagrama y tabla: juegos interactivos de duelo.
  */
 export function buildDuelDeck(
   mode: DuelMode = DEFAULT_DUEL_MODE,
@@ -1025,6 +1376,11 @@ export function buildDuelDeck(
 ): DuelRound[] {
   if (mode === 'sopa') return buildSopaDeck(difficulty, rng, sopaTiming);
   if (mode === 'crucigrama') return buildCrucigramaDeck(difficulty, rng);
+  if (mode === 'rps') return buildRpsDeck(difficulty);
+  if (mode === 'reflejo') return buildReflejoDeck(difficulty, rng);
+  if (mode === 'simon') return buildSimonDeck(difficulty, rng);
+  if (mode === 'anagrama') return buildAnagramaDeck(difficulty, rng);
+  if (mode === 'tabla') return buildTablaDeck(difficulty, rng);
 
   const rounds: DuelRound[] = [];
   if (mode === 'mixto') {
@@ -1128,6 +1484,25 @@ function straightLine(cells: readonly number[], rows: number, cols: number): num
   return line.every((cell, index) => cell === cells[index]) ? line : null;
 }
 
+/** Jugadas de Piedra, Papel o Tijera en el orden que viaja por la red (0, 1, 2). */
+export const RPS_CHOICES: readonly { id: number; name: string; emoji: string }[] = [
+  { id: 0, name: 'Piedra', emoji: '✊' },
+  { id: 1, name: 'Papel', emoji: '✋' },
+  { id: 2, name: 'Tijera', emoji: '✌️' },
+];
+
+/** true si la jugada `a` vence a `b` (0 piedra, 1 papel, 2 tijera). */
+export function rpsBeats(a: number, b: number): boolean {
+  return a !== b && (a - b + 3) % 3 === 1;
+}
+
+/** Texto legible con emoji de una jugada de piedra, papel o tijera. */
+export function rpsChoiceLabel(value: DuelAnswerValue | null | undefined): string {
+  if (typeof value !== 'number') return 'sin jugada';
+  const choice = RPS_CHOICES.find((item) => item.id === value);
+  return choice ? `${choice.emoji} ${choice.name}` : 'sin jugada';
+}
+
 /**
  * Valida y normaliza lo que respondió un jugador según el tipo de ronda.
  * Devuelve null si la respuesta no tiene el formato esperado (se trata como "sin respuesta").
@@ -1153,6 +1528,26 @@ export function normalizeDuelAnswerValue(round: DuelRound, raw: unknown): DuelAn
     }
     return straightLine(raw as number[], round.rows, round.cols);
   }
+  if (round.kind === 'rps') {
+    return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < 3 ? raw : null;
+  }
+  if (round.kind === 'reflejo') {
+    return raw === 0 || raw === 1 ? raw : null;
+  }
+  if (round.kind === 'simon') {
+    if (typeof raw !== 'string' || !/^[0-9]+$/.test(raw)) return null;
+    if (raw.length < 1 || raw.length > round.sequence.length) return null;
+    if ([...raw].some((digit) => Number(digit) >= round.pads)) return null;
+    return raw;
+  }
+  if (round.kind === 'tabla') {
+    return typeof raw === 'number' &&
+      Number.isInteger(raw) &&
+      raw >= 0 &&
+      raw <= round.tiles.length
+      ? raw
+      : null;
+  }
   if (typeof raw !== 'string') return null;
   const word = normalizeDuelWord(raw);
   return word.length > 0 ? word : null;
@@ -1166,6 +1561,10 @@ function matchesDuelAnswer(round: DuelRound, value: DuelAnswerValue): boolean {
     }
     return Array.isArray(value) && sameCells(value, round.answerCells);
   }
+  if (round.kind === 'rps') return false;
+  if (round.kind === 'reflejo') return value === 1;
+  if (round.kind === 'simon') return typeof value === 'string' && value === round.sequence.join('');
+  if (round.kind === 'tabla') return typeof value === 'number' && value === round.tiles.length;
   return typeof value === 'string' && value === normalizeDuelWord(round.answerWord);
 }
 
@@ -1178,6 +1577,10 @@ export function duelCorrectAnswer(round: DuelRound): DuelAnswerValue {
     }
     return [...round.answerCells];
   }
+  if (round.kind === 'rps') return -1;
+  if (round.kind === 'reflejo') return 1;
+  if (round.kind === 'simon') return round.sequence.join('');
+  if (round.kind === 'tabla') return round.tiles.length;
   return normalizeDuelWord(round.answerWord);
 }
 
@@ -1225,6 +1628,27 @@ export function scoreDuelAnswer(
       speedBonus,
     };
   }
+  if (round.kind === 'reflejo') {
+    if (value === 0) {
+      // Salida en falso: tocó antes de que apareciera el verde.
+      return { value: 0, ms, correct: false, points: 0, speedBonus: 0 };
+    }
+    const reactionMs = clamp(ms - round.waitMs, 0, round.maxReactionMs);
+    const speedBonus = Math.round(
+      DUEL_SPEED_BONUS * clamp(1 - reactionMs / Math.max(1, round.maxReactionMs), 0, 1),
+    );
+    return {
+      value: 1,
+      ms: reactionMs,
+      correct: true,
+      points: DUEL_BASE_POINTS + speedBonus,
+      speedBonus,
+    };
+  }
+  if (round.kind === 'rps') {
+    // Piedra, papel o tijera se resuelve en conjunto en resolveDuelRound.
+    return { value, ms, correct: false, points: 0, speedBonus: 0 };
+  }
   if (!matchesDuelAnswer(round, value)) {
     return { value, ms, correct: false, points: 0, speedBonus: 0 };
   }
@@ -1238,11 +1662,62 @@ export function scoreDuelAnswer(
   };
 }
 
+function resolveRpsRound(
+  round: DuelRpsRound,
+  hostAnswer: DuelAnswer | null | undefined,
+  guestAnswer: DuelAnswer | null | undefined,
+): DuelRoundResult {
+  const limit = Math.max(1, round.timeLimitMs);
+  const read = (answer: DuelAnswer | null | undefined) => {
+    const ms = clamp(
+      Math.round(Number.isFinite(answer?.ms) ? Number(answer?.ms) : limit),
+      0,
+      limit,
+    );
+    const normalized =
+      answer && answer.value !== null && answer.value !== undefined
+        ? normalizeDuelAnswerValue(round, answer.value)
+        : null;
+    return { value: typeof normalized === 'number' ? normalized : null, ms };
+  };
+  const host = read(hostAnswer);
+  const guest = read(guestAnswer);
+  let winner: 'host' | 'guest' | null = null;
+  if (host.value !== null && guest.value !== null) {
+    if (rpsBeats(host.value, guest.value)) winner = 'host';
+    else if (rpsBeats(guest.value, host.value)) winner = 'guest';
+  } else if (host.value !== null) {
+    winner = 'host';
+  } else if (guest.value !== null) {
+    winner = 'guest';
+  }
+  const outcome = (pick: typeof host, won: boolean): PlayerRoundOutcome => {
+    const speedBonus = won
+      ? Math.round(DUEL_SPEED_BONUS * clamp(1 - pick.ms / limit, 0, 1))
+      : 0;
+    return {
+      value: pick.value,
+      ms: pick.ms,
+      correct: won,
+      points: won ? DUEL_BASE_POINTS + speedBonus : 0,
+      speedBonus,
+    };
+  };
+  const winningValue = winner === 'host' ? host.value : winner === 'guest' ? guest.value : -1;
+  return {
+    roundId: round.id,
+    correct: winningValue ?? -1,
+    host: outcome(host, winner === 'host'),
+    guest: outcome(guest, winner === 'guest'),
+  };
+}
+
 export function resolveDuelRound(
   round: DuelRound,
   hostAnswer: DuelAnswer | null | undefined,
   guestAnswer: DuelAnswer | null | undefined,
 ): DuelRoundResult {
+  if (round.kind === 'rps') return resolveRpsRound(round, hostAnswer, guestAnswer);
   return {
     roundId: round.id,
     correct: duelCorrectAnswer(round),

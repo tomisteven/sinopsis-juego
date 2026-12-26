@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerp, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, lerp, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { MemoriaConfig } from './logic';
 
 const NAMES = [
@@ -12,7 +12,7 @@ const NAMES = [
 ];
 
 function buildLevels(): LevelDefinition<MemoriaConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
     const t = progressForLevel(id);
     const pairs = lerpInt(4, 15, t);

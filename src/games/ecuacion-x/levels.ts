@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import type { EcuacionConfig, EquationForm } from './logic';
 
 const NAMES = [
@@ -21,15 +21,16 @@ function formsFor(id: number): EquationForm[] {
 }
 
 function buildLevels(): LevelDefinition<EcuacionConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(10, 24, t);
     const timeLimitMs = Math.round((50 + t * 80) / 5) * 5_000;
-    const forms = formsFor(id);
+    const forms = formsFor(baseId);
     const maxCoeff = lerpInt(6, 20, t);
     const maxX = lerpInt(10, 30, t);
-    const allowNegative = id >= 20;
+    const allowNegative = baseId >= 20;
     const config: EcuacionConfig = {
       rounds,
       timeLimitMs,

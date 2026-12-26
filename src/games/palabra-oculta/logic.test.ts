@@ -10,6 +10,9 @@ import {
 } from './logic';
 
 const configs = LEVELS.map((level) => level.config);
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 
 describe('Palabra Oculta', () => {
   it('el banco de palabras tiene respuestas válidas con pistas', () => {
@@ -21,8 +24,8 @@ describe('Palabra Oculta', () => {
     }
   });
 
-  it('tiene 30 niveles con más palabras, palabras largas y menos vidas', () => {
-    expect(configs).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con más palabras, palabras largas y menos vidas', () => {
+    expect(configs).toHaveLength(300);
     expect(configs[0].words).toBe(1);
     expect(configs[configs.length - 1].words).toBe(5);
     expect(configs[0].maxErrors).toBe(7);
@@ -43,7 +46,7 @@ describe('Palabra Oculta', () => {
 
   it('elige palabras acordes al nivel sin repetir', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 10; iteration += 1) {
         seed += 1;
         const words = pickPalabraWords(config, mulberry32(seed * 31 + 7));

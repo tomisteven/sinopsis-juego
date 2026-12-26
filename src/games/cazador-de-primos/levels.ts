@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { PrimosConfig, PrimosGridSize, PrimosRule } from './logic';
 
 const NAMES = [
@@ -28,14 +28,15 @@ function gridSizeFor(id: number): PrimosGridSize {
 }
 
 function buildLevels(): LevelDefinition<PrimosConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(6, 16, t);
     const timeLimitMs = lerpInt(50, 130, t) * 1000;
     const maxNumber = lerpInt(30, 150, t);
-    const gridSize = gridSizeFor(id);
-    const rules = rulesFor(id);
+    const gridSize = gridSizeFor(baseId);
+    const rules = rulesFor(baseId);
     const config: PrimosConfig = { rounds, timeLimitMs, maxNumber, gridSize, rules };
     const summary = `${rounds} rondas con tableros de ${gridSize} números hasta ${maxNumber} y ${rules.length} ${rules.length === 1 ? 'regla' : 'reglas'}. ${Math.round(
       timeLimitMs / 1000,

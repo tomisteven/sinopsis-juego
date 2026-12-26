@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { makeLevel, normalizeTargets, progressForLevel, tierForLevel } from '../levelHelpers';
+import { LEVEL_COUNT, makeLevel, normalizeTargets, progressForLevel, tierForLevel } from '../levelHelpers';
 import type { MarathonConfig } from './logic';
 
 const NAMES = [
@@ -20,7 +20,7 @@ const TIER_LABEL = [
 ];
 
 function buildLevels(): LevelDefinition<MarathonConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
     const t = progressForLevel(id);
     const tier = tierForLevel(id);

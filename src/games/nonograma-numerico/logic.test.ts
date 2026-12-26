@@ -20,13 +20,13 @@ const configs = GAMES.find((game) => game.id === 'nonograma-numerico')!.levels.m
 );
 
 describe('Nonograma Numérico', () => {
-  it('hay 30 niveles con patrones horizontalmente simétricos, longitudes correctas y pistas válidas', () => {
-    expect(configs).toHaveLength(30);
+  it('hay 300 partidas (30 niveles × 10) con patrones horizontalmente simétricos, longitudes correctas y pistas válidas', () => {
+    expect(configs).toHaveLength(300);
     expect(configs.map((config) => config.size)).toEqual([
-      ...Array.from({ length: 5 }, () => 5),
-      ...Array.from({ length: 6 }, () => 6),
-      ...Array.from({ length: 9 }, () => 8),
-      ...Array.from({ length: 10 }, () => 10),
+      ...Array.from({ length: 50 }, () => 5),
+      ...Array.from({ length: 60 }, () => 6),
+      ...Array.from({ length: 90 }, () => 8),
+      ...Array.from({ length: 100 }, () => 10),
     ]);
     for (const config of configs) {
       expect(config.pattern).toHaveLength(config.size);
@@ -35,10 +35,8 @@ describe('Nonograma Numérico', () => {
         expect(/^[01]+$/.test(row)).toBe(true);
       }
       // Simetría horizontal: los patrones son visualmente equilibrados.
-      for (let row = 0; row < config.size; row += 1) {
-        for (let col = 0; col < config.size; col += 1) {
-          expect(config.pattern[row][col]).toBe(config.pattern[row][config.size - 1 - col]);
-        }
+      for (const row of config.pattern) {
+        expect(row).toBe([...row].reverse().join(''));
       }
       expect(config.pattern.join('')).toContain('1');
       expect(config.parTimeMs).toBeGreaterThan(20_000);
@@ -46,7 +44,9 @@ describe('Nonograma Numérico', () => {
   });
 
   it('cada nivel tiene solución única y coincide con su patrón', () => {
-    for (const config of configs) {
+    // Se resuelven los 300 tableros en producción; en el test se muestrea uno de cada 5 + el último.
+    const sample = configs.filter((_, index) => index % 5 === 0 || index === configs.length - 1);
+    for (const config of sample) {
       const data = getNonogramData(config);
       expect(data.grid).toHaveLength(config.size * config.size);
       expect(data.clues.rows).toHaveLength(config.size);
@@ -88,8 +88,9 @@ describe('Nonograma Numérico', () => {
     expect(initial.allDecided).toBe(false);
     expect(initial.solved).toBe(false);
 
+    // Tablero con solo la primera fila resuelta (1 en rellenas y 2 en vacías): esa fila ya es válida.
     const partial = [...empty];
-    partial[2] = 1; // primera fila de la cruz: 00100
+    for (let col = 0; col < config.size; col += 1) partial[col] = data.grid[col] === 1 ? 1 : 2;
     const partialCheck = checkBoard(partial, config.size, data.clues);
     expect(partialCheck.rowOk[0]).toBe(true);
     expect(partialCheck.solved).toBe(false);
@@ -102,13 +103,15 @@ describe('Nonograma Numérico', () => {
     expect(solved.rowOk.every(Boolean)).toBe(true);
     expect(solved.colOk.every(Boolean)).toBe(true);
 
-    // Todas las casillas decididas como rellenas: no cumple las pistas.
+    // Todas las casillas decididas como rellenas: solo cumplen las filas cuya pista pide la fila completa.
     const allFilled = new Array<number>(25).fill(1);
     const invalid = checkBoard(allFilled, config.size, data.clues);
     expect(invalid.allDecided).toBe(true);
     expect(invalid.solved).toBe(false);
-    expect(invalid.rowOk.filter(Boolean)).toHaveLength(1); // solo la fila central pide [5]
-    expect(invalid.rowOk[2]).toBe(true);
+    const fullRowClues = data.clues.rows.filter(
+      (clue) => clue.length === 1 && clue[0] === config.size,
+    ).length;
+    expect(invalid.rowOk.filter(Boolean)).toHaveLength(fullRowClues);
   });
 
   it('genera patrones de línea y comprueba prefijos de columna', () => {

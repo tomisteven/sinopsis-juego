@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { GAMES, getAllLevelCount, getGameById } from './registry';
 
 describe('registro de minijuegos', () => {
-  it('auto-descubre los 29 juegos y los 870 niveles del catálogo', () => {
+  it('auto-descubre los 29 juegos y las 8.700 partidas del catálogo', () => {
     expect(GAMES.length).toBeGreaterThanOrEqual(29);
-    expect(getAllLevelCount()).toBeGreaterThanOrEqual(870);
+    expect(getAllLevelCount()).toBeGreaterThanOrEqual(8700);
     expect(GAMES.some((game) => game.id === 'maraton-sinapsis')).toBe(true);
     expect(GAMES.some((game) => game.id === 'crucigrama-criollo')).toBe(true);
     const total = GAMES.reduce((sum, game) => sum + game.levels.length, 0);
@@ -28,11 +28,13 @@ describe('registro de minijuegos', () => {
     }
   });
 
-  it('todos los niveles son consecutivos (1..N) y tienen umbrales crecientes', () => {
+  it('todos los niveles son consecutivos (1..300) y tienen umbrales crecientes', () => {
     for (const game of GAMES) {
-      expect(game.levels.length, `${game.id}: 30 niveles`).toBe(30);
-      game.levels.forEach((level, index) => {
-        expect(level.id).toBe(index + 1);
+      expect(game.levels.length, `${game.id}: 300 partidas`).toBe(300);
+      game.levels.forEach((level, index) => expect(level.id).toBe(index + 1));
+      // Metadatos completos en una muestra representativa: primera y última partida de cada nivel.
+      const sample = game.levels.filter((_, index) => index % 10 === 0 || index % 10 === 9);
+      for (const level of sample) {
         expect(level.name.length).toBeGreaterThan(2);
         expect(level.summary.length).toBeGreaterThan(15);
         expect(level.targets).toHaveLength(3);
@@ -42,7 +44,7 @@ describe('registro de minijuegos', () => {
         expect(three).toBeGreaterThan(two);
         expect(three).toBeLessThanOrEqual(1000);
         expect(level.config).toBeTruthy();
-      });
+      }
     }
   });
 

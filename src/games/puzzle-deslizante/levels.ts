@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, tieredTargets } from '../levelHelpers';
 import type { DeslizanteConfig } from './logic';
 
 const NAMES = [
@@ -12,10 +12,13 @@ const NAMES = [
 ];
 
 function buildLevels(): LevelDefinition<DeslizanteConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
-    const is3x3 = id <= 12;
-    const u = is3x3 ? (id - 1) / 11 : (id - 13) / 17;
+    const baseId = baseLevelOf(id);
+    const is3x3 = baseId <= 12;
+    const bandStartId = is3x3 ? 1 : 121;
+    const bandLength = is3x3 ? 120 : 180;
+    const u = (id - bandStartId) / (bandLength - 1);
     const config: DeslizanteConfig = is3x3
       ? {
           size: 3,

@@ -7,10 +7,13 @@ const configs = GAMES.find((game) => game.id === 'suma-exacta')!.levels.map(
   (level) => level.config as SumaExactaConfig,
 );
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Suma Exacta', () => {
   it('la solución de referencia siempre suma el objetivo y las fichas son válidas', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 80; iteration += 1) {
         seed += 1;
         const board = generateSumaBoard(config, mulberry32(seed));

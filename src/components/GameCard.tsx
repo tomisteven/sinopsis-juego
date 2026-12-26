@@ -6,6 +6,7 @@ import { getCategory } from '../data/categories';
 import { getGameStats } from '../store/selectors';
 import type { AppState } from '../store/types';
 import { formatNumber } from '../lib/format';
+import { BASE_LEVEL_COUNT, SUBLEVELS_PER_LEVEL } from '../games/levelHelpers';
 
 export function GameCard({
   game,
@@ -20,13 +21,24 @@ export function GameCard({
   const stats = getGameStats(state, game);
   const progress = state.progress[game.id] ?? {};
   const Icon = game.icon;
+  // Un punto por nivel (30), resumiendo sus 10 partidas: jugado si hay alguna y dominado si están las 10 con 3★.
+  const levelPips = Array.from({ length: BASE_LEVEL_COUNT }, (_, index) => {
+    const group = game.levels.slice(
+      index * SUBLEVELS_PER_LEVEL,
+      (index + 1) * SUBLEVELS_PER_LEVEL,
+    );
+    const played = group.filter((level) => progress[level.id]).length;
+    const mastered =
+      group.length > 0 && group.every((level) => progress[level.id]?.stars === 3);
+    return { base: index + 1, played, total: group.length, mastered };
+  });
 
   return (
     <Link
       to={`/juego/${game.id}`}
       className="game-card"
       style={{ '--accent': game.accent, '--i': index } as CSSProperties}
-      aria-label={`${game.title}: ${game.tagline} (${stats.totalLevels} niveles)`}
+      aria-label={`${game.title}: ${game.tagline} (${BASE_LEVEL_COUNT} niveles, ${stats.totalLevels} partidas)`}
     >
       <div className="game-card__glow" aria-hidden="true" />
       <div className="game-card__top">
@@ -37,7 +49,9 @@ export function GameCard({
           <span className="category-tag" style={{ '--cat': category.color } as CSSProperties}>
             {category.name}
           </span>
-          <span className="game-card__levels-count">{stats.totalLevels} niveles</span>
+          <span className="game-card__levels-count">
+            {BASE_LEVEL_COUNT} niveles · {stats.totalLevels} partidas
+          </span>
         </div>
       </div>
 
@@ -60,22 +74,17 @@ export function GameCard({
       <div className="game-card__footer">
         <div
           className="game-card__pips"
-          aria-label={`${stats.levelsPlayed} de ${stats.totalLevels} niveles jugados`}
+          aria-label={`${stats.levelsPlayed} de ${stats.totalLevels} partidas jugadas`}
         >
-          {game.levels.map((level) => {
-            const levelProgress = progress[level.id];
-            return (
-              <span
-                key={level.id}
-                className={`level-pip ${levelProgress ? 'is-played' : ''} ${
-                  levelProgress?.stars === 3 ? 'is-master' : ''
-                }`}
-                title={`Nivel ${level.id}: ${
-                  levelProgress ? `${levelProgress.stars} de 3 estrellas` : 'sin jugar'
-                }`}
-              />
-            );
-          })}
+          {levelPips.map((pip) => (
+            <span
+              key={pip.base}
+              className={`level-pip ${pip.played > 0 ? 'is-played' : ''} ${
+                pip.mastered ? 'is-master' : ''
+              }`}
+              title={`Nivel ${pip.base}: ${pip.played} de ${pip.total} partidas jugadas`}
+            />
+          ))}
         </div>
         <span className="game-card__cta">
           {stats.plays > 0 ? 'Continuar' : 'Jugar'}

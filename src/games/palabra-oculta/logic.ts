@@ -1,6 +1,6 @@
 import type { Rng } from '../../lib/random';
 import { clamp, shuffle } from '../../lib/random';
-import { CRUCI_LEVELS } from '../crucigrama-criollo/levels';
+import { CRUCI_BASE_LEVELS } from '../crucigrama-criollo/levels';
 
 export interface PalabraConfig {
   words: number;
@@ -15,8 +15,8 @@ export interface PalabraWord {
   clue: string;
 }
 
-/** Banco de palabras con pistas: todas las respuestas de los 30 crucigramas. */
-export const PALABRA_POOL: readonly PalabraWord[] = CRUCI_LEVELS.flatMap((level) =>
+/** Banco de palabras con pistas: todas las respuestas de los 30 crucigramas base. */
+export const PALABRA_POOL: readonly PalabraWord[] = CRUCI_BASE_LEVELS.flatMap((level) =>
   level.config.entries.map((entry) => ({ answer: entry.answer, clue: entry.clue })),
 );
 

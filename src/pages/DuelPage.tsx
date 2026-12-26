@@ -52,6 +52,7 @@ import {
   normalizeDuelAnswerValue,
   normalizeRoomCode,
   resolveDuelRound,
+  rpsChoiceLabel,
   type DuelAnswer,
   type DuelAnswerValue,
   type DuelDifficulty,
@@ -360,7 +361,9 @@ export function DuelPage() {
     setMySelected(null);
     setTimeLeftMs(nextRound.timeLimitMs);
     const nextPhase: DuelRoundPhase =
-      nextRound.kind === 'quiz' && nextRound.reveal ? 'reveal' : 'answering';
+      (nextRound.kind === 'quiz' && nextRound.reveal) || nextRound.kind === 'simon'
+        ? 'reveal'
+        : 'answering';
     phaseRef.current = nextPhase;
     setRoundPhase(nextPhase);
     if (nextPhase === 'answering') startAnswering(nextRound);
@@ -918,6 +921,7 @@ export function DuelPage() {
     : 0;
   const isLow = roundPhase === 'answering' && phaseTimeRatio <= 0.25;
   const completeRound = Boolean(round && round.kind === 'sopa' && round.sopaMode === 'completa');
+  const rpsRound = Boolean(round && round.kind === 'rps');
   const boardWordsTotal =
     round && round.kind === 'sopa' && round.sopaMode === 'completa' ? round.words.length : 0;
 
@@ -929,37 +933,64 @@ export function DuelPage() {
   const otherFoundWords = completeRound ? countFoundWords(otherOutcome) : 0;
   const bothCorrect = Boolean(ownOutcome?.correct && otherOutcome?.correct);
   const neitherCorrect = !ownOutcome?.correct && !otherOutcome?.correct;
-  const roundHeadline = completeRound
+  const roundHeadline = rpsRound
     ? ownOutcome && otherOutcome
-      ? ownOutcome.points === otherOutcome.points
-        ? ownFoundWords === 0
-          ? 'Nadie encontró palabras'
-          : '¡Empataron!'
-        : ownOutcome.points > otherOutcome.points
-          ? '¡Punto para vos!'
-          : `Punto para ${rivalDisplayName}`
+      ? ownOutcome.correct
+        ? '¡Ganaste la ronda!'
+        : otherOutcome.correct
+          ? `Ronda para ${rivalDisplayName}`
+          : '¡Empate!'
       : ''
-    : bothCorrect
-      ? '¡Los dos acertaron!'
-      : ownOutcome?.correct
-        ? '¡Punto para vos!'
-        : otherOutcome?.correct
-          ? `Punto para ${rivalDisplayName}`
-          : 'Nadie acertó esta vez';
+    : completeRound
+      ? ownOutcome && otherOutcome
+        ? ownOutcome.points === otherOutcome.points
+          ? ownFoundWords === 0
+            ? 'Nadie encontró palabras'
+            : '¡Empataron!'
+          : ownOutcome.points > otherOutcome.points
+            ? '¡Punto para vos!'
+            : `Punto para ${rivalDisplayName}`
+        : ''
+      : bothCorrect
+        ? '¡Los dos acertaron!'
+        : ownOutcome?.correct
+          ? '¡Punto para vos!'
+          : otherOutcome?.correct
+            ? `Punto para ${rivalDisplayName}`
+            : 'Nadie acertó esta vez';
   const cardTone =
     roundPhase === 'result' && ownOutcome && otherOutcome
-      ? completeRound
-        ? ownFoundWords > 0 && ownFoundWords >= otherFoundWords
+      ? rpsRound
+        ? ownOutcome.correct
           ? 'is-ok'
-          : ownFoundWords > 0
+          : otherOutcome.correct
             ? 'is-bad'
             : 'is-muted'
-        : ownOutcome.correct
-          ? 'is-ok'
-          : ownOutcome.value !== null
-            ? 'is-bad'
-            : 'is-muted'
+        : completeRound
+          ? ownFoundWords > 0 && ownFoundWords >= otherFoundWords
+            ? 'is-ok'
+            : ownFoundWords > 0
+              ? 'is-bad'
+              : 'is-muted'
+          : ownOutcome.correct
+            ? 'is-ok'
+            : ownOutcome.value !== null
+              ? 'is-bad'
+              : 'is-muted'
       : '';
+  const showAnswerLine =
+    !completeRound &&
+    !bothCorrect &&
+    Boolean(
+      round &&
+        (round.kind === 'quiz' ||
+          round.kind === 'sopa' ||
+          round.kind === 'crucigrama' ||
+          round.kind === 'anagrama' ||
+          round.kind === 'simon'),
+    );
+  const wrongLabel = (outcome: PlayerRoundOutcome) =>
+    round?.kind === 'reflejo' && outcome.value === 0 ? 'salió antes de tiempo' : 'respuesta incorrecta';
 
   const summaryIWon = summary ? summary.winner === (isHost ? 'host' : 'guest') : false;
   const summaryDraw = summary?.winner === 'draw';
@@ -1080,7 +1111,8 @@ export function DuelPage() {
                   <Zap size={15} aria-hidden="true" />
                   <span>
                     Rondas simultáneas según el juego y la dificultad: sopa de letras (por palabra
-                    o tiempo completo), crucigrama, preguntados, mente rápida o el mixto clásico.
+                    o tiempo completo), crucigrama, preguntados, piedra, papel o tijera, reflejo
+                    verde, simón, palabras revueltas, tabla veloz, mente rápida o el mixto clásico.
                     Acierto = 100 pts + hasta 50 por rapidez.
                   </span>
                 </li>
@@ -1341,7 +1373,11 @@ export function DuelPage() {
 
             {roundPhase === 'reveal' ? (
               <div className="duel-hud duel-hud--reveal">
-                <span className="duel-kicker">Memorizá: el tiempo empieza cuando desaparezca</span>
+                <span className="duel-kicker">
+                  {round.kind === 'simon'
+                    ? 'Mirá la secuencia: el tiempo empieza cuando termine'
+                    : 'Memorizá: el tiempo empieza cuando desaparezca'}
+                </span>
                 <div className="timer-bar" aria-hidden="true">
                   <div className="timer-bar__fill" style={{ width: '100%' }} />
                 </div>
@@ -1378,6 +1414,8 @@ export function DuelPage() {
                 value={mySelected}
                 foundCells={sopaSolved.cells}
                 foundWordIds={sopaSolved.wordIds}
+                rivalValue={otherOutcome?.value ?? null}
+                rivalName={rivalDisplayName}
                 onProgress={(wordIds) => {
                   sopaProgressRef.current = wordIds;
                 }}
@@ -1397,6 +1435,16 @@ export function DuelPage() {
                       : 'Arrastrá el dedo o el mouse de la primera a la última letra. También podés tocar la primera letra y después la última.')}
                   {round.kind === 'crucigrama' &&
                     'Escribí las letras que faltan. La palabra se envía sola cuando está bien o tocá «Responder».'}
+                  {round.kind === 'rps' &&
+                    'Elegí tu jugada con clic, toque o teclas 1–3 (o A–C). Se revela cuando ambos eligen; quien vence suma 100 pts + hasta 50 por rapidez.'}
+                  {round.kind === 'reflejo' &&
+                    'Esperá a que el panel se ponga verde y tocalo lo más rápido posible. Si tocás antes, perdés la ronda.'}
+                  {round.kind === 'simon' &&
+                    'Repetí la secuencia tocando los paneles en orden (o con las teclas 1–4 / 1–6). Si te equivocás, se termina tu ronda.'}
+                  {round.kind === 'anagrama' &&
+                    'Tocá las letras para armar la palabra de la pista. Tocá «Borrar» o la tecla Retroceso para deshacer; también podés escribir con el teclado.'}
+                  {round.kind === 'tabla' &&
+                    'Tocá los números en orden lo más rápido posible. Si te equivocás, seguí con el número que corresponde.'}
                 </p>
               )}
 
@@ -1412,7 +1460,18 @@ export function DuelPage() {
                 <div className={`duel-result-banner ${cardTone}`}>
                   <strong className="duel-result-banner__title">{roundHeadline}</strong>
                   <div className="duel-result-banner__rows">
-                    {completeRound ? (
+                    {rpsRound ? (
+                      <>
+                        <span>
+                          <b>Vos:</b> {rpsChoiceLabel(ownOutcome.value)}
+                          {ownOutcome.correct ? ` · +${ownOutcome.points} pts` : ''}
+                        </span>
+                        <span>
+                          <b>{rivalDisplayName}:</b> {rpsChoiceLabel(otherOutcome.value)}
+                          {otherOutcome.correct ? ` · +${otherOutcome.points} pts` : ''}
+                        </span>
+                      </>
+                    ) : completeRound ? (
                       <>
                         <span>
                           <b>Vos:</b> {ownFoundWords} de {boardWordsTotal} palabras
@@ -1439,7 +1498,7 @@ export function DuelPage() {
                             ? `+${ownOutcome.points} pts en ${formatSeconds(ownOutcome.ms)}`
                             : ownOutcome.value === null
                               ? 'sin respuesta'
-                              : 'respuesta incorrecta'}
+                              : wrongLabel(ownOutcome)}
                         </span>
                         <span>
                           <b>{rivalDisplayName}:</b>{' '}
@@ -1447,17 +1506,22 @@ export function DuelPage() {
                             ? `+${otherOutcome.points} pts en ${formatSeconds(otherOutcome.ms)}`
                             : otherOutcome.value === null
                               ? 'sin respuesta'
-                              : 'respuesta incorrecta'}
+                              : wrongLabel(otherOutcome)}
                         </span>
                       </>
                     )}
                   </div>
-                  {!completeRound && !bothCorrect && (
+                  {showAnswerLine && (
                     <p className="duel-result-banner__answer">
                       {round.kind === 'quiz' ? (
                         <>
                           {neitherCorrect ? 'La respuesta correcta era ' : 'La respuesta era '}
                           <strong>{round.options[round.answer]}</strong>.
+                        </>
+                      ) : round.kind === 'simon' ? (
+                        <>
+                          La secuencia era{' '}
+                          <strong>{round.sequence.map((pad) => pad + 1).join(' · ')}</strong>.
                         </>
                       ) : (
                         <>
@@ -1465,7 +1529,7 @@ export function DuelPage() {
                           <strong>
                             {round.kind === 'sopa' && round.sopaMode === 'palabra'
                               ? round.targetWord
-                              : round.kind === 'crucigrama'
+                              : round.kind === 'crucigrama' || round.kind === 'anagrama'
                                 ? round.answerWord
                                 : ''}
                           </strong>

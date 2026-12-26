@@ -19,6 +19,9 @@ const configs = GAMES.find((game) => game.id === 'puzzle-deslizante')!.levels.ma
   (level) => level.config as DeslizanteConfig,
 );
 
+// Muestra representativa de las 300 partidas (una cada 20 + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 function inversions(tiles: readonly number[]): number {
   const values = tiles.filter((value) => value !== 0);
   let count = 0;
@@ -61,7 +64,7 @@ describe('Puzzle Deslizante', () => {
   });
 
   it('todos los tableros generados son resolubles y respetan la dificultad mínima', () => {
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let seed = 1; seed <= 40; seed += 1) {
         const board = generateScramble(config, mulberry32(seed));
         expect(board).toHaveLength(config.size * config.size);

@@ -1,44 +1,50 @@
 ﻿# Sinapsis — Arcade Mental
 
-Una arcade mental completa en español: **29 juegos (17 minijuegos clásicos, 10 nuevos, Maratón Sinapsis y Crucigrama Criollo), 870 niveles, Duelo 2 jugadores en vivo y rankings de mejores partidas**
+Una arcade mental completa en español: **29 juegos (17 minijuegos clásicos, 10 nuevos, Maratón Sinapsis y Crucigrama Criollo), 8.700 partidas (30 niveles × 10 partidas por juego), Duelo 2 jugadores en vivo con 10 juegos y rankings de mejores partidas**
 repartidos entre matemáticas, números, lógica, memoria, destreza, palabras y supervivencia.
 Pensada para partidas cada vez más largas, para jugar sin conexión y para crecer añadiendo juegos y
 niveles sin fricción.
 
-![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-203_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-208_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
 
 ## Lo que incluye
 
-- **29 juegos con 30 niveles cada uno (870 niveles)**: 17 minijuegos clásicos, 10 juegos nuevos
-  (**Sopa de Letras**, **Palabra Oculta**, **Porcentaje Exacto**, **Cazador de Primos**,
-  **Matriz Oculta**, **Torre de Hanoi**, **El Intruso**, **Topo Loco**, **Laberinto** y
-  **Memoria Cromática**), el **Maratón Sinapsis** con 30 niveles de supervivencia y el
-  **Crucigrama Criollo** con 30 crucigramas. Todos los juegos tienen 30 niveles repartidos en
-  5 dificultades (Fácil, Medio, Difícil, Experto y Maestro): la dificultad sube de a poco y las
-  partidas son cada vez más largas.
+- **29 juegos con 30 niveles y 10 partidas por nivel (300 partidas por juego, 8.700 en total)**:
+  17 minijuegos clásicos, 10 juegos nuevos (**Sopa de Letras**, **Palabra Oculta**, **Porcentaje
+  Exacto**, **Cazador de Primos**, **Matriz Oculta**, **Torre de Hanoi**, **El Intruso**, **Topo
+  Loco**, **Laberinto** y **Memoria Cromática**), el **Maratón Sinapsis** y el **Crucigrama
+  Criollo**. La dificultad sube de a poco partida a partida: 5 dificultades (Fácil, Medio, Difícil,
+  Experto y Maestro), 6 niveles (60 partidas) por dificultad, y partidas cada vez más largas. La
+  barra lateral agrupa las partidas por nivel (“Nivel 1 · 10 partidas”) con etiquetas `1.1` a
+  `30.10`.
 - **Pantalla completa en todos los juegos**: botón en la pantalla previa, en la barra de la partida
   y en los resultados. Usa la Fullscreen API cuando está disponible y, como respaldo (iOS/iPadOS o
   navegadores que la bloquean), una capa fija a pantalla completa; se sale con el botón, con Escape
   o saliendo de la partida.
 - **Maratón Sinapsis («hasta que te confundas»)**: encadena retos de los 17 juegos sin repetir hasta
   agotar la bolsa. Cada acierto suma puntos según dificultad y velocidad; el primer fallo termina la
-  partida. 30 niveles (5 tramos de 6) con preguntas, sumas, tablas, cazas, reflejos, puzles
-  deslizantes y revelaciones en una sola racha, con ranking, estrellas y XP propios.
+  partida. 30 niveles con 10 partidas cada uno (300 partidas) con preguntas, sumas, tablas, cazas,
+  reflejos, puzles deslizantes y revelaciones en una sola racha, con ranking, estrellas y XP propios.
 - **Crucigrama Criollo**: 30 crucigramas temáticos de cultura general y español rioplatense (comidas,
-  fauna, paisajes, historia argentina, música, literatura universal, ciencia y tecnología). Las
-  palabras se cruzan en el tablero, algunas letras ya vienen reveladas y las demás se completan con
-  teclado físico o en pantalla (con Ñ), pistas, comprobación y **modo pantalla completa**.
+  fauna, paisajes, historia argentina, música, literatura universal, ciencia y tecnología), cada uno
+  con 10 variantes de pistas (300 partidas en total). Las palabras se cruzan en el tablero, algunas
+  letras ya vienen reveladas y las demás se completan con teclado físico o en pantalla (con Ñ),
+  pistas, comprobación y **modo pantalla completa**.
 - **Duelo Sinapsis (2 jugadores en vivo)**: partida simultánea entre dos dispositivos (iPad, celular
   o computadora). Uno crea una sala con un código de 4 letras y el otro se une con el código o el
-  enlace. El anfitrión elige entre **5 juegos** (Mixto, Mente rápida, Preguntados, Sopa de letras y
-  Crucigrama) y **4 dificultades** (Fácil, Normal, Difícil y Maestro), con 1 a 14 rondas según la
-  combinación. En **Sopa de letras** se elige además el **tiempo de resolución**: *Por palabra*
-  (cada palabra es una ronda con su propio reloj) o *Tiempo completo* (una sola ronda con reloj
-  total para encontrar todas las palabras de una sopa gigante de 12×12 a 18×18, con 8 a 14 palabras
-  y diagonales); cada palabra encontrada vale 100 pts y hay hasta 50 pts de bonus por completar el
-  tablero. **Preguntados** da **20 segundos por pregunta**. Cada acierto en el resto de los modos
-  suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha, desconexión avisada y empates
-  resueltos por aciertos.
+  enlace. El anfitrión elige entre **10 juegos** (Mixto, Mente rápida, Preguntados, Sopa de letras,
+  Crucigrama, Piedra, Papel o Tijera, Reflejo Verde, Simón Duelo, Palabras Revueltas y Tabla Veloz)
+  y **4 dificultades** (Fácil, Normal, Difícil y Maestro), con 1 a 14 rondas según la combinación.
+  En **Sopa de letras** se elige además el **tiempo de resolución**: *Por palabra* (cada palabra es
+  una ronda con su propio reloj) o *Tiempo completo* (una sola ronda con reloj total para encontrar
+  todas las palabras de una sopa gigante de 12×12 a 18×18, con 8 a 14 palabras y diagonales); cada
+  palabra encontrada vale 100 pts y hay hasta 50 pts de bonus por completar el tablero.
+  **Preguntados** da **20 segundos por pregunta**. Los 5 juegos nuevos son interactivos y rápidos:
+  **Piedra, Papel o Tijera** (ambos eligen a ciegas y se revela el duelo), **Reflejo Verde** (esperar
+  el verde y reaccionar antes que el rival), **Simón Duelo** (repetir secuencias de luces),
+  **Palabras Revueltas** (ordenar letras con una pista) y **Tabla Veloz** (tocar números en orden).
+  Cada acierto suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha, desconexión avisada y
+  empates resueltos por aciertos.
 - **7 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria y Destreza.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
   fama global entre todos los juegos.
@@ -61,37 +67,39 @@ niveles sin fricción.
 
 ## Los 29 juegos
 
-| Juego | Categoría | Mecánica | Niveles |
+Todos tienen **30 niveles** con **10 partidas cada uno** (300 partidas por juego).
+
+| Juego | Categoría | Mecánica | Partidas |
 | --- | --- | --- | --- |
-| **Maratón Sinapsis** | Supervivencia | Los 17 juegos en una racha: acierta para sumar puntos, sube de dificultad cada 4 retos y pierde con el primer fallo. | 30 |
-| **Crucigrama Criollo** | Palabras | 30 crucigramas de cultura general y español rioplatense: palabras que se cruzan, letras reveladas, casillas para completar, pistas y pantalla completa. | 30 |
-| **Sopa de Letras** | Palabras | Encuentra las palabras escondidas en la grilla (de 6×6 a 12×12) arrastrando o tocando inicio y fin; diagonales, ambos sentidos y palabras al revés. | 30 |
-| **Palabra Oculta** | Palabras | Lee la pista y descubre la palabra letra por letra antes de quedarte sin corazones; de 1 a 5 palabras por nivel y teclado físico o en pantalla. | 30 |
-| **Cálculo Relámpago** | Matemáticas | Operatoria (+ − × ÷ y dos pasos) contrarreloj con opción múltiple y bonus de velocidad. | 30 |
-| **Suma Exacta** | Matemáticas | Encuentra en el tablero las fichas cuya suma da exactamente el objetivo. | 30 |
-| **Ecuación X** | Matemáticas | Despeja la incógnita en ecuaciones lineales, con paréntesis y soluciones negativas. | 30 |
-| **Porcentaje Exacto** | Matemáticas | Calcula porcentajes, descuentos, aumentos y porcentajes inversos a toda velocidad con opción múltiple. | 30 |
-| **Cazador de Primos** | Matemáticas | Toca todos los números que cumplan la regla (primos, múltiplos, cuadrados perfectos o paridad) en tableros de 9 a 25 casillas. | 30 |
-| **Patrón Perdido** | Lógica | Deduce el número que falta en secuencias aritméticas, geométricas, Fibonacci, cuadráticas y entrelazadas. | 30 |
-| **Código Secreto** | Lógica | Abre la caja fuerte con pistas de dígitos exactos y desubicados, sin repetir cifras. | 30 |
-| **Balanza Oculta** | Lógica | Resuelve sistemas de ecuaciones con símbolos y deduce el valor del símbolo señalado. | 30 |
-| **Matriz Oculta** | Lógica | Observa la matriz, deduce el patrón que siguen filas y columnas y elige el número que falta. | 30 |
-| **Torre de Hanoi** | Lógica | Mueve la torre de discos entre tres postes sin apoyar un disco grande sobre uno chico; de 3 a 7 discos con movimientos y tiempo limitados. | 30 |
-| **2048 Fusión** | Números | Desliza y fusiona fichas iguales para duplicarlas; del 3×3 con meta 16 al 5×5 con meta 4096. | 30 |
-| **Sudoku Estelar** | Números | Sudokus con solución única, del mini 4×4 al 9×9 más exigente, con pistas, conflictos y cronómetro. | 30 |
-| **Nonograma Numérico** | Números | Pistas numéricas por fila y columna para descubrir dibujos ocultos únicos, de 5×5 a 10×10. | 30 |
-| **Cámara de Dígitos** | Números | Memoriza números cada vez más largos y escríbelos en orden directo, inverso o creciente. | 30 |
-| **Duelo de Cifras** | Números | Compara enteros, decimales, negativos y cifras gigantes para encontrar el mayor o el menor a toda velocidad. | 30 |
-| **Memoria Gemela** | Memoria | Encuentra todas las parejas de cartas con límite de movimientos y tiempo. | 30 |
-| **Simón Numérico** | Memoria | Observa y repite secuencias crecientes de paneles iluminados; un fallo termina la partida. | 30 |
-| **Memoria Cromática** | Memoria | Memoriza la paleta de colores y descubre qué casilla cambió de tono; grillas de 2×2 a 4×4 con cambios cada vez más sutiles. | 30 |
-| **Tabla Veloz** | Destreza | El clásico Schulte: toca los números en orden ascendente o descendente lo más rápido posible. | 30 |
-| **Caza Números** | Destreza | Caza la tarjeta que cumple el objetivo (exacto, mayor, menor, múltiplo, único par/impar) antes de que se escape. | 30 |
-| **Reflejo Verde** | Destreza | Mide tu tiempo de reacción: espera el verde, evita los cebos ámbar y pulsa cuanto antes. | 30 |
-| **El Intruso** | Destreza | Encuentra el símbolo diferente en grillas de 2×2 a 6×6 con formas, números y letras cada vez más parecidos. | 30 |
-| **Topo Loco** | Destreza | Atrapa topos 🐹 que asoman por nueve agujeros y esquiva las bombas 💣 antes de que se acabe el tiempo. | 30 |
-| **Laberinto** | Destreza | Guía el punto hasta la estrella en laberintos de 5×5 a 13×13 con flechas, WASD, botones o deslizando el dedo. | 30 |
-| **Puzzle Deslizante** | Lógica | Resuelve el 8-puzzle y el 15-puzzle con movimientos limitados; todos los tableros tienen solución garantizada. | 30 |
+| **Maratón Sinapsis** | Supervivencia | Los 17 juegos en una racha: acierta para sumar puntos, sube de dificultad cada 4 retos y pierde con el primer fallo. | 300 |
+| **Crucigrama Criollo** | Palabras | 30 crucigramas de cultura general y español rioplatense: palabras que se cruzan, letras reveladas, casillas para completar, pistas y pantalla completa. | 300 |
+| **Sopa de Letras** | Palabras | Encuentra las palabras escondidas en la grilla (de 6×6 a 12×12) arrastrando o tocando inicio y fin; diagonales, ambos sentidos y palabras al revés. | 300 |
+| **Palabra Oculta** | Palabras | Lee la pista y descubre la palabra letra por letra antes de quedarte sin corazones; de 1 a 5 palabras por nivel y teclado físico o en pantalla. | 300 |
+| **Cálculo Relámpago** | Matemáticas | Operatoria (+ − × ÷ y dos pasos) contrarreloj con opción múltiple y bonus de velocidad. | 300 |
+| **Suma Exacta** | Matemáticas | Encuentra en el tablero las fichas cuya suma da exactamente el objetivo. | 300 |
+| **Ecuación X** | Matemáticas | Despeja la incógnita en ecuaciones lineales, con paréntesis y soluciones negativas. | 300 |
+| **Porcentaje Exacto** | Matemáticas | Calcula porcentajes, descuentos, aumentos y porcentajes inversos a toda velocidad con opción múltiple. | 300 |
+| **Cazador de Primos** | Matemáticas | Toca todos los números que cumplan la regla (primos, múltiplos, cuadrados perfectos o paridad) en tableros de 9 a 25 casillas. | 300 |
+| **Patrón Perdido** | Lógica | Deduce el número que falta en secuencias aritméticas, geométricas, Fibonacci, cuadráticas y entrelazadas. | 300 |
+| **Código Secreto** | Lógica | Abre la caja fuerte con pistas de dígitos exactos y desubicados, sin repetir cifras. | 300 |
+| **Balanza Oculta** | Lógica | Resuelve sistemas de ecuaciones con símbolos y deduce el valor del símbolo señalado. | 300 |
+| **Matriz Oculta** | Lógica | Observa la matriz, deduce el patrón que siguen filas y columnas y elige el número que falta. | 300 |
+| **Torre de Hanoi** | Lógica | Mueve la torre de discos entre tres postes sin apoyar un disco grande sobre uno chico; de 3 a 7 discos con movimientos y tiempo limitados. | 300 |
+| **2048 Fusión** | Números | Desliza y fusiona fichas iguales para duplicarlas; del 3×3 con meta 16 al 5×5 con meta 4096. | 300 |
+| **Sudoku Estelar** | Números | Sudokus con solución única, del mini 4×4 al 9×9 más exigente, con pistas, conflictos y cronómetro. | 300 |
+| **Nonograma Numérico** | Números | Pistas numéricas por fila y columna para descubrir dibujos ocultos únicos, de 5×5 a 10×10. | 300 |
+| **Cámara de Dígitos** | Números | Memoriza números cada vez más largos y escríbelos en orden directo, inverso o creciente. | 300 |
+| **Duelo de Cifras** | Números | Compara enteros, decimales, negativos y cifras gigantes para encontrar el mayor o el menor a toda velocidad. | 300 |
+| **Memoria Gemela** | Memoria | Encuentra todas las parejas de cartas con límite de movimientos y tiempo. | 300 |
+| **Simón Numérico** | Memoria | Observa y repite secuencias crecientes de paneles iluminados; un fallo termina la partida. | 300 |
+| **Memoria Cromática** | Memoria | Memoriza la paleta de colores y descubre qué casilla cambió de tono; grillas de 2×2 a 4×4 con cambios cada vez más sutiles. | 300 |
+| **Tabla Veloz** | Destreza | El clásico Schulte: toca los números en orden ascendente o descendente lo más rápido posible. | 300 |
+| **Caza Números** | Destreza | Caza la tarjeta que cumple el objetivo (exacto, mayor, menor, múltiplo, único par/impar) antes de que se escape. | 300 |
+| **Reflejo Verde** | Destreza | Mide tu tiempo de reacción: espera el verde, evita los cebos ámbar y pulsa cuanto antes. | 300 |
+| **El Intruso** | Destreza | Encuentra el símbolo diferente en grillas de 2×2 a 6×6 con formas, números y letras cada vez más parecidos. | 300 |
+| **Topo Loco** | Destreza | Atrapa topos 🐹 que asoman por nueve agujeros y esquiva las bombas 💣 antes de que se acabe el tiempo. | 300 |
+| **Laberinto** | Destreza | Guía el punto hasta la estrella en laberintos de 5×5 a 13×13 con flechas, WASD, botones o deslizando el dedo. | 300 |
+| **Puzzle Deslizante** | Lógica | Resuelve el 8-puzzle y el 15-puzzle con movimientos limitados; todos los tableros tienen solución garantizada. | 300 |
 
 ## Duelo Sinapsis: cómo jugar de a 2
 
@@ -105,8 +113,9 @@ para dos personas, cada una con su propio dispositivo:
    de espera, se actualizan al instante. Cuando está conectado, el anfitrión toca **Empezar duelo**.
 3. **Partida:** rondas simultáneas en las que ambos ven lo mismo, responden en su pantalla y la
    corrección se revela cuando los dos respondieron o se agotó el tiempo.
-4. **Puntaje:** 100 puntos por acierto + hasta 50 de bonus de velocidad. Gana quien suma más puntos;
-   si empatan, quien acertó más rondas. Al final el invitado puede pedir revancha y el anfitrión
+4. **Puntaje:** 100 puntos por acierto + hasta 50 de bonus de velocidad (en Piedra, Papel o Tijera
+   solo suma quien gana la ronda; los empates no dan puntos). Gana quien suma más puntos; si
+   empatan, quien acertó más rondas. Al final el invitado puede pedir revancha y el anfitrión
    iniciarla con rondas nuevas del mismo juego y dificultad.
 
 ### Juegos del duelo
@@ -118,8 +127,13 @@ para dos personas, cada una con su propio dispositivo:
 | **Preguntados** | Solo preguntas de cultura general del banco de 48 (Argentina, Mundo y Ciencia y cultura); 20 segundos por pregunta. | Opciones o teclas 1–4. |
 | **Sopa de letras** | Sopas gigantes de 12×12 a 18×18 con 8 a 14 palabras y diagonales. Dos modalidades: **Por palabra** (cada palabra es una ronda con su propio tiempo) o **Tiempo completo** (una sola ronda con reloj total para encontrar todas las palabras; 100 pts por palabra y hasta 50 de bonus si se completa el tablero). | Arrastrar de la primera a la última letra, o tocar la primera y después la última. |
 | **Crucigrama** | Pistas de palabras de los 30 crucigramas de Sinapsis; cada ronda trae letras reveladas como ayuda según la dificultad. | Escribir las letras que faltan; se envía sola al completar la palabra correcta o con **Responder** / Enter. |
+| **Piedra, Papel o Tijera** | Cada jugador elige a ciegas Piedra ✊, Papel ✋ o Tijera ✌️; se revela cuando ambos eligen (o se acaba el tiempo). Gana quien vence la jugada; si uno no elige, gana el otro; si empatan, nadie suma. | Botones o teclas 1–3 / A–C. |
+| **Reflejo Verde** | El panel permanece ámbar y en un momento aleatorio se pone verde. Hay que tocarlo cuanto antes: si tocás antes de tiempo perdés la ronda. El bonus de rapidez depende de los milisegundos de reacción. | Tocar el panel o pulsar Espacio / Enter. |
+| **Simón Duelo** | Se ilumina una secuencia de 4 a 6 luces en 4 o 6 paneles; hay que memorizarla y repetirla en orden. Un toque equivocado termina la ronda. | Tocar los paneles o teclas 1–4 / 1–6. |
+| **Palabras Revueltas** | Letras desordenadas y una pista: hay que formar la palabra correcta. Se envía sola al completarla; si el orden no es correcto, se puede borrar y seguir probando. | Tocar las letras, escribir con el teclado físico, Retroceso y Borrar. |
+| **Tabla Veloz** | Una tabla con los números del 1 al N desordenados; hay que tocarlos en orden ascendente o descendente antes que el rival. | Tocar los números en orden. |
 
-### Dificultades
+### Dificultades de los modos clásicos
 
 | Dificultad | Mixto | Mente rápida | Preguntados | Sopa (por palabra) | Sopa (tiempo completo) | Crucigrama |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -127,6 +141,15 @@ para dos personas, cada una con su propio dispositivo:
 | **Normal** | 10 rondas (6 retos + 4 trivia) | 10 retos, niveles 0–3 | 10 preguntas, 4 opciones, 20 s | 14×14, 10 palabras, 26 s, diagonales ↘ y ↗ | 14×14, 10 palabras, 165 s, diagonales ↘ y ↗ | 8 pistas de 5–8 letras, 10 s, 1.ª letra revelada |
 | **Difícil** | 10 rondas (6 retos + 4 trivia), retos avanzados | 12 retos, niveles 1–4 | 10 preguntas, 4 opciones, 20 s | 16×16, 12 palabras, 22 s, también al revés | 16×16, 12 palabras, 180 s, también al revés | 8 pistas de 6–10 letras, 8 s, 1 letra interior revelada |
 | **Maestro** | 12 rondas (8 retos + 4 trivia), reloj exigente | 12 retos, niveles 2–4, menos tiempo | 12 preguntas, 4 opciones, 20 s | 18×18, 14 palabras, 19 s, también al revés | 18×18, 14 palabras, 195 s, también al revés | 10 pistas de 8–12 letras, 7 s, sin letras reveladas |
+
+### Dificultades de los 5 juegos nuevos
+
+| Dificultad | Piedra, Papel o Tijera | Reflejo Verde | Simón Duelo | Palabras Revueltas | Tabla Veloz |
+| --- | --- | --- | --- | --- | --- |
+| **Fácil** | 5 rondas, 12 s por jugada | 5 rondas, espera de 1,8 a 3,8 s, reacción máxima 2,6 s | 5 secuencias de 4 luces en 4 paneles | 5 palabras de 4 a 6 letras, 14 s | 5 tableros de 3×3, del 1 al 9, 12 s |
+| **Normal** | 7 rondas, 10 s por jugada | 6 rondas, espera de 1,5 a 3,2 s, reacción máxima 2,3 s | 6 secuencias de 5 luces en 4 paneles | 6 palabras de 5 a 8 letras, 13 s | 6 tableros de 4×4, del 1 al 16, 18 s |
+| **Difícil** | 9 rondas, 8 s por jugada | 7 rondas, espera de 1,2 a 2,7 s, reacción máxima 2 s | 7 secuencias de 5 luces en 6 paneles | 8 palabras de 6 a 10 letras, 12 s | 7 tableros de 4×4, del 16 al 1, 16 s |
+| **Maestro** | 11 rondas, 6 s por jugada | 8 rondas, espera de 0,9 a 2,2 s, reacción máxima 1,7 s | 8 secuencias de 6 luces en 6 paneles | 10 palabras de 7 a 12 letras, 11 s | 8 tableros de 5×5, del 25 al 1, 24 s |
 
 **Conexión:** la sala se encuentra mediante el broker público de PeerJS (`peerjs`, que solo se carga
 al entrar al Duelo) y el intercambio de jugadas viaja directo entre los dos dispositivos por WebRTC
@@ -163,7 +186,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 203 tests unitarios (34 archivos)
+npm test           # 208 tests unitarios (34 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -193,7 +216,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  └─ bots.ts              generación determinista de rivales CPU
 │  ├─ games/
 │  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
-│  │  ├─ levelHelpers.ts      30 niveles, dificultad por tramos, nombres y umbrales
+│  │  ├─ levelHelpers.ts      30 niveles × 10 partidas (300), dificultad por tramos, nombres y umbrales
 │  │  ├─ <slug>/              un directorio por juego: index.tsx + levels.ts + logic.ts + tests
 │  │  └─ duelo-sinapsis/      lógica, barajas, sopa, crucigrama, selector, protocolo y PeerJS del Duelo
 │  ├─ hooks/
@@ -241,13 +264,14 @@ partidas locales con las marcas CPU del nivel. Los empates se resuelven por prec
 
 ### Añadir juegos y niveles
 
-- **Nivel nuevo:** añade un objeto al array `LEVELS` de `levels.ts` del juego (o amplía su
-  generador con `levelHelpers.ts`). No hay que tocar nada más: aparece en el selector, los rankings,
-  el desglose por nivel, el reto diario y los rivales CPU.
+- **Nivel o partida nueva:** añade un objeto al array `LEVELS` de `levels.ts` del juego (o amplía su
+  generador con `levelHelpers.ts`, que produce las 300 partidas: 30 niveles × 10 subniveles). No hay
+  que tocar nada más: aparece en el selector agrupado por nivel, los rankings, el desglose por
+  partida, el reto diario y los rivales CPU.
 - **Juego nuevo:** ejecuta `npm run new:game -- <slug> "<Título>" <categoría>` o crea
   `src/games/<slug>/index.tsx` exportando por defecto un `GameDefinition`. El registro lo descubre
-  automáticamente con `import.meta.glob`. Todos los juegos del catálogo tienen 30 niveles y la
-  pantalla completa la aporta `GamePage` sin código extra.
+  automáticamente con `import.meta.glob`. Todos los juegos del catálogo tienen 300 partidas (30
+  niveles × 10) y la pantalla completa la aporta `GamePage` sin código extra.
 
 Consulta [docs/ADDING_GAMES.md](docs/ADDING_GAMES.md) para el contrato completo, el sistema de
 puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
@@ -301,10 +325,10 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **203 tests en 34 archivos**.
+Cobertura actual: **208 tests en 34 archivos**.
 
-- `registry.test.ts`: auto-descubrimiento, ids únicos, 30 niveles por juego (870 en total), niveles
-  consecutivos y umbrales crecientes.
+- `registry.test.ts`: auto-descubrimiento, ids únicos, 300 partidas por juego (30 niveles × 10;
+  8.700 en total), ids consecutivos y umbrales crecientes.
 - `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
   ecuación, la balanza tiene solución única, los tableros deslizantes son resolubles, exactamente
   una tarjeta cumple la regla de Caza Números, los sudokus y nonogramas tienen solución única, las
@@ -313,13 +337,14 @@ Cobertura actual: **203 tests en 34 archivos**.
   saneo del estado persistido.
 - `lib/scoring.test.ts`, `lib/daily.test.ts`: estrellas, niveles, títulos, formato, aleatoriedad,
   reto del día.
-- `maraton-sinapsis/logic.test.ts`: los 17 juegos × 30 niveles de dificultad generan retos válidos
-  (respuesta correcta entre las opciones, sumas resolubles, objetivo único en Caza Números, puzzle
-  desordenado, revelaciones coherentes), recompensas, escalado de dificultad y bolsa sin repeticiones.
-- `crucigrama-criollo/logic.test.ts`: los 30 crucigramas son conexos y consistentes (cada palabra
-  cruza otra, encaja con la grilla y no repite), las pistas no contienen la respuesta, cada palabra
-  tiene letras reveladas y huecos por completar, proporción de pistas por dificultad, navegación
-  entre casillas, pistas y puntuación.
+- `maraton-sinapsis/logic.test.ts`: los 17 juegos × 30 niveles base (300 partidas) de dificultad
+  generan retos válidos (respuesta correcta entre las opciones, sumas resolubles, objetivo único en
+  Caza Números, puzzle desordenado, revelaciones coherentes), recompensas, escalado de dificultad y
+  bolsa sin repeticiones.
+- `crucigrama-criollo/logic.test.ts`: los 30 crucigramas base y sus 300 variantes son conexos y
+  consistentes (cada palabra cruza otra, encaja con la grilla y no repite), las pistas no contienen
+  la respuesta, cada partida tiene letras reveladas y huecos por completar, proporción de pistas por
+  dificultad, navegación entre casillas, pistas y puntuación.
 - Juegos nuevos: `sopa-letras` (generación de tableros, palabras en línea recta y direcciones
   permitidas), `palabra-oculta` (banco de 231 respuestas con pista, selección por nivel y
   normalización de letras), `porcentaje-exacto` y `matriz-oculta` (generadores con opciones y
@@ -327,12 +352,15 @@ Cobertura actual: **203 tests en 34 archivos**.
   símbolo distinto), `topo-loco` (spawns y puntuación), `memoria-cromatica` (color cambiado y
   diferencia de tono), `torre-de-hanoi` (movimientos válidos y solución mínima) y `laberinto`
   (laberintos perfectos conexos, BFS del camino más corto y puntuación).
-- `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala, modos y
-  dificultades, barajas de los 5 juegos (Mixto, Mente rápida, Preguntados, Sopa de letras y
-  Crucigrama) en los 4 niveles, opciones barajadas, puntuación con bonus de velocidad para opción
-  múltiple, sopa de letras por palabra y de tiempo completo (tableros de 12×12 a 18×18, palabras en
-  cualquier dirección, 100 pts por palabra y bonus al completar el tablero), 20 s por pregunta en
-  Preguntados, casillas de sopa y palabras de crucigrama, desempates y limpieza de nombres.
+- `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala, 10
+  modos y 4 dificultades, barajas de los 5 modos clásicos (Mixto, Mente rápida, Preguntados, Sopa de
+  letras y Crucigrama) y de los 5 juegos interactivos nuevos (Piedra, Papel o Tijera, Reflejo Verde,
+  Simón Duelo, Palabras Revueltas y Tabla Veloz) en los 4 niveles, opciones barajadas, puntuación
+  con bonus de velocidad para opción múltiple, sopa de letras por palabra y de tiempo completo
+  (tableros de 12×12 a 18×18, palabras en cualquier dirección, 100 pts por palabra y bonus al
+  completar el tablero), 20 s por pregunta en Preguntados, casillas de sopa y palabras de
+  crucigrama, resolución de RPS (victoria, empate y ausencia), reflejos, secuencias de Simón,
+  anagramas y tablas, desempates y limpieza de nombres.
 
 La experiencia táctil se comprueba en navegador real con **Chromium y WebKit (motor de Safari)** en
 perfiles de iPad 10ª gen (820×1180 y 1180×820), iPhone (390×844) y móvil pequeño (320×568): gestos
@@ -340,10 +368,11 @@ swipe táctiles, teclados numéricos y de letras, pantalla completa nativa y de 
 safe areas simuladas y modo offline. El **Duelo** se prueba con dos contextos de Chromium conectados
 por PeerJS/WebRTC: partidas completas de Mixto, Sopa de letras (arrastre, toque inicio-fin, intento
 fallido, tiempo agotado, revancha y desconexión), Crucigrama (teclado, autocorrección, botón
-Responder, tiempo agotado) y rondas de Preguntados y Mente rápida, además de la sincronización del
-juego y la dificultad elegidos por el anfitrión; WebKit se usa para validar la interfaz y el aviso
-cuando el navegador no ofrece WebRTC (el WebKit de escritorio de Playwright no incluye WebRTC,
-mientras que Safari de iPadOS/iPhone sí lo soporta).
+Responder, tiempo agotado), rondas de Preguntados y Mente rápida, y partidas completas de los 5
+juegos nuevos (Piedra, Papel o Tijera, Reflejo Verde, Simón Duelo, Palabras Revueltas y Tabla
+Veloz), además de la sincronización del juego y la dificultad elegidos por el anfitrión; WebKit se
+usa para validar la interfaz y el aviso cuando el navegador no ofrece WebRTC (el WebKit de escritorio
+de Playwright no incluye WebRTC, mientras que Safari de iPadOS/iPhone sí lo soporta).
 
 ## Despliegue
 
@@ -402,8 +431,8 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 232 kB
-  gzip de JS y 50 kB gzip de CSS (incluida la capa visual animada `arcade.css` y los estilos de los
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 244 kB
+  gzip de JS y 52 kB gzip de CSS (incluida la capa visual animada `arcade.css` y los estilos de los
   10 juegos nuevos), con fuentes locales autoalojadas y subsets por `unicode-range`. PeerJS
   (~32 kB gzip) se carga en un chunk aparte únicamente al entrar al Duelo.
 

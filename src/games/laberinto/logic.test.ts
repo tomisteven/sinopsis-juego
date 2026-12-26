@@ -27,8 +27,8 @@ function reachableCount(maze: ReturnType<typeof generateMaze>): number {
 }
 
 describe('Laberinto', () => {
-  it('tiene 30 niveles con laberintos cada vez más grandes y más tiempo', () => {
-    expect(LEVELS).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con laberintos cada vez más grandes y más tiempo', () => {
+    expect(LEVELS).toHaveLength(300);
     expect(LEVELS[0].config.size).toBe(5);
     expect(LEVELS[LEVELS.length - 1].config.size).toBe(13);
     expect(LEVELS[LEVELS.length - 1].config.timeLimitMs).toBeGreaterThan(LEVELS[0].config.timeLimitMs);

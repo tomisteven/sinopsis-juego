@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import { maxScoreSimon, type SimonConfig } from './logic';
 
 const NAMES = [
@@ -12,11 +12,12 @@ const NAMES = [
 ];
 
 function buildLevels(): LevelDefinition<SimonConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
-    const pads: 4 | 6 = id <= 5 ? 4 : 6;
-    const startLength = id <= 12 ? 3 : id <= 24 ? 4 : 5;
+    const pads: 4 | 6 = baseId <= 5 ? 4 : 6;
+    const startLength = baseId <= 12 ? 3 : baseId <= 24 ? 4 : 5;
     const rounds = lerpInt(5, 10, t);
     const flashMs = Math.round(lerpInt(520, 240, t) / 10) * 10;
     const gapMs = Math.round(lerpInt(260, 95, t) / 5) * 5;

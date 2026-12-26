@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { makeLevel, tieredTargets } from '../levelHelpers';
+import { SUBLEVELS_PER_LEVEL, makeLevel, tieredTargets } from '../levelHelpers';
 import type { FusionConfig } from './logic';
 
 const NAMES = [
@@ -46,11 +46,27 @@ const PLAN: readonly [3 | 4 | 5, number, number, number, number][] = [
 ];
 
 function buildLevels(): LevelDefinition<FusionConfig>[] {
-  return PLAN.map(([size, target, maxMoves, parMoves, fourChance], index) => {
-    const id = index + 1;
-    const config: FusionConfig = { size, target, maxMoves, parMoves, fourChance };
-    const summary = `Tablero ${size}×${size} con meta ${target} y ${maxMoves} movimientos de margen.`;
-    return makeLevel(id, NAMES, config, summary, tieredTargets(id, [440, 640, 810]));
+  return PLAN.flatMap(([size, target, maxMoves, parMoves, fourChance], planIndex) => {
+    const baseId = planIndex + 1;
+    return Array.from({ length: SUBLEVELS_PER_LEVEL }, (_, subIndex) => {
+      const sublevel = subIndex + 1;
+      const id = (baseId - 1) * SUBLEVELS_PER_LEVEL + sublevel;
+      // Dentro de cada nivel las 10 partidas ajustan el margen de movimientos y la probabilidad de 4.
+      const adjustedMaxMoves = Math.max(parMoves + 24, maxMoves - (sublevel - 1) * 3);
+      const adjustedFourChance = Math.min(
+        0.3,
+        Number((fourChance + (sublevel - 1) * 0.01).toFixed(2)),
+      );
+      const config: FusionConfig = {
+        size,
+        target,
+        maxMoves: adjustedMaxMoves,
+        parMoves,
+        fourChance: adjustedFourChance,
+      };
+      const summary = `Tablero ${size}×${size} con meta ${target} y ${adjustedMaxMoves} movimientos de margen.`;
+      return makeLevel(id, NAMES, config, summary, tieredTargets(id, [440, 640, 810]));
+    });
   });
 }
 

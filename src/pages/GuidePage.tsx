@@ -47,6 +47,13 @@ const SHORTCUTS = [
   { game: '2048 Fusión, Puzzle Deslizante, Laberinto', keys: 'Flechas o W A S D' },
   { game: 'Reflejo Verde', keys: 'Espacio o Enter' },
   { game: 'Sopa de Letras', keys: 'Arrastrar o tocar la primera y la última letra' },
+  {
+    game: 'Duelo: Piedra, Papel o Tijera',
+    keys: '1 2 3 o A B C',
+  },
+  { game: 'Duelo: Reflejo Verde', keys: 'Espacio o Enter' },
+  { game: 'Duelo: Simón Duelo', keys: '1–4 o 1–6' },
+  { game: 'Duelo: Palabras Revueltas', keys: 'A–Z · Ñ · Retroceso · Enter' },
   { game: 'Resto de juegos', keys: 'Ratón, pantalla táctil o swipe' },
 ];
 
@@ -54,17 +61,17 @@ const FAQS = [
   {
     question: '¿Qué es el Maratón Sinapsis?',
     answer:
-      'Es la modalidad de supervivencia: encadena retos de los 17 juegos sin repetir ninguno hasta agotar la bolsa. Cada acierto suma puntos según la dificultad y la velocidad; el primer fallo, una salida falsa en Reflejo Verde o quedarte sin tiempo termina la partida. Tiene 30 niveles de dificultad agrupados en cinco tramos de seis, con ranking propio y estrellas igual que el resto de juegos.',
+      'Es la modalidad de supervivencia: encadena retos de los 17 juegos sin repetir ninguno hasta agotar la bolsa. Cada acierto suma puntos según la dificultad y la velocidad; el primer fallo, una salida falsa en Reflejo Verde o quedarte sin tiempo termina la partida. Tiene 30 niveles con 10 partidas cada uno (300 partidas), agrupados en cinco tramos de seis niveles, con ranking propio y estrellas igual que el resto de juegos.',
   },
   {
     question: '¿Cómo funciona el Crucigrama Criollo?',
     answer:
-      'Tiene 30 crucigramas temáticos de cultura general y español rioplatense, de 6 a 9 palabras que se cruzan. Cada palabra trae letras ya reveladas y casillas para completar las que faltan. Podés escribir con el teclado físico o con el teclado en pantalla (incluye Ñ), moverte con las flechas, cambiar de dirección con Espacio y pedir pistas (cada una resta 55 puntos). El botón Pantalla completa amplía el tablero y el teclado para jugar cómodo en el iPad o la computadora.',
+      'Tiene 30 crucigramas temáticos de cultura general y español rioplatense, de 6 a 9 palabras que se cruzan, y cada uno se juega en 10 partidas con menos letras reveladas a medida que avanzas (300 partidas en total). Las palabras se cruzan en el tablero y se completan las letras que faltan. Podés escribir con el teclado físico o con el teclado en pantalla (incluye Ñ), moverte con las flechas, cambiar de dirección con Espacio y pedir pistas (cada una resta 55 puntos). El botón Pantalla completa amplía el tablero y el teclado para jugar cómodo en el iPad o la computadora.',
   },
   {
     question: '¿Cómo juego de a 2 con dos dispositivos?',
     answer:
-      'Entrá a la sección Duelo desde el menú. El anfitrión elige el juego y la dificultad antes de crear la sala: Mixto (retos + cultura general), Mente rápida (solo retos de los juegos), Preguntados (solo cultura general, con 20 segundos por pregunta), Sopa de letras o Crucigrama; y el nivel Fácil, Normal, Difícil o Maestro, que cambia la cantidad de rondas, el tiempo, el tamaño de la sopa, las pistas del crucigrama o las opciones de las preguntas. En la sopa de letras también se elige el tiempo de resolución: Por palabra (cada palabra es una ronda con su propio reloj) o Tiempo completo (una sola ronda con reloj total para encontrar todas las palabras de una sopa gigante, de 12×12 a 18×18, con 8 a 14 palabras y diagonales). Después toca «Crear sala» y comparte el código de 4 letras o el enlace; el otro abre la misma dirección web en su dispositivo, escribe el código (o toca el enlace) y se une. Los dos dispositivos necesitan conexión a internet para encontrarse; si están en la misma Wi-Fi, la partida viaja directo entre ellos, y también funciona a distancia. El juego, la dificultad y la modalidad de sopa se pueden cambiar en la sala de espera y el invitado los ve al instante. El anfitrión toca «Empezar duelo» y juegan rondas simultáneas (de 1 a 14 según el juego, la dificultad y la modalidad de sopa): en la sopa de letras se arrastra (o se toca la primera y la última letra) para encontrar cada palabra; en Tiempo completo cada palabra encontrada suma 100 puntos y hay hasta 50 de bonus si se completa el tablero; en el crucigrama se escriben las letras que faltan; y en las preguntas se toca la opción o se usan las teclas 1–4. Al terminar se puede pedir revancha con el mismo juego, dificultad y modalidad.',
+      'Entrá a la sección Duelo desde el menú. El anfitrión elige el juego y la dificultad antes de crear la sala: Mixto (retos + cultura general), Mente rápida (solo retos de los juegos), Preguntados (solo cultura general, con 20 segundos por pregunta), Sopa de letras, Crucigrama, Piedra, Papel o Tijera, Reflejo Verde, Simón Duelo, Palabras Revueltas y Tabla Veloz; y el nivel Fácil, Normal, Difícil o Maestro, que cambia la cantidad de rondas, el tiempo, el tamaño de la sopa, las pistas del crucigrama o las opciones de las preguntas. En la sopa de letras también se elige el tiempo de resolución: Por palabra (cada palabra es una ronda con su propio reloj) o Tiempo completo (una sola ronda con reloj total para encontrar todas las palabras de una sopa gigante, de 12×12 a 18×18, con 8 a 14 palabras y diagonales). En Piedra, Papel o Tijera ambos eligen a ciegas y se revela la jugada; en Reflejo Verde hay que esperar el panel verde y reaccionar antes que el rival; en Simón Duelo se repite una secuencia de luces; en Palabras Revueltas se ordenan las letras de una palabra con una pista; y en Tabla Veloz se tocan los números en orden. Después toca «Crear sala» y comparte el código de 4 letras o el enlace; el otro abre la misma dirección web en su dispositivo, escribe el código (o toca el enlace) y se une. Los dos dispositivos necesitan conexión a internet para encontrarse; si están en la misma Wi-Fi, la partida viaja directo entre ellos, y también funciona a distancia. El juego, la dificultad y la modalidad de sopa se pueden cambiar en la sala de espera y el invitado los ve al instante. El anfitrión toca «Empezar duelo» y juegan rondas simultáneas (de 1 a 14 según el juego, la dificultad y la modalidad de sopa): en la sopa de letras se arrastra (o se toca la primera y la última letra) para encontrar cada palabra; en Tiempo completo cada palabra encontrada suma 100 puntos y hay hasta 50 de bonus si se completa el tablero; en el crucigrama se escriben las letras que faltan; y en las preguntas se toca la opción o se usan las teclas 1–4. Al terminar se puede pedir revancha con el mismo juego, dificultad y modalidad.',
   },
   {
     question: '¿Dónde se guardan mis récords y mi XP?',
@@ -84,12 +91,12 @@ const FAQS = [
   {
     question: '¿Cómo gano estrellas y XP?',
     answer:
-      'Cada nivel define tres umbrales de puntuación: 1★, 2★ y 3★. Al terminar una partida recibes las estrellas que correspondan a tu puntuación y una cantidad de XP igual a puntuación ÷ 10 + 15 por estrella. Las estrellas de cada nivel son permanentes y se conserva tu mejor marca.',
+      'Cada partida (cada subnivel de un nivel) define tres umbrales de puntuación: 1★, 2★ y 3★. Al terminar una partida recibes las estrellas que correspondan a tu puntuación y una cantidad de XP igual a puntuación ÷ 10 + 15 por estrella. Las estrellas de cada partida son permanentes y se conserva tu mejor marca.',
   },
   {
     question: '¿Puedo repetir un nivel tantas veces como quiera?',
     answer:
-      'Sí, todos los niveles están disponibles desde el principio y se pueden repetir sin límite. Cada intento cuenta para tu ranking si entra en el top 20 de ese nivel; en el ranking visible se muestran las 10 mejores partidas.',
+      'Sí, todos los niveles y sus 10 partidas están disponibles desde el principio y se pueden repetir sin límite. Cada intento cuenta para tu ranking si entra en el top 20 de esa partida; en el ranking visible se muestran las 10 mejores partidas.',
   },
   {
     question: '¿Puedo jugar en pantalla completa?',
@@ -115,9 +122,9 @@ export function GuidePage() {
             Todo lo que necesitas para <span className="gradient-text guide-title-accent">jugar y ganar</span>
           </h1>
           <p>
-            Sinapsis es una arcade mental de 29 juegos y 870 niveles, con partidas cada vez más
-            largas. Aquí tienes cómo funcionan las estrellas, la XP, los rankings y los atajos de
-            teclado para exprimir cada juego.
+            Sinapsis es una arcade mental de 29 juegos y 8.700 partidas (30 niveles con 10 partidas
+            cada uno), con desafíos cada vez más largos. Aquí tienes cómo funcionan las estrellas, la
+            XP, los rankings y los atajos de teclado para exprimir cada juego.
           </p>
         </header>
 
@@ -137,9 +144,10 @@ export function GuidePage() {
               <strong>Topo Loco</strong>, <strong>Laberinto</strong> y{' '}
               <strong>Memoria Cromática</strong>) y dos modos especiales: el{' '}
               <strong>Maratón Sinapsis</strong> y el <strong>Crucigrama Criollo</strong>. Todos
-              tienen 30 niveles (870 en total) con dificultad creciente, partidas más largas y
-              pantalla completa, y están desbloqueados desde el principio. Además, la sección{' '}
-              <strong>Duelo</strong> suma un modo en vivo para jugar de a 2 desde dos dispositivos.
+              tienen 30 niveles con 10 partidas cada uno (300 partidas por juego, 8.700 en total) con
+              dificultad creciente, partidas más largas y pantalla completa, y están desbloqueados
+              desde el principio. Además, la sección <strong>Duelo</strong> suma 10 juegos en vivo
+              para jugar de a 2 desde dos dispositivos.
             </p>
           </article>
           <article className="guide-step panel">

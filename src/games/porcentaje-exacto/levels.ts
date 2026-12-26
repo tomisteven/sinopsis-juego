@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, targetsForMax } from '../levelHelpers';
 import type { PorcentajeConfig, PorcentajeKind } from './logic';
 
 const NAMES = [
@@ -33,14 +33,15 @@ function percentsFor(id: number): number[] {
 }
 
 function buildLevels(): LevelDefinition<PorcentajeConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(10, 24, t);
     const timeLimitMs = Math.round((50 + t * 80) / 5) * 5_000;
     const maxNumber = lerpInt(100, 800, t);
-    const percents = percentsFor(id);
-    const kinds = kindsFor(id);
+    const percents = percentsFor(baseId);
+    const kinds = kindsFor(baseId);
     const config: PorcentajeConfig = { rounds, timeLimitMs, maxNumber, percents, kinds };
     const summary = `${rounds} preguntas de porcentajes hasta ${maxNumber} (descuentos, aumentos y porcentaje inverso). ${Math.round(
       timeLimitMs / 1000,

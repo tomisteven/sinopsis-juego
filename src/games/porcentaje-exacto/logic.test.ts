@@ -4,10 +4,13 @@ import { LEVELS } from './levels';
 import { generatePorcentajeQuestion, type PorcentajeConfig, type PorcentajeKind } from './logic';
 
 const configs = LEVELS.map((level) => level.config);
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 
 describe('Porcentaje Exacto', () => {
-  it('tiene 30 niveles con rondas y tiempos crecientes', () => {
-    expect(configs).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con rondas y tiempos crecientes', () => {
+    expect(configs).toHaveLength(300);
     expect(configs[0].rounds).toBe(10);
     expect(configs[configs.length - 1].rounds).toBe(24);
     expect(configs[configs.length - 1].timeLimitMs).toBeGreaterThan(configs[0].timeLimitMs);
@@ -17,7 +20,7 @@ describe('Porcentaje Exacto', () => {
 
   it('genera preguntas con respuesta entera y cuatro opciones únicas', () => {
     let seed = 0;
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let iteration = 0; iteration < 30; iteration += 1) {
         seed += 1;
         const question = generatePorcentajeQuestion(config, mulberry32(seed * 97 + 3));

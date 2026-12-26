@@ -60,8 +60,8 @@ describe('Torre de Hanoi', () => {
     expect(partialHanoiScore(0, 5)).toBe(0);
   });
 
-  it('tiene 30 niveles con más discos, movimientos y tiempo', () => {
-    expect(LEVELS).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con más discos, movimientos y tiempo', () => {
+    expect(LEVELS).toHaveLength(300);
     expect(LEVELS[0].config.disks).toBe(3);
     expect(LEVELS[LEVELS.length - 1].config.disks).toBe(7);
     expect(LEVELS[LEVELS.length - 1].config.timeLimitMs).toBeGreaterThan(LEVELS[0].config.timeLimitMs);

@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { LaberintoConfig } from './logic';
 
 const NAMES = [
@@ -24,10 +24,11 @@ function sizeFor(id: number): number {
 }
 
 function buildLevels(): LevelDefinition<LaberintoConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
-    const size = sizeFor(id);
+    const size = sizeFor(baseId);
     const timeLimitMs = lerpInt(45, 150, t) * 1000;
     const seed = 1000 + id * 37;
     const config: LaberintoConfig = { size, timeLimitMs, seed };

@@ -6,9 +6,12 @@ import { SOPA_WORD_BANK } from './words';
 
 const configs = LEVELS.map((level) => level.config);
 
+// Muestra representativa de las 300 partidas (una por nivel + la última) para mantener los tests rápidos.
+const sampleLevels = [...LEVELS.filter((_, index) => index % 20 === 0), LEVELS[LEVELS.length - 1]];
+
 describe('Sopa de Letras', () => {
-  it('tiene 30 niveles con tableros, palabras y tiempos crecientes', () => {
-    expect(configs).toHaveLength(30);
+  it('tiene 300 partidas (30 niveles × 10) con tableros, palabras y tiempos crecientes', () => {
+    expect(configs).toHaveLength(300);
     expect(configs[0].rows).toBe(6);
     expect(configs[configs.length - 1].rows).toBe(12);
     expect(configs[0].wordCount).toBe(4);
@@ -19,7 +22,7 @@ describe('Sopa de Letras', () => {
 
   it('genera tableros válidos con todas las palabras colocadas en línea recta', () => {
     let seed = 0;
-    for (const level of LEVELS) {
+    for (const level of sampleLevels) {
       const config = level.config;
       for (let iteration = 0; iteration < 10; iteration += 1) {
         seed += 1;

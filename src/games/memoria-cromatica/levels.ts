@@ -1,5 +1,5 @@
 import type { LevelDefinition } from '../../types/game';
-import { lerp, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
+import { LEVEL_COUNT, baseLevelOf, lerp, lerpInt, makeLevel, progressForLevel, tieredTargets } from '../levelHelpers';
 import type { CromaticaConfig } from './logic';
 
 const NAMES = [
@@ -18,11 +18,12 @@ function gridSizeFor(id: number): 2 | 3 | 4 {
 }
 
 function buildLevels(): LevelDefinition<CromaticaConfig>[] {
-  return Array.from({ length: 30 }, (_, index) => {
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
     const id = index + 1;
+    const baseId = baseLevelOf(id);
     const t = progressForLevel(id);
     const rounds = lerpInt(4, 10, t);
-    const gridSize = gridSizeFor(id);
+    const gridSize = gridSizeFor(baseId);
     const showMs = Math.round(lerp(3000, 1200, t) / 50) * 50;
     const timeLimitMs = lerpInt(45, 120, t) * 1000;
     const hueShift = lerpInt(150, 28, t);

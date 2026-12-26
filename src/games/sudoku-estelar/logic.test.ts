@@ -19,8 +19,8 @@ const configs = GAMES.find((game) => game.id === 'sudoku-estelar')!.levels.map(
 );
 
 describe('Sudoku Estelar', () => {
-  it('hay 30 niveles con tamaños y pistas válidas', () => {
-    expect(configs).toHaveLength(30);
+  it('hay 300 partidas (30 niveles × 10) con tamaños y pistas válidas', () => {
+    expect(configs).toHaveLength(300);
     expect(new Set(configs.map((config) => config.size))).toEqual(new Set([4, 6, 9]));
     for (const config of configs) {
       expect(config.boxRows * config.boxCols).toBe(config.size);

@@ -12,9 +12,12 @@ const configs = GAMES.find((game) => game.id === 'tabla-veloz')!.levels.map(
   (level) => level.config as TablaConfig,
 );
 
+// Muestra representativa de las 300 partidas (una cada 20 + la última) para mantener los tests rápidos.
+const sampleConfigs = [...configs.filter((_, index) => index % 20 === 0), configs[configs.length - 1]];
+
 describe('Tabla Veloz', () => {
   it('cada tablero es una permutación exacta de 1 a n²', () => {
-    for (const config of configs) {
+    for (const config of sampleConfigs) {
       for (let seed = 1; seed <= 25; seed += 1) {
         const board = generateTablaBoard(config.size, mulberry32(seed));
         const total = config.size * config.size;
