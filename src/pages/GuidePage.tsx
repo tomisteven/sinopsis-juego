@@ -51,6 +51,7 @@ const SHORTCUTS = [
     game: 'Duelo: Piedra, Papel o Tijera',
     keys: '1 2 3 o A B C',
   },
+  { game: 'Cruce de la Rana', keys: 'Flechas o W A S D' },
   { game: 'Duelo: Reflejo Verde', keys: 'Espacio o Enter' },
   { game: 'Duelo: Simón Duelo', keys: '1–4 o 1–6' },
   { game: 'Duelo: Palabras Revueltas', keys: 'A–Z · Ñ · Retroceso · Enter' },
@@ -104,6 +105,11 @@ const FAQS = [
       'Sí. Todos los juegos tienen un botón Pantalla completa en la pantalla previa, en la barra de la partida y en los resultados. Al tocarlo, el área de juego ocupa toda la pantalla; si el navegador permite la API de pantalla completa la usa, y si no (por ejemplo en iPhone) se aplica una capa fija del mismo tamaño. Se sale con el botón Salir de pantalla completa, con Escape o saliendo de la partida.',
   },
   {
+    question: '¿Qué juegos de estrategia y entretenimiento hay?',
+    answer:
+      'Además de los clásicos de lógica y números, la categoría Estrategia suma 7 juegos: Dulce Explosión (match-3 de caramelos con cascadas), Bloques Blast (encajá piezas y completá líneas), Frascos Ordenados (acomodá frutas por color), Tuberías (girá cañerías para llevar el agua), Conecta 4 y Reversi Real (tableros contra la CPU) y Defensa del Portal (construí torres y frená oleadas). En Lógica están Luces Locas (apagá todas las luces con toggles en cruz o diagonal) y Campo Minado (buscaminas con banderas), y en Destreza suma Cruce de la Rana, un arcade para esquivar autos y llegar a los nenúfares. Todos tienen 30 niveles con 10 partidas cada uno.',
+  },
+  {
     question: '¿Se añadirán nuevos juegos y niveles?',
     answer:
       'Sinapsis está pensado para crecer. Cada minijuego es un módulo independiente con sus propios niveles, y el catálogo, los rankings, las estadísticas y el reto diario se actualizan automáticamente al añadir juegos o niveles nuevos. ¿Tienes una idea? Pásala a quien te haya preparado esta arcade.',
@@ -122,9 +128,10 @@ export function GuidePage() {
             Todo lo que necesitas para <span className="gradient-text guide-title-accent">jugar y ganar</span>
           </h1>
           <p>
-            Sinapsis es una arcade mental de 29 juegos y 8.700 partidas (30 niveles con 10 partidas
-            cada uno), con desafíos cada vez más largos. Aquí tienes cómo funcionan las estrellas, la
-            XP, los rankings y los atajos de teclado para exprimir cada juego.
+            Sinapsis es una arcade mental de 39 juegos y 11.700 partidas (30 niveles con 10 partidas
+            cada uno), con desafíos de lógica, palabras, reflejos, estrategia y entretenimiento.
+            Aquí tienes cómo funcionan las estrellas, la XP, los rankings y los atajos de teclado
+            para exprimir cada juego.
           </p>
         </header>
 
@@ -136,18 +143,24 @@ export function GuidePage() {
             </div>
             <h2>Elige juego y nivel</h2>
             <p>
-              Hay 29 juegos agrupados en matemáticas, números, lógica, memoria, palabras y
-              destreza: 17 clásicos, 10 nuevos (<strong>Sopa de Letras</strong>,{' '}
+              Hay 39 juegos agrupados en matemáticas, números, lógica, memoria, palabras, destreza
+              y estrategia: 17 clásicos, 10 de ingenio (<strong>Sopa de Letras</strong>,{' '}
               <strong>Palabra Oculta</strong>, <strong>Porcentaje Exacto</strong>,{' '}
               <strong>Cazador de Primos</strong>, <strong>Matriz Oculta</strong>,{' '}
               <strong>Torre de Hanoi</strong>, <strong>El Intruso</strong>,{' '}
               <strong>Topo Loco</strong>, <strong>Laberinto</strong> y{' '}
-              <strong>Memoria Cromática</strong>) y dos modos especiales: el{' '}
-              <strong>Maratón Sinapsis</strong> y el <strong>Crucigrama Criollo</strong>. Todos
-              tienen 30 niveles con 10 partidas cada uno (300 partidas por juego, 8.700 en total) con
-              dificultad creciente, partidas más largas y pantalla completa, y están desbloqueados
-              desde el principio. Además, la sección <strong>Duelo</strong> suma 10 juegos en vivo
-              para jugar de a 2 desde dos dispositivos.
+              <strong>Memoria Cromática</strong>), 10 casuales y de estrategia (
+              <strong>Dulce Explosión</strong>, <strong>Bloques Blast</strong>,{' '}
+              <strong>Frascos Ordenados</strong>, <strong>Tuberías</strong>,{' '}
+              <strong>Luces Locas</strong>, <strong>Campo Minado</strong>,{' '}
+              <strong>Conecta 4</strong>, <strong>Reversi Real</strong>,{' '}
+              <strong>Cruce de la Rana</strong> y <strong>Defensa del Portal</strong>) y dos modos
+              especiales: el <strong>Maratón Sinapsis</strong> y el{' '}
+              <strong>Crucigrama Criollo</strong>. Todos tienen 30 niveles con 10 partidas cada uno
+              (300 partidas por juego, 11.700 en total) con dificultad creciente, partidas más
+              largas y pantalla completa, y están desbloqueados desde el principio. Además, la
+              sección <strong>Duelo</strong> suma 10 juegos en vivo para jugar de a 2 desde dos
+              dispositivos.
             </p>
           </article>
           <article className="guide-step panel">

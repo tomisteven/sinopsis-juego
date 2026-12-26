@@ -21,7 +21,7 @@ src/games/
   `export default` que sea un `GameDefinition` aparece automáticamente**.
 - Los niveles son **datos**: un array `LEVELS` en `levels.ts`, exportado dentro de la definición del
   juego. Todos los juegos del catálogo tienen **30 niveles** y cada nivel se divide en **10 partidas**
-  (subniveles): **300 partidas por juego** (8.700 en el catálogo). Los niveles se agrupan en 5
+  (subniveles): **300 partidas por juego** (11.700 en el catálogo). Los niveles se agrupan en 5
   dificultades (Fácil, Medio, Difícil, Experto y Maestro, 6 niveles = 60 partidas cada una) y
   `src/games/levelHelpers.ts` ofrece los ayudantes para generarlos con dificultad progresiva
   (`LEVEL_COUNT`, `BASE_LEVEL_COUNT`, `SUBLEVELS_PER_LEVEL`, `baseLevelOf`, `sublevelOf`, `levelLabel`,
@@ -34,7 +34,7 @@ src/games/
 
 ```bash
 npm run new:game -- mi-juego "Mi Juegazo" logica
-# npm run new:game -- <slug> "<Título>" [matematicas|logica|memoria|destreza]
+# npm run new:game -- <slug> "<Título>" [matematicas|logica|memoria|destreza|estrategia]
 ```
 
 El script crea `src/games/mi-juego/` con:
@@ -151,7 +151,7 @@ const miJuego: GameDefinition<MiConfig> = {
   title: 'Mi Juego',
   tagline: 'Una frase corta para la cabecera.',
   description: 'Dos o tres líneas para la tarjeta del catálogo.',
-  category: 'logica',             // especial | palabras | matematicas | numeros | logica | memoria | destreza
+  category: 'logica',             // especial | palabras | matematicas | numeros | logica | memoria | destreza | estrategia
   icon: Puzzle,                   // cualquier icono de lucide-react
   accent: '#b39dff',              // color de acento en hex
   howTo: ['Paso 1', 'Paso 2', 'Paso 3'],
@@ -265,7 +265,7 @@ Cada juego tiene su función de puntuación pura en `logic.ts` (por ejemplo `sco
   cualquier subcarpeta o CDN estático.
 - La app usa `HashRouter` (`/#/juego/...`), por lo que no necesita reglas de rewrite en el servidor.
 - Si cambias el service worker o los recursos base, actualiza la constante `VERSION` en
-  `public/sw.js` (actualmente `sinapsis-v1.11.0`; súbela, por ejemplo, a `sinapsis-v1.12.0`) para
+  `public/sw.js` (actualmente `sinapsis-v1.12.0`; súbela, por ejemplo, a `sinapsis-v1.13.0`) para
   invalidar la caché antigua.
 - Los iconos PWA viven en `public/icons/` y `public/apple-touch-icon.png`; el manifiesto está en
   `public/manifest.webmanifest`.

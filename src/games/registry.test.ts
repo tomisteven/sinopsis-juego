@@ -2,11 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { GAMES, getAllLevelCount, getGameById } from './registry';
 
 describe('registro de minijuegos', () => {
-  it('auto-descubre los 29 juegos y las 8.700 partidas del catálogo', () => {
-    expect(GAMES.length).toBeGreaterThanOrEqual(29);
-    expect(getAllLevelCount()).toBeGreaterThanOrEqual(8700);
+  it('auto-descubre los 39 juegos y las 11.700 partidas del catálogo', () => {
+    expect(GAMES.length).toBeGreaterThanOrEqual(39);
+    expect(getAllLevelCount()).toBeGreaterThanOrEqual(11700);
     expect(GAMES.some((game) => game.id === 'maraton-sinapsis')).toBe(true);
     expect(GAMES.some((game) => game.id === 'crucigrama-criollo')).toBe(true);
+    for (const id of [
+      'dulce-explosion',
+      'bloques-blast',
+      'frascos-ordenados',
+      'tuberias',
+      'luces-locas',
+      'campo-minado',
+      'conecta-4',
+      'reversi-real',
+      'cruce-rana',
+      'defensa-portal',
+    ]) {
+      expect(GAMES.some((game) => game.id === id), id).toBe(true);
+    }
     const total = GAMES.reduce((sum, game) => sum + game.levels.length, 0);
     expect(getAllLevelCount()).toBe(total);
   });
@@ -53,7 +67,7 @@ describe('registro de minijuegos', () => {
     for (const game of GAMES) {
       counts.set(game.category, (counts.get(game.category) ?? 0) + 1);
     }
-    for (const category of ['matematicas', 'numeros', 'logica', 'memoria', 'destreza']) {
+    for (const category of ['matematicas', 'numeros', 'logica', 'memoria', 'destreza', 'estrategia']) {
       expect(counts.get(category) ?? 0).toBeGreaterThanOrEqual(2);
     }
   });

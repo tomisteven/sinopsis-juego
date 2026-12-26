@@ -1,0 +1,1429 @@
+/* ==========================================================================
+   Sinapsis — categoría Estrategia y juegos casuales (10 juegos nuevos)
+   Dulce Explosión, Bloques Blast, Frascos Ordenados, Tuberías, Luces Locas,
+   Campo Minado, Conecta 4, Reversi Real, Cruce de la Rana y Defensa del Portal.
+   ========================================================================== */
+
+/* ---------- Tarjetas de enunciado compartidas ---------- */
+
+.dulce-prompt-card,
+.bloques-prompt-card,
+.frascos-prompt-card,
+.tuberias-prompt-card,
+.luces-prompt-card,
+.minas-prompt-card,
+.conecta-prompt-card,
+.reversi-prompt-card,
+.rana-prompt-card,
+.defensa-prompt-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 18px 14px;
+  border: 2px solid color-mix(in srgb, var(--accent, var(--lime)) 36%, rgba(255, 255, 255, 0.12));
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 150% at 50% 0%, color-mix(in srgb, var(--accent, var(--lime)) 20%, transparent) 0%, transparent 72%),
+    linear-gradient(165deg, #22124c, #170d3a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+
+.dulce-prompt,
+.bloques-prompt,
+.frascos-prompt,
+.tuberias-prompt,
+.luces-prompt,
+.minas-prompt,
+.conecta-prompt,
+.reversi-prompt,
+.rana-prompt,
+.defensa-prompt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: clamp(1.02rem, 2.3vw, 1.38rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.dulce-notice,
+.bloques-notice,
+.frascos-notice,
+.tuberias-notice,
+.luces-notice,
+.minas-notice,
+.conecta-notice,
+.reversi-notice,
+.rana-notice,
+.defensa-notice {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dulce-notice.is-flash,
+.bloques-notice.is-flash,
+.frascos-notice.is-flash,
+.luces-notice.is-flash {
+  color: var(--gold);
+}
+
+.tuberias-notice.is-ok,
+.minas-notice.is-ok,
+.conecta-notice.is-ok,
+.reversi-notice.is-ok,
+.rana-notice.is-ok,
+.defensa-notice.is-ok {
+  color: var(--success);
+}
+
+.minas-notice.is-bad,
+.conecta-notice.is-bad,
+.reversi-notice.is-bad,
+.rana-notice.is-bad,
+.defensa-notice.is-bad {
+  color: #ff9aa7;
+}
+
+.dulce-hint,
+.bloques-hint,
+.frascos-hint,
+.tuberias-hint,
+.luces-hint,
+.minas-hint,
+.conecta-hint,
+.reversi-hint-text,
+.rana-hint,
+.defensa-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.dulce-hint svg,
+.bloques-hint svg {
+  color: var(--accent, var(--lime));
+  flex: none;
+}
+
+.frascos-actions,
+.tuberias-actions,
+.luces-actions,
+.minas-actions,
+.conecta-actions,
+.reversi-actions,
+.rana-controls,
+.defensa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.frascos-actions .frascos-hint,
+.tuberias-actions .tuberias-hint,
+.luces-actions .luces-hint,
+.minas-actions .minas-hint,
+.conecta-actions .conecta-hint,
+.reversi-actions .reversi-hint-text,
+.defensa-actions .defensa-hint {
+  flex: 1 1 220px;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* ---------- Dulce Explosión (match-3) ---------- */
+
+.dulce-game {
+  gap: 14px;
+}
+
+.dulce-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(5px, 1vw, 9px);
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(8px, 1.4vw, 12px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 24px;
+  background:
+    radial-gradient(110% 90% at 50% 0%, rgba(255, 126, 182, 0.12), transparent 70%),
+    rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), 0 10px 0 rgba(8, 3, 24, 0.45);
+  touch-action: manipulation;
+}
+
+.dulce-board--size-5 {
+  max-width: 430px;
+}
+
+.dulce-board--size-6 {
+  max-width: 480px;
+}
+
+.dulce-board--size-7 {
+  max-width: 530px;
+}
+
+.dulce-board--size-8 {
+  max-width: 580px;
+}
+
+.dulce-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: clamp(10px, 1.6vw, 16px);
+  background: color-mix(in srgb, var(--candy) 15%, #180f3e);
+  box-shadow: 0 3px 0 rgba(8, 3, 24, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--ease),
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+  touch-action: manipulation;
+}
+
+.dulce-cell__candy {
+  font-size: clamp(1.25rem, 4vw, 2.05rem);
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+.dulce-cell.is-selected {
+  z-index: 1;
+  border-color: var(--candy);
+  background: color-mix(in srgb, var(--candy) 32%, #180f3e);
+  box-shadow:
+    0 0 0 2px var(--candy),
+    0 0 24px -4px var(--candy-glow);
+  transform: scale(1.05);
+  animation: dulcePulse 1.1s ease-in-out infinite;
+}
+
+@keyframes dulcePulse {
+  0%,
+  100% {
+    transform: scale(1.03);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- Bloques Blast ---------- */
+
+.bloques-game {
+  gap: 14px;
+}
+
+.bloques-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(4px, 0.8vw, 7px);
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(8px, 1.3vw, 11px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05), 0 10px 0 rgba(8, 3, 24, 0.45);
+  touch-action: manipulation;
+}
+
+.bloques-board--size-6 {
+  max-width: 410px;
+}
+
+.bloques-board--size-7 {
+  max-width: 450px;
+}
+
+.bloques-board--size-8 {
+  max-width: 490px;
+}
+
+.bloques-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: clamp(7px, 1.2vw, 11px);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+  touch-action: manipulation;
+}
+
+.bloques-cell.is-filled {
+  border-color: color-mix(in srgb, var(--bc) 68%, white);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bc) 82%, white), var(--bc));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 color-mix(in srgb, var(--bc) 52%, #120a2c),
+    0 0 16px -6px var(--bglow);
+}
+
+.bloques-tray {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 14px);
+  width: 100%;
+}
+
+.bloques-slot {
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 24vw, 122px);
+  height: clamp(76px, 21vw, 106px);
+  padding: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.13);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: 0 4px 0 rgba(8, 3, 24, 0.6);
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--ease),
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+  touch-action: manipulation;
+}
+
+.bloques-slot.is-empty {
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bloques-slot.is-selected {
+  border-color: var(--accent, var(--lime));
+  background: color-mix(in srgb, var(--accent, var(--lime)) 16%, transparent);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent, var(--lime)) 60%, transparent),
+    0 7px 0 rgba(8, 3, 24, 0.55);
+  transform: translateY(-3px);
+}
+
+.bloques-preview {
+  --pcell: clamp(11px, 3.1vw, 18px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--pcell));
+  gap: 3px;
+}
+
+.bloques-preview > span {
+  width: var(--pcell);
+  height: var(--pcell);
+  border-radius: 4px;
+}
+
+.bloques-preview > span.is-on {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bc) 82%, white), var(--bc));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- Frascos Ordenados ---------- */
+
+.frascos-game {
+  gap: 14px;
+}
+
+.frascos-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 1.6vw, 15px);
+  width: 100%;
+}
+
+.frasco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: clamp(50px, 10.5vw, 70px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease);
+  touch-action: manipulation;
+}
+
+.frasco-glass {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: calc(clamp(28px, 6vw, 35px) * var(--cap));
+  padding: 4px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-top-width: 4px;
+  border-radius: 10px 10px 18px 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 8px 12px -8px rgba(255, 255, 255, 0.25),
+    inset 0 -6px 10px -6px rgba(0, 0, 0, 0.45),
+    0 4px 0 rgba(8, 3, 24, 0.55);
+  transition:
+    transform 0.16s var(--ease),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.frasco-layer {
+  display: grid;
+  place-items: center;
+  flex: 0 0 calc((100% - (var(--cap) - 1) * 2px) / var(--cap));
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--fruit) 88%, white), var(--fruit));
+  font-size: clamp(0.82rem, 2.4vw, 1.1rem);
+  line-height: 1;
+  transition: transform 0.16s var(--ease);
+}
+
+.frasco-layer span {
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.frasco-layer.is-lifted {
+  transform: translateY(-4px);
+}
+
+.frasco-foot {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.frasco.is-selected .frasco-glass {
+  border-color: var(--lime);
+  box-shadow:
+    0 0 0 2px rgba(205, 245, 100, 0.6),
+    0 0 24px -4px rgba(205, 245, 100, 0.55),
+    0 6px 0 rgba(8, 3, 24, 0.55);
+  transform: translateY(-4px);
+}
+
+.frasco.is-ready .frasco-glass {
+  border-color: rgba(139, 226, 139, 0.75);
+  box-shadow:
+    0 0 0 1px rgba(139, 226, 139, 0.35),
+    0 0 20px -5px rgba(139, 226, 139, 0.6),
+    0 4px 0 rgba(8, 3, 24, 0.55);
+}
+
+.frasco.is-ready .frasco-foot {
+  color: var(--success);
+}
+
+/* ---------- Tuberías ---------- */
+
+.tuberias-game {
+  gap: 14px;
+}
+
+.tuberias-stage {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+.tuberias-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(4px, 0.9vw, 7px);
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(7px, 1.2vw, 10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  background:
+    radial-gradient(110% 100% at 50% 0%, rgba(92, 214, 255, 0.12), transparent 70%),
+    rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05), 0 9px 0 rgba(8, 3, 24, 0.45);
+  touch-action: manipulation;
+}
+
+.tuberias-board--size-4 {
+  max-width: 330px;
+}
+
+.tuberias-board--size-5 {
+  max-width: 390px;
+}
+
+.tuberias-board--size-6 {
+  max-width: 440px;
+}
+
+.tuberias-board--size-7 {
+  max-width: 490px;
+}
+
+.tuberias-board--size-8 {
+  max-width: 540px;
+}
+
+.tuberias-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 5%;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: clamp(8px, 1.4vw, 12px);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  box-shadow: 0 3px 0 rgba(8, 3, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    border-color 0.12s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+  touch-action: manipulation;
+}
+
+.tuberias-pipe {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tuberias-pipe path,
+.tuberias-pipe circle {
+  fill: none;
+  stroke: #8f87d9;
+  stroke-width: 15;
+  stroke-linecap: round;
+  transition: stroke 0.16s ease;
+}
+
+.tuberias-pipe circle {
+  fill: #1b1244;
+  stroke-width: 13;
+}
+
+.tuberias-pipe.is-flowing path,
+.tuberias-pipe.is-flowing circle {
+  stroke: #5cd6ff;
+}
+
+.tuberias-pipe.is-flowing circle {
+  fill: #0c2f4a;
+}
+
+.tuberias-cell.is-flowing {
+  border-color: rgba(92, 214, 255, 0.55);
+  background: color-mix(in srgb, #5cd6ff 15%, #180f3e);
+  box-shadow:
+    0 3px 0 #06202f,
+    0 0 18px -6px rgba(92, 214, 255, 0.65);
+}
+
+.tuberias-cell:active {
+  transform: scale(0.95);
+}
+
+.tuberias-marker {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+  line-height: 1;
+  transform: translateY(-50%);
+  filter: grayscale(0.7) opacity(0.65);
+  transition: filter 0.16s ease, transform 0.16s var(--ease);
+}
+
+.tuberias-marker--out {
+  right: 0;
+  left: auto;
+}
+
+.tuberias-marker.is-active {
+  filter: none;
+  transform: translateY(-50%) scale(1.14);
+}
+
+/* ---------- Luces Locas ---------- */
+
+.luces-game {
+  gap: 14px;
+}
+
+.luces-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(7px, 1.4vw, 12px);
+  width: 100%;
+  max-width: clamp(270px, 78vw, 430px);
+  margin-inline: auto;
+  padding: clamp(10px, 2vw, 16px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 216, 77, 0.13), transparent 70%),
+    rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05), 0 10px 0 rgba(8, 3, 24, 0.45);
+  touch-action: manipulation;
+}
+
+.luces-board.is-diagonal {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(179, 157, 255, 0.17), transparent 70%),
+    rgba(0, 0, 0, 0.28);
+}
+
+.luces-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: clamp(12px, 2vw, 18px);
+  background: rgba(255, 255, 255, 0.045);
+  color: #6d648f;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 4px 0 rgba(8, 3, 24, 0.55);
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+  touch-action: manipulation;
+}
+
+.luces-icon {
+  width: 54%;
+  height: 54%;
+  stroke-width: 2.2;
+}
+
+.luces-cell.is-lit {
+  border-color: #fff2a8;
+  background: radial-gradient(circle at 38% 30%, #fff7c2, #ffd84d 55%, #f59e0b);
+  color: #221500;
+  box-shadow:
+    0 4px 0 #7c4a04,
+    0 0 26px -4px rgba(255, 216, 77, 0.75),
+    inset 0 2px 0 rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+}
+
+.luces-cell.is-lit .luces-icon {
+  fill: currentColor;
+}
+
+.luces-cell:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* ---------- Campo Minado ---------- */
+
+.minas-game {
+  gap: 14px;
+}
+
+.minas-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 6px);
+  width: 100%;
+  max-width: min(100%, 540px);
+  margin-inline: auto;
+  padding: clamp(6px, 1.2vw, 10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05), 0 8px 0 rgba(8, 3, 24, 0.45);
+  touch-action: manipulation;
+}
+
+.minas-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: clamp(6px, 1.1vw, 10px);
+  font-family: var(--font-mono);
+  font-size: clamp(0.82rem, 2.6vw, 1.2rem);
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    transform 0.1s var(--ease),
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+  touch-action: manipulation;
+}
+
+.minas-cell.is-hidden {
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  box-shadow: 0 3px 0 rgba(8, 3, 24, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+
+.minas-cell.is-revealed {
+  border: 1.5px solid rgba(255, 255, 255, 0.06);
+  background: rgba(8, 3, 24, 0.38);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  cursor: default;
+}
+
+.minas-cell.is-flagged {
+  border-color: rgba(255, 209, 102, 0.45);
+  background: linear-gradient(160deg, rgba(255, 209, 102, 0.25), rgba(255, 255, 255, 0.05));
+}
+
+.minas-cell.is-mine {
+  border-color: rgba(255, 107, 122, 0.35);
+  background: rgba(255, 61, 90, 0.18);
+}
+
+.minas-cell.is-exploded {
+  border-color: #ffb3bd;
+  background: radial-gradient(circle, #ff6b7a, #7f1d2b);
+  animation: shakeX 0.35s ease;
+}
+
+.minas-cell.n-1 {
+  color: #5cd6ff;
+}
+
+.minas-cell.n-2 {
+  color: #8be28b;
+}
+
+.minas-cell.n-3 {
+  color: #ffd166;
+}
+
+.minas-cell.n-4 {
+  color: #c084fc;
+}
+
+.minas-cell.n-5 {
+  color: #ff9a7a;
+}
+
+.minas-cell.n-6 {
+  color: #5eead4;
+}
+
+.minas-cell.n-7 {
+  color: #f472b6;
+}
+
+.minas-cell.n-8 {
+  color: #e2e8f0;
+}
+
+/* ---------- Conecta 4 ---------- */
+
+.conecta-game {
+  gap: 14px;
+}
+
+.conecta-board {
+  display: flex;
+  gap: clamp(5px, 1vw, 9px);
+  width: 100%;
+  max-width: min(100%, 540px);
+  margin-inline: auto;
+  padding: clamp(8px, 1.4vw, 12px);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #2a1a67, #170d3a);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    0 8px 0 #0c0626,
+    0 22px 42px -22px rgba(0, 0, 0, 0.85);
+  touch-action: manipulation;
+}
+
+.conecta-board--5x5 {
+  max-width: 400px;
+}
+
+.conecta-board--6x5 {
+  max-width: 450px;
+}
+
+.conecta-board--6x6 {
+  max-width: 470px;
+}
+
+.conecta-board--7x6 {
+  max-width: 520px;
+}
+
+.conecta-board--7x7 {
+  max-width: 540px;
+}
+
+.conecta-col {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--rows), 1fr);
+  gap: clamp(4px, 0.8vw, 8px);
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    background-color 0.12s ease;
+  touch-action: manipulation;
+}
+
+.conecta-col:disabled {
+  cursor: default;
+}
+
+.conecta-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 50%;
+  background: rgba(8, 3, 24, 0.55);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.conecta-disc {
+  display: block;
+  width: 84%;
+  height: 84%;
+  border-radius: 50%;
+}
+
+.conecta-disc.is-player {
+  background: radial-gradient(circle at 35% 30%, #ffd0dc, #ff5d7a 48%, #c2185b);
+  box-shadow:
+    0 4px 0 #7a0c35,
+    0 0 14px -3px rgba(255, 93, 122, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  animation: conectaDrop 0.28s var(--ease) both;
+}
+
+.conecta-disc.is-cpu {
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd84d 48%, #e08a00);
+  box-shadow:
+    0 4px 0 #8a5200,
+    0 0 14px -3px rgba(255, 216, 77, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  animation: conectaDrop 0.28s var(--ease) both;
+}
+
+@keyframes conectaDrop {
+  from {
+    opacity: 0.35;
+    transform: translateY(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Reversi Real ---------- */
+
+.reversi-game {
+  gap: 14px;
+}
+
+.reversi-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 6px);
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(7px, 1.3vw, 11px);
+  border: 2px solid rgba(126, 240, 193, 0.25);
+  border-radius: 22px;
+  background: linear-gradient(160deg, #0f3b2e, #08221b);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 8px 0 #051611,
+    0 22px 42px -22px rgba(0, 0, 0, 0.85);
+  touch-action: manipulation;
+}
+
+.reversi-board--size-4 {
+  max-width: 350px;
+}
+
+.reversi-board--size-6 {
+  max-width: 470px;
+}
+
+.reversi-board--size-8 {
+  max-width: 560px;
+}
+
+.reversi-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 4%;
+  border: 1.5px solid rgba(126, 240, 193, 0.12);
+  border-radius: clamp(6px, 1vw, 10px);
+  background: rgba(6, 46, 34, 0.72);
+  cursor: default;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    transform 0.12s var(--ease);
+  touch-action: manipulation;
+}
+
+.reversi-cell.is-legal {
+  border-color: rgba(126, 240, 193, 0.48);
+  background: rgba(52, 211, 153, 0.14);
+  cursor: pointer;
+}
+
+.reversi-disc {
+  display: block;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+}
+
+.reversi-disc.is-player {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 50%, #94a3b8);
+  box-shadow:
+    0 3px 0 #64748b,
+    0 0 14px -4px rgba(255, 255, 255, 0.5);
+}
+
+.reversi-disc.is-cpu {
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 35% 30%, #584a91, #1b1238 55%, #080414);
+  box-shadow:
+    0 3px 0 #03010c,
+    0 0 12px -4px rgba(179, 136, 255, 0.45);
+}
+
+.reversi-hint {
+  display: block;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 12px rgba(205, 245, 100, 0.65);
+  animation: reversiHint 1.4s ease-in-out infinite;
+}
+
+@keyframes reversiHint {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- Cruce de la Rana ---------- */
+
+.rana-game {
+  gap: 14px;
+}
+
+.rana-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 5px);
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+  padding: clamp(7px, 1.2vw, 10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: #0b1d40;
+  box-shadow: 0 8px 0 #050c18, 0 24px 44px -24px rgba(0, 0, 0, 0.85);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rana-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: clamp(5px, 0.9vw, 8px);
+  background: rgba(8, 12, 30, 0.55);
+}
+
+.rana-cell.is-road {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 8px),
+    #1a2344;
+}
+
+.rana-cell.is-road.is-slow-lane {
+  background:
+    repeating-linear-gradient(90deg, rgba(139, 226, 139, 0.22) 0 5px, transparent 5px 10px),
+    #17213c;
+}
+
+.rana-cell.is-goal {
+  border: 1px solid rgba(126, 240, 193, 0.25);
+  background: radial-gradient(circle at 50% 55%, rgba(126, 240, 193, 0.28), rgba(12, 70, 48, 0.65));
+}
+
+.rana-cell.is-start {
+  border: 1px solid rgba(126, 240, 193, 0.2);
+  background: linear-gradient(160deg, rgba(126, 240, 193, 0.22), rgba(15, 59, 46, 0.7));
+}
+
+.rana-lily,
+.rana-car,
+.rana-frog {
+  font-size: clamp(0.98rem, 3.2vw, 1.55rem);
+  line-height: 1;
+}
+
+.rana-car {
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+
+.rana-car.is-truck {
+  font-size: clamp(0.95rem, 3vw, 1.45rem);
+}
+
+.rana-frog {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(1.05rem, 3.5vw, 1.7rem);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+  animation: ranaHop 0.18s var(--ease);
+}
+
+@keyframes ranaHop {
+  0% {
+    transform: scale(0.72) translateY(4px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.rana-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(2, 42px);
+  gap: 6px;
+  flex: none;
+}
+
+.rana-dpad button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  box-shadow: 0 3px 0 rgba(8, 3, 24, 0.6);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rana-dpad button:active {
+  box-shadow: 0 1px 0 rgba(8, 3, 24, 0.6);
+  transform: translateY(2px);
+}
+
+.rana-side {
+  display: flex;
+  flex: 1 1 210px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.rana-side .rana-hint {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* ---------- Defensa del Portal ---------- */
+
+.defensa-game {
+  gap: 12px;
+}
+
+.defensa-board {
+  position: relative;
+  width: 100%;
+  max-width: 630px;
+  margin-inline: auto;
+  aspect-ratio: 9 / 5;
+}
+
+.defensa-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: clamp(2px, 0.5vw, 4px);
+  padding: clamp(4px, 0.8vw, 7px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  background: linear-gradient(160deg, #102a33, #0a1930);
+  box-shadow: 0 8px 0 #050c18, 0 20px 40px -22px rgba(0, 0, 0, 0.85);
+}
+
+.defensa-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: clamp(6px, 1vw, 10px);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.defensa-cell.is-grass {
+  border-color: rgba(126, 240, 193, 0.07);
+  background: rgba(24, 74, 54, 0.35);
+}
+
+.defensa-cell.is-path {
+  position: relative;
+  border-color: rgba(255, 209, 102, 0.22);
+  background: linear-gradient(160deg, #6b5333, #43301d);
+}
+
+.defensa-marker {
+  font-size: clamp(0.85rem, 2.1vw, 1.2rem);
+  line-height: 1;
+}
+
+.defensa-cell.is-pad {
+  border: 1.5px dashed rgba(126, 240, 193, 0.45);
+  background: rgba(126, 240, 193, 0.09);
+  color: var(--success);
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 1.8vw, 1.1rem);
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+  touch-action: manipulation;
+}
+
+.defensa-cell.is-pad.is-tower {
+  border: 1.5px solid rgba(255, 209, 102, 0.5);
+  background: radial-gradient(circle at 50% 40%, rgba(255, 209, 102, 0.24), rgba(255, 255, 255, 0.04));
+  font-size: clamp(0.95rem, 2.4vw, 1.45rem);
+  cursor: default;
+}
+
+.defensa-cell.is-tower span {
+  line-height: 1;
+}
+
+.defensa-enemies {
+  position: absolute;
+  inset: clamp(4px, 0.8vw, 7px);
+  pointer-events: none;
+}
+
+.defensa-enemy {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  transition: left 0.1s linear, top 0.1s linear;
+  will-change: left, top;
+}
+
+.defensa-enemy__face {
+  font-size: clamp(0.85rem, 2.1vw, 1.2rem);
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+
+.defensa-enemy.is-boss .defensa-enemy__face {
+  font-size: clamp(1.1rem, 2.8vw, 1.6rem);
+  filter: drop-shadow(0 0 6px rgba(255, 107, 122, 0.7));
+}
+
+.defensa-enemy.is-slowed .defensa-enemy__face {
+  filter: drop-shadow(0 0 6px rgba(92, 214, 255, 0.85)) saturate(0.7) brightness(1.15);
+}
+
+.defensa-enemy__hp {
+  width: clamp(18px, 3.4vw, 28px);
+  height: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.defensa-enemy__hp span {
+  display: block;
+  width: var(--hp);
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b7a, #ffd166);
+  transition: width 0.1s linear;
+}
+
+.defensa-towers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(7px, 1.2vw, 10px);
+  width: 100%;
+}
+
+.defensa-tower-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 3px 0 rgba(8, 3, 24, 0.55);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    transform 0.13s var(--ease),
+    border-color 0.13s ease,
+    background-color 0.13s ease,
+    box-shadow 0.13s ease;
+  touch-action: manipulation;
+}
+
+.defensa-tower-option.is-selected {
+  border-color: var(--accent, var(--lime));
+  background: color-mix(in srgb, var(--accent, var(--lime)) 16%, transparent);
+  box-shadow:
+    0 0 0 1px var(--accent, var(--lime)),
+    0 6px 0 rgba(8, 3, 24, 0.5);
+  transform: translateY(-2px);
+}
+
+.defensa-tower-option.is-expensive {
+  opacity: 0.62;
+}
+
+.defensa-tower-option__emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.defensa-tower-option__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.defensa-tower-option__text strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.defensa-tower-option__text small {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* ---------- Interacciones con puntero real ---------- */
+
+@media (hover: hover) {
+  .dulce-cell:hover {
+    border-color: color-mix(in srgb, var(--candy) 75%, white);
+    transform: translateY(-2px);
+  }
+
+  .dulce-cell.is-selected:hover {
+    transform: scale(1.06);
+  }
+
+  .bloques-cell:hover {
+    border-color: color-mix(in srgb, var(--accent, var(--lime)) 55%, rgba(255, 255, 255, 0.3));
+    background: color-mix(in srgb, var(--accent, var(--lime)) 10%, rgba(255, 255, 255, 0.05));
+  }
+
+  .bloques-cell.is-filled:hover {
+    filter: brightness(1.08);
+  }
+
+  .bloques-slot:not(.is-empty):hover {
+    border-color: color-mix(in srgb, var(--accent, var(--lime)) 60%, rgba(255, 255, 255, 0.3));
+    transform: translateY(-2px);
+  }
+
+  .frasco:hover .frasco-glass {
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-3px);
+  }
+
+  .frasco.is-selected:hover .frasco-glass {
+    transform: translateY(-5px);
+  }
+
+  .tuberias-cell:hover {
+    border-color: color-mix(in srgb, var(--accent, var(--lime)) 60%, rgba(255, 255, 255, 0.3));
+    background: color-mix(in srgb, var(--accent, var(--lime)) 10%, rgba(255, 255, 255, 0.05));
+  }
+
+  .luces-cell:hover {
+    border-color: rgba(255, 216, 77, 0.5);
+  }
+
+  .minas-cell.is-hidden:hover {
+    border-color: color-mix(in srgb, var(--accent, var(--lime)) 60%, rgba(255, 255, 255, 0.3));
+    transform: translateY(-1px);
+  }
+
+  .conecta-col:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-1px);
+  }
+
+  .reversi-cell.is-legal:hover {
+    background: rgba(52, 211, 153, 0.26);
+    transform: translateY(-1px);
+  }
+
+  .defensa-cell.is-pad:not(.is-tower):hover {
+    border-color: var(--success);
+    background: rgba(126, 240, 193, 0.18);
+    transform: translateY(-1px);
+  }
+
+  .defensa-tower-option:hover {
+    border-color: color-mix(in srgb, var(--accent, var(--lime)) 55%, rgba(255, 255, 255, 0.3));
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 520px) {
+  .dulce-prompt-card,
+  .bloques-prompt-card,
+  .frascos-prompt-card,
+  .tuberias-prompt-card,
+  .luces-prompt-card,
+  .minas-prompt-card,
+  .conecta-prompt-card,
+  .reversi-prompt-card,
+  .rana-prompt-card,
+  .defensa-prompt-card {
+    padding: 12px 13px;
+    border-radius: 18px;
+  }
+
+  .dulce-board,
+  .bloques-board,
+  .tuberias-board,
+  .minas-board,
+  .conecta-board,
+  .reversi-board,
+  .luces-board,
+  .rana-board {
+    border-radius: 18px;
+  }
+
+  .frasco {
+    width: clamp(44px, 13.5vw, 60px);
+  }
+
+  .defensa-tower-option {
+    padding: 7px 10px;
+  }
+
+  .defensa-tower-option__text strong {
+    font-size: 0.8rem;
+  }
+
+  .rana-side {
+    flex-basis: 100%;
+    max-width: none;
+    align-items: center;
+  }
+
+  .rana-side .rana-hint {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dulce-cell.is-selected,
+  .reversi-hint,
+  .conecta-disc,
+  .rana-frog {
+    animation: none !important;
+  }
+}

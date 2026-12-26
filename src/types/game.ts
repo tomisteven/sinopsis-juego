@@ -8,7 +8,8 @@ export type CategoryId =
   | 'numeros'
   | 'logica'
   | 'memoria'
-  | 'destreza';
+  | 'destreza'
+  | 'estrategia';
 
 export type Difficulty = 'Fácil' | 'Medio' | 'Difícil' | 'Experto' | 'Maestro';
 

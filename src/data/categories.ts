@@ -41,7 +41,7 @@ export const CATEGORIES: CategoryMeta[] = [
     id: 'logica',
     name: 'Lógica',
     plural: 'Lógica',
-    description: 'Patrones, matrices, torres y acertijos para pensar de otra forma.',
+    description: 'Patrones, matrices, torres, luces y campo minado para pensar de otra forma.',
     color: '#b39dff',
   },
   {
@@ -55,8 +55,15 @@ export const CATEGORIES: CategoryMeta[] = [
     id: 'destreza',
     name: 'Destreza',
     plural: 'Destreza',
-    description: 'Reflejos, intrusos, topos y laberintos a toda velocidad.',
+    description: 'Reflejos, intrusos, topos, laberintos y cruces de rana a toda velocidad.',
     color: '#ffc24b',
+  },
+  {
+    id: 'estrategia',
+    name: 'Estrategia',
+    plural: 'Estrategia',
+    description: 'Match-3, bloques, ordenar frascos, tuberías, tableros y defensa en tiempo real.',
+    color: '#7ef0c1',
   },
 ];
 

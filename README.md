@@ -1,22 +1,45 @@
 ﻿# Sinapsis — Arcade Mental
 
-Una arcade mental completa en español: **29 juegos (17 minijuegos clásicos, 10 nuevos, Maratón Sinapsis y Crucigrama Criollo), 8.700 partidas (30 niveles × 10 partidas por juego), Duelo 2 jugadores en vivo con 10 juegos y rankings de mejores partidas**
+Una arcade mental completa en español: **39 juegos (17 minijuegos clásicos, 10 de ingenio, 10 de estrategia y entretenimiento, Maratón Sinapsis y Crucigrama Criollo), 11.700 partidas (30 niveles × 10 partidas por juego), Duelo 2 jugadores en vivo con 10 juegos y rankings de mejores partidas**
 repartidos entre matemáticas, números, lógica, memoria, destreza, palabras y supervivencia.
 Pensada para partidas cada vez más largas, para jugar sin conexión y para crecer añadiendo juegos y
 niveles sin fricción.
 
-![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-208_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
+![Stack](https://img.shields.io/badge/React_19-TypeScript-0b7285) ![Build](https://img.shields.io/badge/Vite_7-listo-646cff) ![Tests](https://img.shields.io/badge/Vitest-255_tests-2e7d32) ![PWA](https://img.shields.io/badge/PWA-offline-cdf564)
 
 ## Lo que incluye
 
-- **29 juegos con 30 niveles y 10 partidas por nivel (300 partidas por juego, 8.700 en total)**:
-  17 minijuegos clásicos, 10 juegos nuevos (**Sopa de Letras**, **Palabra Oculta**, **Porcentaje
+- **39 juegos con 30 niveles y 10 partidas por nivel (300 partidas por juego, 11.700 en total)**:
+  17 minijuegos clásicos, 10 de ingenio (**Sopa de Letras**, **Palabra Oculta**, **Porcentaje
   Exacto**, **Cazador de Primos**, **Matriz Oculta**, **Torre de Hanoi**, **El Intruso**, **Topo
-  Loco**, **Laberinto** y **Memoria Cromática**), el **Maratón Sinapsis** y el **Crucigrama
-  Criollo**. La dificultad sube de a poco partida a partida: 5 dificultades (Fácil, Medio, Difícil,
-  Experto y Maestro), 6 niveles (60 partidas) por dificultad, y partidas cada vez más largas. La
-  barra lateral agrupa las partidas por nivel (“Nivel 1 · 10 partidas”) con etiquetas `1.1` a
-  `30.10`.
+  Loco**, **Laberinto** y **Memoria Cromática**), 10 de estrategia y entretenimiento (**Dulce
+  Explosión**, **Bloques Blast**, **Frascos Ordenados**, **Tuberías**, **Luces Locas**, **Campo
+  Minado**, **Conecta 4**, **Reversi Real**, **Cruce de la Rana** y **Defensa del Portal**), el
+  **Maratón Sinapsis** y el **Crucigrama Criollo**. La dificultad sube de a poco partida a
+  partida: 5 dificultades (Fácil, Medio, Difícil, Experto y Maestro), 6 niveles (60 partidas) por
+  dificultad, y partidas cada vez más largas. La barra lateral agrupa las partidas por nivel
+  (“Nivel 1 · 10 partidas”) con etiquetas `1.1` a `30.10`.
+- **Nuevos juegos casuales y de estrategia**:
+  - **Dulce Explosión**: match-3 de caramelos con intercambios, cascadas y metas de puntos en
+    tableros de 5×5 a 8×8.
+  - **Bloques Blast**: encajá manos de tres piezas en el tablero, completá filas y columnas y
+    llegá a la meta de líneas antes de quedarte sin espacio.
+  - **Frascos Ordenados**: acomodá frutas por color pasando la ficha de arriba de un frasco a otro
+    con lugar, con movimientos limitados, deshacer y par de referencia.
+  - **Tuberías**: girá cañerías para conectar la entrada de agua con la salida en grillas de 4×4 a
+    8×8, con piezas de adorno y puntuación por eficiencia de giros.
+  - **Luces Locas**: apagá todas las luces de una grilla de 3×3 a 5×5 con patrones de cambio en
+    cruz o en diagonal, toques limitados y par de jugadas.
+  - **Campo Minado**: buscaminas clásico de 5×5 a 10×10 con primera casilla segura, banderas,
+    cronómetro y puntuación por velocidad.
+  - **Conecta 4**: estrategia de fichas contra la CPU en tableros de 5×5 a 7×7, con una IA que
+    bloquea amenazas y profundiza su búsqueda según el nivel.
+  - **Reversi Real**: el clásico Othello/Reversi contra la CPU en tableros de 4×4 a 8×8, con
+    volteo de fichas, pases automáticos y evaluación posicional.
+  - **Cruce de la Rana**: arcade de tráfico en movimiento: esquivá autos y camiones en carriles
+    lentos y rápidos y llegá a los nenúfares antes de que se acabe el tiempo.
+  - **Defensa del Portal**: estrategia en tiempo real con tres mapas, torres Arquero, Cañón e
+    Hielo, oleadas de monstruos con jefes, oro, vidas y mejora de dificultad.
 - **Pantalla completa en todos los juegos**: botón en la pantalla previa, en la barra de la partida
   y en los resultados. Usa la Fullscreen API cuando está disponible y, como respaldo (iOS/iPadOS o
   navegadores que la bloquean), una capa fija a pantalla completa; se sale con el botón, con Escape
@@ -45,7 +68,8 @@ niveles sin fricción.
   **Palabras Revueltas** (ordenar letras con una pista) y **Tabla Veloz** (tocar números en orden).
   Cada acierto suma 100 puntos + hasta 50 de bonus por rapidez; hay revancha, desconexión avisada y
   empates resueltos por aciertos.
-- **7 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria y Destreza.
+- **8 categorías**: Supervivencia, Palabras, Matemáticas, Números, Lógica, Memoria, Destreza y
+  Estrategia.
 - **Ranking propio en cada juego**: top 10 por nivel, top 10 del conjunto del juego y salón de la
   fama global entre todos los juegos.
 - **Rivales CPU deterministas**: 5 marcas de referencia por nivel para que siempre haya un objetivo
@@ -65,7 +89,7 @@ niveles sin fricción.
 - **Extensible por diseño**: nuevos juegos se detectan automáticamente y nuevos niveles son solo
   datos. Incluye un generador de juegos y documentación.
 
-## Los 29 juegos
+## Los 39 juegos
 
 Todos tienen **30 niveles** con **10 partidas cada uno** (300 partidas por juego).
 
@@ -100,6 +124,16 @@ Todos tienen **30 niveles** con **10 partidas cada uno** (300 partidas por juego
 | **Topo Loco** | Destreza | Atrapa topos 🐹 que asoman por nueve agujeros y esquiva las bombas 💣 antes de que se acabe el tiempo. | 300 |
 | **Laberinto** | Destreza | Guía el punto hasta la estrella en laberintos de 5×5 a 13×13 con flechas, WASD, botones o deslizando el dedo. | 300 |
 | **Puzzle Deslizante** | Lógica | Resuelve el 8-puzzle y el 15-puzzle con movimientos limitados; todos los tableros tienen solución garantizada. | 300 |
+| **Dulce Explosión** | Estrategia | Match-3 de caramelos: intercambiá vecinos, armá tres en línea, encadená cascadas y llegá a la meta de puntos antes de quedarte sin movimientos. | 300 |
+| **Bloques Blast** | Estrategia | Encajá piezas de formas variadas en un tablero de 6×6 a 8×8, completá filas y columnas y sumá puntos con líneas simultáneas. | 300 |
+| **Frascos Ordenados** | Estrategia | Pasá la ficha de arriba de un frasco a otro con lugar hasta dejar cada frasco lleno de un solo color, con movimientos y par limitados. | 300 |
+| **Tuberías** | Estrategia | Girá piezas de cañería en grillas de 4×4 a 8×8 para conectar la entrada de agua con la salida usando la menor cantidad de giros posible. | 300 |
+| **Luces Locas** | Lógica | Apagá todas las luces de una grilla de 3×3 a 5×5 tocando casillas que cambian también a sus vecinas, con patrones en cruz o diagonal. | 300 |
+| **Campo Minado** | Lógica | Buscaminas de 5×5 a 10×10: abrí casillas seguras, leé los números, marcá minas con banderas y despejá el campo antes de explotar. | 300 |
+| **Conecta 4** | Estrategia | Soltá fichas por turnos contra la CPU en tableros de 5×5 a 7×7 y armá cuatro en línea antes que ella; la IA mejora con cada nivel. | 300 |
+| **Reversi Real** | Estrategia | Othello/Reversi contra la CPU en tableros de 4×4 a 8×8: encerrá fichas rivales para voltearlas y terminá con la mayoría. | 300 |
+| **Cruce de la Rana** | Destreza | Cruzá carriles de tráfico con autos y camiones en movimiento y llegá a los nenúfares antes de que se agote el tiempo. | 300 |
+| **Defensa del Portal** | Estrategia | Construí torres Arquero, Cañón e Hielo alrededor del camino, administrá el oro y frená oleadas de monstruos con jefes antes de que lleguen al portal. | 300 |
 
 ## Duelo Sinapsis: cómo jugar de a 2
 
@@ -186,7 +220,7 @@ npm run dev        # http://localhost:5173
 Otros comandos:
 
 ```bash
-npm test           # 208 tests unitarios (34 archivos)
+npm test           # 255 tests unitarios (44 archivos)
 npm run lint       # comprobación de tipos (tsc --noEmit)
 npm run build      # types + build de producción en dist/
 npm run preview    # sirve dist/ en http://localhost:4173
@@ -212,7 +246,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 ├─ src/
 │  ├─ components/             cabecera, tarjetas, rankings, modal de perfil, QuizUI...
 │  ├─ data/
-│  │  ├─ categories.ts        metadatos y colores de las 7 categorías
+│  │  ├─ categories.ts        metadatos y colores de las 8 categorías
 │  │  └─ bots.ts              generación determinista de rivales CPU
 │  ├─ games/
 │  │  ├─ registry.ts          auto-descubrimiento vía import.meta.glob
@@ -233,7 +267,7 @@ npm run new:game -- mi-juego "Mi Juego" logica   # genera un minijuego nuevo
 │  │  ├─ selectors.ts         rankings combinados, estadísticas, puestos
 │  │  ├─ store.ts             store externo + useSyncExternalStore + persistencia
 │  │  └─ types.ts
-│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, duelo.css, extra-games.css, touch.css, arcade.css (tema visual animado)
+│  ├─ styles/                 base.css, layout.css, game.css, numbers.css, maraton.css, crucigrama.css, duelo.css, extra-games.css, casual.css, touch.css, arcade.css (tema visual animado)
 │  ├─ types/game.ts           contrato GameDefinition, LevelDefinition, GameApi
 │  ├─ App.tsx
 │  └─ main.tsx
@@ -325,10 +359,10 @@ puntuación, cómo funcionan los rivales CPU y la checklist de pruebas.
 npm test
 ```
 
-Cobertura actual: **208 tests en 34 archivos**.
+Cobertura actual: **255 tests en 44 archivos**.
 
 - `registry.test.ts`: auto-descubrimiento, ids únicos, 300 partidas por juego (30 niveles × 10;
-  8.700 en total), ids consecutivos y umbrales crecientes.
+  11.700 en total), ids consecutivos y umbrales crecientes.
 - `logic.test.ts` por juego: propiedades matemáticas de cada generador (la solución satisface la
   ecuación, la balanza tiene solución única, los tableros deslizantes son resolubles, exactamente
   una tarjeta cumple la regla de Caza Números, los sudokus y nonogramas tienen solución única, las
@@ -352,6 +386,16 @@ Cobertura actual: **208 tests en 34 archivos**.
   símbolo distinto), `topo-loco` (spawns y puntuación), `memoria-cromatica` (color cambiado y
   diferencia de tono), `torre-de-hanoi` (movimientos válidos y solución mínima) y `laberinto`
   (laberintos perfectos conexos, BFS del camino más corto y puntuación).
+- Juegos de estrategia y entretenimiento: `dulce-explosion` (detección de grupos, intercambios
+  válidos, cascadas y tableros jugables), `bloques-blast` (piezas normalizadas, encajes, líneas
+  simples y múltiples y manos jugables), `frascos-ordenados` (puzzles solubles con solución inversa
+  verificada, movimientos y deshacer), `tuberias` (rotación de piezas, caminos conexos, flujo de
+  agua y eficiencia), `luces-locas` (patrones en cruz y diagonal, desorden reversible y resolución),
+  `campo-minado` (minas seguras en el primer toque, cascadas de ceros, banderas, victoria y
+  derrota), `conecta-4` (gravedad, cuatro en línea en todas las direcciones, CPU que gana y
+  bloquea), `reversi-real` (volteo de fichas, jugadas legales, pases y CPU posicional),
+  `cruce-rana` (carriles, vehículos, choques, meta y puntuación) y `defensa-portal` (mapas
+  conexos, torres, oleadas, economía, simulación de victoria y derrota).
 - `duelo-sinapsis/logic.test.ts`: banco de 48 preguntas de cultura general, códigos de sala, 10
   modos y 4 dificultades, barajas de los 5 modos clásicos (Mixto, Mente rápida, Preguntados, Sopa de
   letras y Crucigrama) y de los 5 juegos interactivos nuevos (Piedra, Papel o Tijera, Reflejo Verde,
@@ -431,9 +475,10 @@ Pages, Nginx…): funciona igualmente sin configurar rewrites.
 - **Accesibilidad**: enlace «Saltar al contenido», foco visible, `aria-pressed`/`aria-live` en
   controles dinámicos, nombres accesibles en botones de juegos y soporte de teclado en todos los
   juegos (1–4/A–D, 0–9, Espacio/Enter, flechas/WASD o swipe).
-- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 244 kB
-  gzip de JS y 52 kB gzip de CSS (incluida la capa visual animada `arcade.css` y los estilos de los
-  10 juegos nuevos), con fuentes locales autoalojadas y subsets por `unicode-range`. PeerJS
+- **Rendimiento**: sin dependencias pesadas en runtime; el bundle de producción ronda los 276 kB
+  gzip de JS y 56 kB gzip de CSS (incluida la capa visual animada `arcade.css`, los estilos de los
+  10 juegos de ingenio y los 10 juegos de estrategia en `casual.css`), con fuentes locales
+  autoalojadas y subsets por `unicode-range`. PeerJS
   (~32 kB gzip) se carga en un chunk aparte únicamente al entrar al Duelo.
 
 ---

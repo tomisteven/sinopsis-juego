@@ -11,6 +11,7 @@ import './styles/maraton.css';
 import './styles/crucigrama.css';
 import './styles/duelo.css';
 import './styles/extra-games.css';
+import './styles/casual.css';
 import './styles/touch.css';
 import './styles/arcade.css';
 import App from './App';

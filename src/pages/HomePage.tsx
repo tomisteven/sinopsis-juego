@@ -59,7 +59,7 @@ export function HomePage() {
       accumulator[category.id] = GAMES.filter((game) => game.category === category.id).length;
       return accumulator;
     },
-    { especial: 0, palabras: 0, matematicas: 0, numeros: 0, logica: 0, memoria: 0, destreza: 0 },
+    { especial: 0, palabras: 0, matematicas: 0, numeros: 0, logica: 0, memoria: 0, destreza: 0, estrategia: 0 },
   );
 
   const visibleGames = filter === 'all' ? GAMES : GAMES.filter((game) => game.category === filter);
@@ -93,10 +93,11 @@ export function HomePage() {
               <span className="gradient-text">un nivel a la vez.</span>
             </h1>
             <p className="hero__lead">
-              Matemáticas, números, lógica, memoria y reflejos en una sola arcade, más el Maratón de
-              supervivencia, el Crucigrama Criollo de cultura general y el Duelo 2 jugadores en vivo.
-              Cada partida suma XP, cada nivel guarda sus estrellas y cada juego tiene su propio
-              ranking de mejores marcas.
+              Matemáticas, números, lógica, memoria y reflejos en una sola arcade, más los juegos de
+              estrategia para armar caramelos, ordenar frascos, conectar tuberías o defender un
+              portal, el Maratón de supervivencia, el Crucigrama Criollo de cultura general y el
+              Duelo 2 jugadores en vivo. Cada partida suma XP, cada nivel guarda sus estrellas y cada
+              juego tiene su propio ranking de mejores marcas.
             </p>
             <div className="hero__actions">
               <button type="button" className="btn btn--primary btn--lg" onClick={scrollToCatalog}>
